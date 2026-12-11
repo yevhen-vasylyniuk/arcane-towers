@@ -8,6 +8,7 @@ namespace ArcaneTowers.EditorTools
     public static class BuilderPrefabs
     {
         public const string UnitPath = "Assets/Prefabs/Unit.prefab";
+        public const string EggPath = "Assets/Prefabs/PhoenixEgg.prefab";
         public const string TogglePath = "Assets/Prefabs/UI/DeckCardToggle.prefab";
 
         /// <summary>
@@ -23,8 +24,9 @@ namespace ArcaneTowers.EditorTools
             rt.sizeDelta = sizePx;
             Canvas canvas = go.AddComponent<Canvas>();
             canvas.renderMode = RenderMode.WorldSpace;
+            canvas.sortingOrder = withLabel ? 10000 : 9000;
 
-            Image bg = BuilderUi.Img(go.transform, "Background", BuilderArt.WhiteSquare, new Color(0.04f, 0.03f, 0.08f, 0.8f));
+            Image bg = BuilderUi.Img(go.transform, "Background", BuilderArt.WhiteSquare, new Color(0.04f, 0.03f, 0.08f, 0.9f));
             BuilderUi.Stretch(bg.rectTransform);
             Image fill = BuilderUi.Img(go.transform, "Fill", BuilderArt.WhiteSquare, Color.white);
             BuilderUi.Stretch(fill.rectTransform, 2, 2, 2, 2);
@@ -74,6 +76,36 @@ namespace ArcaneTowers.EditorTools
             GameObject saved = PrefabUtility.SaveAsPrefabAsset(root, UnitPath);
             Object.DestroyImmediate(root);
             return saved.GetComponent<Unit>();
+        }
+
+        /// <summary>Будує PhoenixEgg.prefab: нерухоме яйце Фенікса з тінню, спрайтом і смужкою HP.</summary>
+        public static PhoenixEgg BuildEggPrefab()
+        {
+            BuilderCore.EnsureFolder("Assets/Prefabs");
+            GameObject root = new GameObject("PhoenixEgg");
+            PhoenixEgg egg = root.AddComponent<PhoenixEgg>();
+
+            GameObject shadow = new GameObject("Shadow");
+            shadow.transform.SetParent(root.transform, false);
+            SpriteRenderer shadowSr = shadow.AddComponent<SpriteRenderer>();
+            shadowSr.sprite = BuilderArt.SoftShadow;
+
+            GameObject visual = new GameObject("VisualRoot");
+            visual.transform.SetParent(root.transform, false);
+            GameObject bodyGo = new GameObject("Body");
+            bodyGo.transform.SetParent(visual.transform, false);
+            SpriteRenderer body = bodyGo.AddComponent<SpriteRenderer>();
+
+            GameObject bar = MakeWorldBar(root.transform, new Vector2(90, 14), false, false, new Vector3(0f, 1.2f, 0f));
+
+            BuilderCore.SetRef(egg, "body", body);
+            BuilderCore.SetRef(egg, "shadow", shadowSr);
+            BuilderCore.SetRef(egg, "visualRoot", visual.transform);
+            BuilderCore.SetRef(egg, "healthBar", bar.transform);
+
+            GameObject saved = PrefabUtility.SaveAsPrefabAsset(root, EggPath);
+            Object.DestroyImmediate(root);
+            return saved.GetComponent<PhoenixEgg>();
         }
 
         /// <summary>Будує DeckCardToggle.prefab (картка у сітці конструктора колоди), 220x330.</summary>

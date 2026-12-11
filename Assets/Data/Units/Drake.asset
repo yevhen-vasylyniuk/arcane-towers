@@ -13,9 +13,9 @@ MonoBehaviour:
   m_Name: Drake
   m_EditorClassIdentifier: Assembly-CSharp::ArcaneTowers.UnitData
   id: drake
-  displayName: "\u0412\u043E\u0433\u043D\u0435\u043A\u0440\u0438\u043B"
-  maxHealth: 320
-  damage: 85
+  displayName: "\u0424\u0435\u043D\u0456\u043A\u0441"
+  maxHealth: 280
+  damage: 80
   attackInterval: 1.2
   attackRange: 1.8
   detectionRange: 3.4
@@ -63,3 +63,12 @@ MonoBehaviour:
   - {fileID: 21300000, guid: b1a8b52ee27324c82a5ae3d4abce1b77, type: 3}
   - {fileID: 21300000, guid: 3d585daca93bc480aa3f26455c99e57c, type: 3}
   visualHeight: 1.43
+  hasRebirth: 1
+  rebirthDeathDamage: 50
+  rebirthDeathRadius: 1
+  rebirthBuildingMultiplier: 0.5
+  rebirthEggHealth: 180
+  rebirthHatchSeconds: 4
+  rebirthEggVisualHeight: 1.05
+  rebirthEggSpritePlayer: {fileID: 21300000, guid: 169fa33933b104730a5ac0c974f542dc, type: 3}
+  rebirthEggSpriteEnemy: {fileID: 21300000, guid: 036bcca8560394646ad9da95d40d8ca7, type: 3}

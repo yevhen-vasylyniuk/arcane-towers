@@ -13,7 +13,7 @@ MonoBehaviour:
   m_Name: Imp
   m_EditorClassIdentifier: Assembly-CSharp::ArcaneTowers.UnitData
   id: imp
-  displayName: "\u0406\u0441\u043A\u043E\u0440\u043A\u0438"
+  displayName: "\u041A\u0456\u0441\u0442\u044F\u043A"
   maxHealth: 100
   damage: 36
   attackInterval: 0.9
@@ -63,3 +63,12 @@ MonoBehaviour:
   - {fileID: 21300000, guid: 7ee631147605e46d2b53b9ea4df7fd04, type: 3}
   - {fileID: 21300000, guid: 20ef45a78eeeb44f1ad91465a6694ac0, type: 3}
   visualHeight: 0.91
+  hasRebirth: 0
+  rebirthDeathDamage: 50
+  rebirthDeathRadius: 1
+  rebirthBuildingMultiplier: 0.5
+  rebirthEggHealth: 180
+  rebirthHatchSeconds: 4
+  rebirthEggVisualHeight: 1.05
+  rebirthEggSpritePlayer: {fileID: 0}
+  rebirthEggSpriteEnemy: {fileID: 0}

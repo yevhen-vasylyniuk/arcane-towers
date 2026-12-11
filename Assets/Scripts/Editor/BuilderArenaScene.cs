@@ -182,8 +182,11 @@ namespace ArcaneTowers.EditorTools
             SpriteRenderer glow = MakeMuzzleSprite(muzzle.transform, "ChargeGlow", BuilderArt.SoftGlow);
             SpriteRenderer flash = MakeMuzzleSprite(muzzle.transform, "ShotFlash", BuilderArt.CrystalFlash);
 
-            // Смужка HP з числом — під спорудою (угорі екрана і так тісно).
-            BuilderPrefabs.MakeWorldBar(go.transform, new Vector2(150, 36), true, false, new Vector3(0, fortress ? -1.0f : -0.78f, 0));
+            // Смужка HP з числом: для ворожих споруд — над будівлею, для споруд гравця — під будівлею.
+            float barY = team == Team.Enemy
+                ? (fortress ? 2.08f : 1.78f)
+                : (fortress ? -1.0f : -0.78f);
+            BuilderPrefabs.MakeWorldBar(go.transform, new Vector2(150, 36), true, false, new Vector3(0, barY, 0));
 
             BuilderCore.SetRef(tower, "data", data);
             BuilderCore.SetEnum(tower, "team", (int)team);
@@ -320,6 +323,7 @@ namespace ArcaneTowers.EditorTools
             spawnerGo.transform.SetParent(managers.transform, false);
             UnitSpawner spawner = spawnerGo.AddComponent<UnitSpawner>();
             BuilderCore.SetRef(spawner, "unitPrefab", BuilderPrefabs.BuildUnitPrefab());
+            BuilderCore.SetRef(spawner, "phoenixEggPrefab", BuilderPrefabs.BuildEggPrefab());
 
             GameObject spellGo = new GameObject("SpellCaster");
             spellGo.transform.SetParent(managers.transform, false);
@@ -340,6 +344,7 @@ namespace ArcaneTowers.EditorTools
             BuilderCore.SetRef(vfx, "softGlow", BuilderArt.SoftGlow);
             BuilderCore.SetRef(vfx, "energyDrop", BuilderArt.EnergyDrop);
             BuilderCore.SetRef(vfx, "energySplash", BuilderArt.EnergySplash);
+            BuilderCore.SetRef(vfx, "crystalFlash", BuilderArt.CrystalFlash);
             BuilderCore.SetRef(vfx, "trailMaterial", BuilderArt.TrailMaterial);
 
             GameObject audioGo = new GameObject("AudioManager");
@@ -435,13 +440,13 @@ namespace ArcaneTowers.EditorTools
             Text eText = BuilderUi.Txt(eIcon.transform, "EnergyText", "5", 40, Color.white);
             BuilderUi.Stretch(eText.rectTransform, 0, 4, 0, 0);
 
-            // 3. Таймер
+            // 3. Таймер у лівому верхньому куті (ті самі відступи, що й шестерня справа вгорі)
             Image pill = BuilderUi.Img(root, "TimerPill", BuilderArt.Panel, Color.white, true);
             pill.pixelsPerUnitMultiplier = 2.2f;
             RectTransform pillRt = pill.rectTransform;
-            pillRt.anchorMin = pillRt.anchorMax = pillRt.pivot = new Vector2(0.5f, 1f);
-            pillRt.anchoredPosition = new Vector2(0, -8); pillRt.sizeDelta = new Vector2(280, 84);
-            Text timer = BuilderUi.Txt(pillRt, "TimerText", "4:00", 60, Color.white);
+            pillRt.anchorMin = pillRt.anchorMax = pillRt.pivot = new Vector2(0f, 1f);
+            pillRt.anchoredPosition = new Vector2(14, -10); pillRt.sizeDelta = new Vector2(236, 84);
+            Text timer = BuilderUi.Txt(pillRt, "TimerText", "4:00", 56, Color.white);
             BuilderUi.Stretch(timer.rectTransform, 10, 4, 10, 4);
 
             // 3а. Шестерня справа вгорі та невелика панель гучності під нею (матч при цьому не зупиняється)

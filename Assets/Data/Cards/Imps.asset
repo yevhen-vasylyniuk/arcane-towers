@@ -13,8 +13,8 @@ MonoBehaviour:
   m_Name: Imps
   m_EditorClassIdentifier: Assembly-CSharp::ArcaneTowers.CardData
   id: imps
-  displayName: "\u0406\u0441\u043A\u043E\u0440\u043A\u0438"
-  description: "\u0417\u0433\u0440\u0430\u044F \u0437 \u0442\u0440\u044C\u043E\u0445 \u0448\u0432\u0438\u0434\u043A\u0438\u0445 \u0431\u0456\u0441\u0435\u043D\u044F\u0442"
+  displayName: "\u041A\u0456\u0441\u0442\u044F\u043A\u0438"
+  description: "\u0422\u0440\u0456\u0439\u043A\u0430 \u0448\u0432\u0438\u0434\u043A\u0438\u0445 \u043A\u0456\u0441\u0442\u044F\u043D\u0438\u0445 \u0432\u043E\u0457\u043D\u0456\u0432"
   icon: {fileID: 21300000, guid: 06f4db60f5e144d4ea92a39763455070, type: 3}
   cost: 2
   type: 0

@@ -210,12 +210,20 @@ namespace ArcaneTowers.EditorTools
                     if (e > 17f)
                     {
                         Shot("arena");
+                        SpawnPhoenixEggForShot(gm);
+                        sub = 5;
+                    }
+                    break;
+                case 5:
+                    if (e > 17.6f)
+                    {
+                        Shot("arena_phoenix");
                         Click("SettingsButton");
                         sub = 4;
                     }
                     break;
                 case 4:
-                    if (e > 18f)
+                    if (e > 18.6f)
                     {
                         Shot("arena_volume");
                         Click("SettingsButton");
@@ -225,10 +233,23 @@ namespace ArcaneTowers.EditorTools
                     }
                     break;
                 case 3:
-                    if (e > 19.5f) { Shot("arena_result"); return true; }
+                    if (e > 20.1f) { Shot("arena_result"); return true; }
                     break;
             }
             return false;
+        }
+
+        /// <summary>Створює Фенікса й одразу доводить до першої смерті, щоб на полі з'явилось яйце для знімка.</summary>
+        private static void SpawnPhoenixEggForShot(GameManager gm)
+        {
+            if (gm == null || gm.Config == null || UnitSpawner.Instance == null) return;
+            CardData phoenixCard = null;
+            for (int i = 0; i < gm.Config.allCards.Length; i++)
+                if (gm.Config.allCards[i] != null && gm.Config.allCards[i].id == "drake") { phoenixCard = gm.Config.allCards[i]; break; }
+            if (phoenixCard == null) return;
+            var spawned = UnitSpawner.Instance.Spawn(phoenixCard, new Vector2(0f, -0.6f), Team.Player);
+            for (int i = 0; i < spawned.Count; i++)
+                if (spawned[i] != null && spawned[i].Health != null) spawned[i].Health.TakeDamage(10000f);
         }
 
         private static void PlayAny(GameManager gm, Vector2 pos)

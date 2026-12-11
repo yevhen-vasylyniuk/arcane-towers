@@ -132,6 +132,16 @@ namespace ArcaneTowers.EditorTools
             else u.projectileSprite = null;
             // колір шлейфу снаряда: стріла блакитна, вогняна куля помаранчева
             u.projectileTrailColor = id == "drake" ? new Color(1f, 0.55f, 0.15f, 1f) : new Color(0.4f, 1f, 1f, 1f);
+            if (id == "drake")
+            {
+                u.rebirthEggSpritePlayer = BuilderArt.PhoenixEggBlue;
+                u.rebirthEggSpriteEnemy = BuilderArt.PhoenixEggRed;
+            }
+            else
+            {
+                u.rebirthEggSpritePlayer = null;
+                u.rebirthEggSpriteEnemy = null;
+            }
         }
 
         private static void ApplyUnit(UnitData u, string id)
@@ -139,6 +149,7 @@ namespace ArcaneTowers.EditorTools
             u.id = id;
             TargetMask gb = TargetMask.Ground | TargetMask.Building;
             TargetMask all = TargetMask.Ground | TargetMask.Air | TargetMask.Building;
+            u.hasRebirth = false;
             switch (id)
             {
                 case "knight":
@@ -148,9 +159,17 @@ namespace ArcaneTowers.EditorTools
                 case "golem":
                     Set(u, "Кристальний голем", 1900, 130, 1.6f, 0.4f, 4.0f, 0.5f, 0.45f, false, TargetMask.Building, false, SfxId.MeleeHit, 2.20f); break;
                 case "drake":
-                    Set(u, "Вогнекрил", 320, 85, 1.2f, 1.8f, 3.4f, 1.3f, 0.30f, true, all, true, SfxId.FireShot, 1.43f); break;
+                    Set(u, "Фенікс", 280, 80, 1.2f, 1.8f, 3.4f, 1.3f, 0.30f, true, all, true, SfxId.FireShot, 1.43f);
+                    u.hasRebirth = true;
+                    u.rebirthDeathDamage = 50f;
+                    u.rebirthDeathRadius = 1.0f;
+                    u.rebirthBuildingMultiplier = 0.5f;
+                    u.rebirthEggHealth = 180f;
+                    u.rebirthHatchSeconds = 4.0f;
+                    u.rebirthEggVisualHeight = 1.05f;
+                    break;
                 default:
-                    Set(u, "Іскорки", 100, 36, 0.9f, 0.3f, 3.0f, 1.45f, 0.20f, false, gb, false, SfxId.MeleeHit, 0.91f); break;
+                    Set(u, "Кістяк", 100, 36, 0.9f, 0.3f, 3.0f, 1.45f, 0.20f, false, gb, false, SfxId.MeleeHit, 0.91f); break;
             }
             u.projectileSpeed = 8f;
         }
@@ -178,9 +197,9 @@ namespace ArcaneTowers.EditorTools
                 case "golem":
                     c.displayName = "Кристальний голем"; c.cost = 5; c.description = "Повільний гігант, б'є лише вежі"; break;
                 case "drake":
-                    c.displayName = "Вогнекрил"; c.cost = 4; c.description = "Летить над землею, плюється вогнем"; break;
+                    c.displayName = "Фенікс"; c.cost = 4; c.description = "Відроджується з яйця, якщо яйце не знищити"; break;
                 case "imps":
-                    c.displayName = "Іскорки"; c.cost = 2; c.spawnCount = 3; c.description = "Зграя з трьох швидких бісенят"; break;
+                    c.displayName = "Кістяки"; c.cost = 2; c.spawnCount = 3; c.description = "Трійка швидких кістяних воїнів"; break;
                 case "meteor":
                     c.displayName = "Метеор"; c.cost = 4; c.type = CardType.Spell; c.spellType = SpellType.Damage;
                     c.radius = 1.4f; c.amount = 260f; c.castDelay = 0.9f; c.buildingMultiplier = 0.2f;

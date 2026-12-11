@@ -1,0 +1,49 @@
+Arcane Towers — Art V2 Phase C (Part 1: Code, Data, HUD & Placeholders) Report
+==============================================================================
+
+Status: PART 1 (CODE/DATA/HUD) DONE — waiting on one-shot timer (~19:12 local time)
+        for image-generation quota reset to paint all Phase B fix + Phase C art.
+
+1. Summary of Code / Data / HUD Changes
+---------------------------------------
+- Phoenix rebirth mechanic (C2, id stays `drake`):
+  * Added `Assets/Scripts/Units/PhoenixEgg.cs`: immobile ground egg (180 HP, TargetKind.Ground, attackable by ground/air/spells), 4.0 s hatch timer paused while frozen or paused, hatches into a full-HP reborn Phoenix (`IsReborn = true`) with spawn circle + crystal flash VFX; if destroyed first, no Phoenix hatches. Does not double-count `unitsDeployed`.
+  * Updated `Assets/Scripts/Data/UnitData.cs`: added rebirth fields (`hasRebirth`, `rebirthDeathDamage`, `rebirthDeathRadius`, `rebirthBuildingMultiplier`, `rebirthEggHealth`, `rebirthHatchSeconds`, `rebirthEggVisualHeight`, `rebirthEggSpritePlayer`, `rebirthEggSpriteEnemy`, `GetRebirthEggSprite`).
+  * Updated `Assets/Scripts/Units/Unit.cs`: added `IsReborn`, `MarkReborn()`, and first-death fiery burst (50 dmg in radius 1.0, buildings x0.5, explosion VFX/SFX) spawning `PhoenixEgg` (reborn Phoenix dies normally, preventing infinite rebirth loop).
+  * Updated `Assets/Scripts/Units/UnitSpawner.cs`: added `phoenixEggPrefab`, `SpawnPhoenixEgg()` (clamps onto land outside river band so ground melee units can always reach it), and `SpawnReborn()`.
+  * Updated `Assets/Scripts/FX/VfxManager.cs`: added `crystalFlash` sprite + `SpawnCrystalFlash()`.
+  * Updated `Assets/Scripts/Editor/PlaceholderArt.cs`, `BuilderArt.cs`, `BuilderPrefabs.cs`: added `phoenix_egg_blue` / `phoenix_egg_red` slots with placeholder fallbacks and generated `Assets/Prefabs/PhoenixEgg.prefab`.
+  * Updated `Assets/Scripts/Editor/BuilderData.cs`: `drake` -> "Фенікс" (cost 4, 280 HP, 80 dmg, 1.2s interval, 1.8 range, flying, speed 1.3, rebirth enabled, description "Відроджується з яйця, якщо яйце не знищити").
+
+- Skeletons card/unit rename (C3, id stays `imps` / `imp`):
+  * Updated `Assets/Scripts/Editor/BuilderData.cs`: card "Кістяки" (cost 2, spawn 3, "Трійка швидких кістяних воїнів"), unit "Кістяк" (stats unchanged).
+  * Updated `Assets/Scripts/UI/LoadingScreen.cs`: updated loading tips for Фенікс and Кістяки.
+
+- Match HUD layout (C5):
+  * Updated `Assets/Scripts/Editor/BuilderArenaScene.cs`: moved `TimerPill` to top-left corner `(14, -10)` matching top-right gear margins; placed Enemy Tower (`local y = +1.78`) and Enemy Fortress (`local y = +2.08`) HP labels ABOVE buildings while keeping Player building HP labels below.
+  * Updated `Assets/Scripts/Editor/BuilderPrefabs.cs`: set world-space HealthBar canvas `sortingOrder` (`10000` for buildings, `9000` for units) and higher-contrast dark backing (`0.9` alpha).
+
+- Screenshots & Documentation:
+  * Updated `Assets/Scripts/Editor/BuilderScreenshots.cs`: added `arena_phoenix.png` capture showing a live Phoenix egg on the field.
+  * Updated `Docs/GAME_DESIGN.md` and `Docs/CODE_CONTRACT.md` for Phoenix rebirth, Skeletons, and updated APIs.
+
+2. Verification Results
+-----------------------
+1) ArcaneTowersBuilder.BuildAllBatch:
+   PASS — exit code 0, "ARCANE BUILD OK", 0 compiler errors/warnings.
+2) ArcaneTowersBuilder.ResetBalance:
+   PASS — exit code 0; verified Drake.asset (Фенікс, 280 HP, 80 dmg, hasRebirth: 1, egg 180 HP, 4s) and Imps.asset (Кістяки).
+3) BalanceSimulator.SimulateBatch -simMatches 40:
+   PASS — exit code 0; Docs/BALANCE_SIM.md reports 40 matches (Blue 23 / Red 17 / Draws 0), "Помилок під час бою: 0".
+   Phoenix win-rate line: | Фенікс | 4 | 70 | 54 % | 508 |
+   Skeletons win-rate line: | Кістяки | 2 | 66 | 50 % | 776 |
+4) ArcaneTowersBuilder.CaptureScreenshotsBatch:
+   PASS — exit code 0; all 9 screenshots captured including `arena_phoenix.png`.
+   Log: "[Capture] перехід Loading -> MainMenu OK за 2.1 с"
+        "[Capture] перехід MainMenu -> Arena OK за 3.2 с"
+5) Visual inspection of Docs/Screenshots/{arena,arena_phoenix,menu_cards}.png:
+   PASS — Timer cleanly at top-left, enemy tower/fortress HP bars cleanly above buildings with zero HUD overlap, Phoenix egg visible on the field with HP bar in `arena_phoenix.png`, and `Фенікс` / `Кістяки` cards displayed cleanly in `menu_cards.png`.
+
+3. Next Step (Scheduled Automatically)
+--------------------------------------
+One-shot timer scheduled for ~19:12 local time (after image-generation HTTP 429 quota resets) to generate ALL Phase B fix + Phase C painterly images via `image-generator` (never falling back to code-drawn shapes), re-run all verification steps, and write `Docs/_ART_V2_C_DONE.txt`.

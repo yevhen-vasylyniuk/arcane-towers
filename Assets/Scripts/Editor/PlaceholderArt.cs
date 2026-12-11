@@ -1051,5 +1051,34 @@ namespace ArcaneTowers.EditorTools
             p.Glow(cx, by + 730, 190, core * new Color(1, 1, 1, 0.7f), 1.8f);
             p.Outlined(Sdf.Poly(cx, by + 820, cx - 52, by + 730, cx, by + 640, cx + 52, by + 730), core, Outline, 4);
         }
+
+        /// <summary>Тимчасовий спрайт яйця Фенікса (512x512): сяюче яйце з тріщинами кольору команди у гнізді жару.</summary>
+        public static Texture2D PhoenixEgg(bool blue)
+        {
+            Pix p = new Pix(512, 512);
+            Color m = Main(blue), core = Core(blue);
+            Color darkStone = new Color(0.18f, 0.16f, 0.22f);
+            Color ember = blue ? new Color(0.25f, 0.72f, 1f, 0.7f) : new Color(1f, 0.45f, 0.16f, 0.7f);
+            p.Glow(256, 235, 210, ember, 2.0f);
+            // Гніздо з каменю та жару біля основи
+            p.OutlinedGrad(Sdf.Ellipse(256, 112, 168, 62), new Color(0.36f, 0.34f, 0.40f), darkStone, 50, 170, Outline, 8);
+            p.Glow(256, 128, 130, core * new Color(1, 1, 1, 0.55f), 2.2f);
+            // Овал яйця (основа біля низу)
+            Func<float, float, float> eggSdf = (x, y) =>
+            {
+                float nx = (x - 256f) / (128f * (1f - Mathf.Clamp01((y - 110f) / 340f) * 0.22f));
+                float ny = (y - 255f) / 172f;
+                return (Mathf.Sqrt(nx * nx + ny * ny) - 1f) * 140f;
+            };
+            p.OutlinedGrad(eggSdf, Color.Lerp(darkStone, m, 0.45f), darkStone, 90, 420, Outline, 10);
+            // Сяючі руни / тріщини на шкаралупі
+            p.Stroke(Sdf.Seg(256, 155, 224, 240, 2), core, 10);
+            p.Stroke(Sdf.Seg(224, 240, 282, 315, 2), core, 10);
+            p.Stroke(Sdf.Seg(282, 315, 250, 385, 2), core, 8);
+            p.Stroke(Sdf.Seg(224, 240, 178, 275, 2), m, 7);
+            p.Stroke(Sdf.Seg(282, 315, 326, 282, 2), m, 7);
+            p.Glow(256, 265, 95, Color.white * new Color(1, 1, 1, 0.55f), 2.5f);
+            return p.ToTexture();
+        }
     }
 }

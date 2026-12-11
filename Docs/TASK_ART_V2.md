@@ -67,3 +67,55 @@ Verification for Phase B (all required, report results in the marker):
 5. Look at `Docs/Screenshots/arena.png` and `menu.png` yourself: no placeholder art left, units clearly visible, nothing near-black.
 
 Marker when done: `Docs/_ART_V2_DONE.txt` — list of replaced files, any file you could not make, and the verification results.
+
+## Phase B fix — review findings (do this now)
+
+Review of Phase B: knight, golem, towers, fortresses, arena river/paths and the knight/golem cards are good. The rest is **not** in the approved style — it is flat vector shapes with a thin outline, not painterly. Redo with the same painterly image quality as `knight_blue.png` / `golem_red.png` (generated paintings, not shapes drawn in code):
+
+1. **Units** — archer, drake, imp: base sprites (blue, red) and **all** their walk/attack frames. Designs: archer = hooded rune marksman with a heavy longbow, leather and plate, glowing rune arrows; drake = chunky fire drake with big wings, horns, ember belly glow; imps = small mischievous crystal-horned imps with curved daggers (3 of them are spawned, so one imp sprite).
+2. **Cards** — card_archer, card_drake, card_imps, card_meteor, card_heal, card_freeze: painted illustrations with a painted scene background, same quality as card_knight / card_golem.
+3. **Animation frames for all 5 units** — the knight's walk frames are almost the same pose shifted. Walk must show legs clearly alternating (stride left / pass / stride right / pass); attack must show wind-up → strike → follow-through. If 8 fully distinct walk frames are too hard, make 4 distinct key poses and repeat them (0,1,2,3,0,1,2,3). Same size, anchor and proportions across frames.
+4. **Arena edge bushes** in `arena_bg.png` are flat star shapes — repaint them as painterly dark-fantasy shrubs/rocks matching the rest of the arena. Do not move paths, platforms, river or bridges.
+5. **menu_bg.png** — flat vector mountains; repaint as a painterly dark-fantasy backdrop (dusk sky, cliffs, distant ruins), leaving the middle free for the logo, the two towers and the button.
+
+Then repeat all 5 verification steps and write `Docs/_ART_V2_FIX_DONE.txt` (what was redone + verification results).
+
+## Phase C — owner's new requests (do after / together with the Phase B fix)
+
+The owner wants **one consistent dark-fantasy theme for every card**. Replace two unit concepts and redo the meteor. Keep internal ids and file names (`drake_*`, `imp_*`, `card_drake`, `card_imps`) so the builder links everything; only the art, display names and mechanics change.
+
+### C1. Чарострілець (archer) — new look
+Painterly hooded rune marksman, heavy longbow, leather + plate, glowing rune arrows. Base sprites, all walk/attack frames, card art. Stats unchanged.
+
+### C2. Вогнекрил → **Фенікс** (id stays `drake`)
+- Art: majestic chunky fire phoenix, flaming wings and tail, ember core; base sprites, walk (= flying loop) and attack frames, card art `card_drake.png`.
+- New sprites: `Assets/Art/Units/phoenix_egg_blue.png`, `phoenix_egg_red.png` (512×512, glowing egg in a nest of embers, team-coloured cracks/runes) — add them to `BuilderArt` with a placeholder fallback like other sprites.
+- Card: name **«Фенікс»**, cost 4, description «Відроджується з яйця, якщо яйце не знищити».
+- Unit stats: 280 HP, 80 damage, attack interval 1.2 s, range 1.8, flying, targets ground and air, speed 1.3, fire projectile (as now).
+- **Rebirth mechanic:**
+  1. When a Phoenix that was not reborn dies: fire burst, 50 damage to enemies within radius 1.0 (buildings ×0.5), then an **Egg** appears at that spot (on the ground).
+  2. Egg: 180 HP, does not move, does not attack, can be hit by ground and air attackers and by spells; it is a valid target for enemies like any ground unit; it does not count for "unit kills" twice.
+  3. If the Egg survives **4 s** it hatches into a new Phoenix at full HP with a short hatch effect (reuse the deploy/spawn circle + crystal flash). The reborn Phoenix **does not** lay another egg when it dies (no infinite loop).
+  4. Freeze pauses the hatch timer while the egg is frozen.
+  - **No countdown number or timer UI above the egg.** Only its normal HP bar; hatching is shown by the egg itself (glow pulsing faster and a small wobble in the last second).
+  5. Works for both teams; the AI must be able to play the card as before; the balance simulator must run it.
+- Implement in gameplay code with the least invasive change (e.g. a small `PhoenixRebirth` component or a `rebirthEggData` field on `UnitData`), keep Ukrainian comments, English identifiers, `[SerializeField] private` + builder wiring as the rest of the project. Update `Docs/GAME_DESIGN.md` and `Docs/CODE_CONTRACT.md` for the new card.
+
+### C3. Іскорки → **Кістяки** (id stays `imps`)
+- Art: three small undead skeleton warriors — rusty helmets, notched swords and round shields, faint team-coloured soul fire in the eye sockets and ribcage. One sprite set (`imp_*`), base + all frames, card art `card_imps.png` showing three of them.
+- Card: name **«Кістяки»**, cost 2, spawn 3, description «Трійка швидких кістяних воїнів». Stats unchanged.
+
+### C4. Meteor
+The current meteor sprite looks bad. Repaint `fx_meteor.png` (a burning rock with a long flame tail pointing **up**, the rock at the bottom of the image — the code rotates it along its flight), `fx_explosion.png`, `fx_smoke.png` and `card_meteor.png` in the painterly style. The meteor now flies in an arc from the caster's tower crystal to the target (already implemented in `VfxInstance`, don't change that logic).
+
+### C5. Match HUD layout (`Assets/Scripts/Editor/BuilderArenaScene.cs`)
+- Move the **timer** pill from top-centre to the **top-left** corner (same margins as the gear button on the top-right).
+- **Enemy towers and enemy fortress**: put their HP bar/label **above** the building instead of below it (player buildings keep the label below). Make sure the enemy fortress label does not overlap the top HUD and that labels stay readable over the art.
+
+### Verification
+All 5 Phase B verification steps, plus:
+- simulator: 40 matches, 0 errors; report the Phoenix card's win-rate line from `Docs/BALANCE_SIM.md`;
+- a screenshot (add a capture to `BuilderScreenshots` if needed, e.g. `arena_phoenix.png`) that shows a Phoenix egg on the field;
+- check `Docs/Screenshots/arena.png` for the new timer position and enemy HP labels above buildings.
+
+Marker: `Docs/_ART_V2_C_DONE.txt` with the list of changes and verification results (you may write `_ART_V2_FIX_DONE.txt` too if you finished the fix first).

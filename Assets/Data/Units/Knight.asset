@@ -63,3 +63,12 @@ MonoBehaviour:
   - {fileID: 21300000, guid: 0cfc251289be849b98004f7e6b53df1a, type: 3}
   - {fileID: 21300000, guid: 0e1f24f0a241d4f96b32de26e83e58a8, type: 3}
   visualHeight: 1.5
+  hasRebirth: 0
+  rebirthDeathDamage: 50
+  rebirthDeathRadius: 1
+  rebirthBuildingMultiplier: 0.5
+  rebirthEggHealth: 180
+  rebirthHatchSeconds: 4
+  rebirthEggVisualHeight: 1.05
+  rebirthEggSpritePlayer: {fileID: 0}
+  rebirthEggSpriteEnemy: {fileID: 0}

@@ -22,6 +22,7 @@ namespace ArcaneTowers
         [SerializeField] private Sprite softGlow;
         [SerializeField] private Sprite energyDrop;
         [SerializeField] private Sprite energySplash;
+        [SerializeField] private Sprite crystalFlash;
         [SerializeField] private Material trailMaterial;   // простий матеріал для шлейфу снарядів
 
         private void Awake()
@@ -46,6 +47,21 @@ namespace ArcaneTowers
             if (Instance == null) return;
             VfxInstance inst = Instance.Play(id, position, size, null, duration, null);
             if (inst != null) inst.SetOrigin(from);
+        }
+
+        /// <summary>Короткий спалах кристала (наприклад, при вилупленні Фенікса).</summary>
+        public static void SpawnCrystalFlash(Vector2 position, float size = 1.6f, Color? tint = null, float duration = 0.35f)
+        {
+            if (Instance == null) return;
+            Sprite spr = Instance.crystalFlash != null ? Instance.crystalFlash : Instance.softGlow;
+            if (spr == null) return;
+            GameObject go = new GameObject("Vfx_CrystalFlash");
+            go.transform.SetParent(Instance.transform, true);
+            go.transform.position = new Vector3(position.x, position.y, 0f);
+            SpriteRenderer sr = go.AddComponent<SpriteRenderer>();
+            sr.sprite = spr;
+            VfxInstance inst = go.AddComponent<VfxInstance>();
+            inst.Setup(VfxId.HitFlash, sr, size, tint ?? Color.white, duration, null);
         }
 
         /// <summary>Матеріал шлейфу снарядів; null, якщо VfxManager відсутній (тоді снаряди без шлейфу).</summary>

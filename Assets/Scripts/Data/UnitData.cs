@@ -30,11 +30,25 @@ namespace ArcaneTowers
         public Sprite[] attackFramesEnemy;
         public float visualHeight = 1.2f;
 
+        // Механіка відродження (Фенікс: вибух при смерті + яйце, з якого вилуплюється новий Фенікс)
+        public bool hasRebirth;
+        public float rebirthDeathDamage = 50f;
+        public float rebirthDeathRadius = 1.0f;
+        public float rebirthBuildingMultiplier = 0.5f;
+        public float rebirthEggHealth = 180f;
+        public float rebirthHatchSeconds = 4.0f;
+        public float rebirthEggVisualHeight = 1.05f;
+        public Sprite rebirthEggSpritePlayer;
+        public Sprite rebirthEggSpriteEnemy;
+
         /// <summary>Шкода за секунду.</summary>
         public float Dps => attackInterval > 0f ? damage / attackInterval : 0f;
 
         /// <summary>Спрайт для команди.</summary>
         public Sprite GetSprite(Team team) { return team == Team.Player ? spritePlayer : spriteEnemy; }
+
+        /// <summary>Спрайт яйця відродження для команди.</summary>
+        public Sprite GetRebirthEggSprite(Team team) { return team == Team.Player ? rebirthEggSpritePlayer : rebirthEggSpriteEnemy; }
 
         /// <summary>Кадри ходьби для команди.</summary>
         public Sprite[] GetWalkFrames(Team team) { return team == Team.Player ? walkFramesPlayer : walkFramesEnemy; }

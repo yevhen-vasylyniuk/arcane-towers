@@ -37,10 +37,21 @@ namespace ArcaneTowers
         /// <summary>Прогрес появи від 0 до 1 (1 — юніт повністю з'явився).</summary>
         public float DeployProgress => deployTime > 0f ? 1f - Mathf.Clamp01(deployTimer / deployTime) : 1f;
 
+        /// <summary>Чи це вже відроджений Фенікс (друге яйце після смерті не відкладає).</summary>
+        public bool IsReborn { get; private set; }
+
         public UnitData Data { get; private set; }
         public Team Team { get; private set; }
         public Lane Lane { get; private set; }
         public Health Health => health;
+
+        /// <summary>Позначає юніта як відродженого з яйця та скорочує час появи.</summary>
+        public void MarkReborn(float hatchDeployTime = 0.35f)
+        {
+            IsReborn = true;
+            deployTime = Mathf.Max(0f, hatchDeployTime);
+            deployTimer = deployTime;
+        }
 
         private void Awake()
         {
@@ -133,16 +144,47 @@ namespace ArcaneTowers
         }
 
         /// <summary>
-        /// Смерть: юніт одразу зникає з логіки, а від'єднаний візуал (сплющення + краплі енергії)
-        /// доживає свої ~0.8 с сам. Кількість крапель залежить від розміру юніта.
+        /// Смерть: для Фенікса (якщо ще не відроджувався) — вогняний вибух по ворогах і поява яйця;
+        /// для решти юнітів — сплющення копії тіла та краплі енергії.
         /// </summary>
         private void OnDied(Health h)
         {
-            float power = Mathf.InverseLerp(0.7f, 1.7f, Data.visualHeight);
+            if (Data != null && Data.hasRebirth && !IsReborn)
+            {
+                TriggerRebirthBurst();
+                all.Remove(this);
+                Destroy(gameObject);
+                return;
+            }
+
+            float power = Mathf.InverseLerp(0.7f, 2.2f, Data.visualHeight);
             VfxManager.SpawnUnitDeath(unitAnimator.Body, power);
             AudioManager.Play(SfxId.UnitDeath);
             all.Remove(this);
             Destroy(gameObject);
+        }
+
+        /// <summary>Вибух при першій смерті Фенікса: шкода ворогам у радіусі та створення яйця на землі.</summary>
+        private void TriggerRebirthBurst()
+        {
+            Vector2 pos = transform.position;
+            VfxManager.Spawn(VfxId.Explosion, pos, Data.rebirthDeathRadius * 2f);
+            AudioManager.Play(SfxId.Explosion);
+
+            List<Health> hits = new List<Health>();
+            Targeting.GetInRadius(pos, Data.rebirthDeathRadius, hits);
+            for (int i = 0; i < hits.Count; i++)
+            {
+                Health target = hits[i];
+                if (target == null || target.IsDead || target.Team == Team) continue;
+                float dmg = target.Kind == TargetKind.Building
+                    ? Data.rebirthDeathDamage * Data.rebirthBuildingMultiplier
+                    : Data.rebirthDeathDamage;
+                target.TakeDamage(dmg, health);
+            }
+
+            if (UnitSpawner.Instance != null)
+                UnitSpawner.Instance.SpawnPhoenixEgg(Data, pos, Team, Lane);
         }
 
         private void OnDestroy()

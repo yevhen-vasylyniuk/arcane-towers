@@ -16,6 +16,8 @@ namespace ArcaneTowers.EditorTools
         public static Sprite ArenaBg, MenuBg, Logo;
         // споруди
         public static Sprite TowerBlue, TowerRed, FortressBlue, FortressRed, TowerRuins, FortressRuins;
+        // яйце Фенікса (відродження)
+        public static Sprite PhoenixEggBlue, PhoenixEggRed;
         // UI
         public static Sprite CardFrame, Panel, Button, EnergyIcon;
         public static Sprite LoadingBg, ProgressFrame, ProgressFill;
@@ -60,6 +62,8 @@ namespace ArcaneTowers.EditorTools
             FortressRed = BuilderCore.Slot(A + "Buildings/fortress_red.png", "fortress_red", () => PlaceholderArt.Fortress(false));
             TowerRuins = BuilderCore.Slot(A + "Buildings/tower_ruins.png", "tower_ruins", () => PlaceholderArt.Ruins(false));
             FortressRuins = BuilderCore.Slot(A + "Buildings/fortress_ruins.png", "fortress_ruins", () => PlaceholderArt.Ruins(true));
+            PhoenixEggBlue = BuilderCore.Slot(A + "Units/phoenix_egg_blue.png", "phoenix_egg_blue", () => PlaceholderArt.PhoenixEgg(true));
+            PhoenixEggRed = BuilderCore.Slot(A + "Units/phoenix_egg_red.png", "phoenix_egg_red", () => PlaceholderArt.PhoenixEgg(false));
 
             // UI
             CardFrame = BuilderCore.Slot(A + "UI/ui_card_frame.png", "ui_card_frame", PlaceholderArt.CardFrame);

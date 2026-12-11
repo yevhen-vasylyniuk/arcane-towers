@@ -9,6 +9,7 @@ namespace ArcaneTowers
         public static UnitSpawner Instance { get; private set; }
 
         [SerializeField] private Unit unitPrefab;
+        [SerializeField] private PhoenixEgg phoenixEggPrefab;
 
         private static readonly Color PlayerTint = new Color(0.45f, 0.75f, 1f, 1f);
         private static readonly Color EnemyTint = new Color(1f, 0.45f, 0.4f, 1f);
@@ -58,6 +59,45 @@ namespace ArcaneTowers
 
             AudioManager.Play(SfxId.Spawn);
             return result;
+        }
+
+        /// <summary>Створює яйце Фенікса на землі в місці смерті (виштовхує з річки на найближчий берег).</summary>
+        public PhoenixEgg SpawnPhoenixEgg(UnitData phoenixData, Vector2 position, Team team, Lane lane)
+        {
+            if (phoenixEggPrefab == null || phoenixData == null) return null;
+            Vector2 p = ClampEggToLand(position);
+            PhoenixEgg egg = Instantiate(phoenixEggPrefab, new Vector3(p.x, p.y, 0f), Quaternion.identity);
+            egg.Init(phoenixData, team, lane);
+            return egg;
+        }
+
+        /// <summary>Вилуплює відродженого Фенікса з повним здоров'ям і коротким ефектом спалаху.</summary>
+        public Unit SpawnReborn(UnitData phoenixData, Vector2 position, Team team, Lane lane)
+        {
+            if (unitPrefab == null || phoenixData == null) return null;
+            Unit u = Instantiate(unitPrefab, new Vector3(position.x, position.y, 0f), Quaternion.identity);
+            u.Init(phoenixData, team, lane);
+            u.MarkReborn(0.35f);
+
+            Color tint = team == Team.Player ? PlayerTint : EnemyTint;
+            VfxManager.Spawn(VfxId.SpawnCircle, position, Mathf.Max(1.2f, phoenixData.bodyRadius * 4.5f), tint, 0.45f);
+            VfxManager.SpawnCrystalFlash(position + new Vector2(0f, 0.7f), 1.9f, tint, 0.35f);
+            AudioManager.Play(SfxId.Spawn);
+            return u;
+        }
+
+        /// <summary>Тримає яйце в межах арени й поза смугою річки (якщо Фенікс загинув над водою), щоб його дістали бійці.</summary>
+        private static Vector2 ClampEggToLand(Vector2 pos)
+        {
+            ArenaLayout arena = ArenaLayout.Instance;
+            if (arena == null) return pos;
+            Vector2 p = arena.ClampToArena(pos);
+            float riverY = arena.RiverY;
+            float band = arena.RiverHalfWidth + 0.35f;
+            bool onBridge = Mathf.Abs(Mathf.Abs(p.x) - 3f) <= 0.6f;
+            if (!onBridge && Mathf.Abs(p.y - riverY) < band)
+                p.y = p.y >= riverY ? riverY + band : riverY - band;
+            return arena.ClampToArena(p);
         }
     }
 }
