@@ -51,8 +51,8 @@ namespace ArcaneTowers
             switch (card.spellType)
             {
                 case SpellType.Damage:
-                    // Метеорит падає castDelay секунд, потім вибух.
-                    VfxManager.Spawn(VfxId.Meteor, position, 1.6f, null, Mathf.Max(0.05f, card.castDelay));
+                    // Метеор летить castDelay секунд із кристала найближчої живої вежі того, хто кинув, потім вибух.
+                    VfxManager.SpawnFrom(VfxId.Meteor, LaunchPoint(caster, position), position, 1.6f, Mathf.Max(0.05f, card.castDelay));
                     QueueImpact(card, position, caster);
                     break;
                 case SpellType.Freeze:
@@ -98,6 +98,23 @@ namespace ArcaneTowers
                     HealTick(z);
                 }
             }
+        }
+
+        /// <summary>Кристал найближчої до цілі живої вежі команди (фортеця, якщо інших немає).</summary>
+        private static Vector2 LaunchPoint(Team caster, Vector2 target)
+        {
+            ArenaLayout arena = ArenaLayout.Instance;
+            if (arena == null) return target + new Vector2(1.5f, 6f);
+            Tower best = null;
+            float bestDist = float.MaxValue;
+            foreach (Tower t in arena.GetBuildings(caster))
+            {
+                if (t == null || t.IsDestroyed) continue;
+                float d = ((Vector2)t.transform.position - target).sqrMagnitude;
+                if (d < bestDist) { bestDist = d; best = t; }
+            }
+            if (best == null) best = arena.GetFortress(caster);
+            return best != null ? best.MuzzlePosition : target + new Vector2(1.5f, 6f);
         }
 
         /// <summary>Джерело шкоди для статистики: фортеця команди, що кастує (може бути null).</summary>

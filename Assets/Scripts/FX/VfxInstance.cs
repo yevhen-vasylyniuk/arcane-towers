@@ -20,6 +20,16 @@ namespace ArcaneTowers
         private Vector3 followOffset;
         private Vector3 basePosition;
         private int baseOrder;
+        private bool hasOrigin;
+        private Vector3 origin;
+
+        /// <summary>Точка старту для польоту по дузі (метеор); без неї метеор падає згори.</summary>
+        public void SetOrigin(Vector2 from)
+        {
+            hasOrigin = true;
+            origin = new Vector3(from.x, from.y, 0f);
+            Apply(0f);
+        }
 
         /// <summary>Налаштовує ефект: size — діаметр спрайта у світових одиницях.</summary>
         public void Setup(VfxId id, SpriteRenderer renderer, float size, Color tint, float duration, Transform follow)
@@ -117,12 +127,32 @@ namespace ArcaneTowers
                     alpha = 0.85f * fade;
                     break;
                 case VfxId.Meteor:
-                    // Падає з висоти +6 по y на точку удару (прискорення вниз).
-                    pos.y += 6f * (1f - t * t);
-                    pos.x += 1.5f * (1f - t * t);
-                    scale = 1f;
-                    alpha = Mathf.Clamp01(t / 0.1f);
-                    rot += Mathf.Atan2(-6f, -1.5f) * Mathf.Rad2Deg + 90f;
+                    if (hasOrigin)
+                    {
+                        // Летить по дузі з кристала вежі в точку удару, розганяючись під кінець.
+                        float k = t * t * 0.4f + t * 0.6f;
+                        float arc = Mathf.Clamp(Vector3.Distance(origin, basePosition) * 0.35f, 1.2f, 3.5f);
+                        Vector3 p0 = Vector3.Lerp(origin, basePosition, k);
+                        p0.y += arc * 4f * k * (1f - k);
+                        // Напрямок руху: похідна траєкторії.
+                        float dk = 0.8f * t + 0.6f;
+                        Vector3 vel = (basePosition - origin) * dk;
+                        vel.y += arc * 4f * (1f - 2f * k) * dk;
+                        pos = p0;
+                        scale = Mathf.Lerp(0.7f, 1.1f, k);
+                        alpha = Mathf.Clamp01(t / 0.08f);
+                        rot = Mathf.Atan2(vel.y, vel.x) * Mathf.Rad2Deg + 90f;
+                        sr.sortingOrder = 9000;
+                    }
+                    else
+                    {
+                        // Падає з висоти +6 по y на точку удару (прискорення вниз).
+                        pos.y += 6f * (1f - t * t);
+                        pos.x += 1.5f * (1f - t * t);
+                        scale = 1f;
+                        alpha = Mathf.Clamp01(t / 0.1f);
+                        rot += Mathf.Atan2(-6f, -1.5f) * Mathf.Rad2Deg + 90f;
+                    }
                     break;
                 case VfxId.HitFlash:
                     scale = Mathf.Lerp(0.5f, 1.2f, EaseOut(t));

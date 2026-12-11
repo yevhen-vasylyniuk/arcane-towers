@@ -40,6 +40,14 @@ namespace ArcaneTowers
             if (Instance != null) Instance.Play(id, position, size, tint, duration, follow);
         }
 
+        /// <summary>Ефект, що летить по дузі з точки from у position (метеор із вежі того, хто кинув).</summary>
+        public static void SpawnFrom(VfxId id, Vector2 from, Vector2 position, float size, float duration)
+        {
+            if (Instance == null) return;
+            VfxInstance inst = Instance.Play(id, position, size, null, duration, null);
+            if (inst != null) inst.SetOrigin(from);
+        }
+
         /// <summary>Матеріал шлейфу снарядів; null, якщо VfxManager відсутній (тоді снаряди без шлейфу).</summary>
         public static Material TrailMaterial => Instance != null ? Instance.trailMaterial : null;
 
@@ -54,10 +62,10 @@ namespace ArcaneTowers
         }
 
         /// <summary>Відтворює ефект: size — діаметр у світових одиницях, duration &lt; 0 — тривалість за замовчуванням.</summary>
-        public void Play(VfxId id, Vector2 position, float size = 1f, Color? tint = null, float duration = -1f, Transform follow = null)
+        public VfxInstance Play(VfxId id, Vector2 position, float size = 1f, Color? tint = null, float duration = -1f, Transform follow = null)
         {
             Sprite sprite = GetSprite(id);
-            if (sprite == null) return;
+            if (sprite == null) return null;
             if (duration <= 0f) duration = DefaultDuration(id);
 
             GameObject go = new GameObject("Vfx_" + id);
@@ -67,6 +75,7 @@ namespace ArcaneTowers
             sr.sprite = sprite;
             VfxInstance inst = go.AddComponent<VfxInstance>();
             inst.Setup(id, sr, size, tint ?? Color.white, duration, follow);
+            return inst;
         }
 
         private Sprite GetSprite(VfxId id)

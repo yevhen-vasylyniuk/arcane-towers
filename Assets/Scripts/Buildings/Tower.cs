@@ -200,10 +200,13 @@ namespace ArcaneTowers
             if (flashRenderer != null) flashRenderer.enabled = false;
         }
 
+        /// <summary>Точка на кристалі, звідки вилітають снаряди й метеор.</summary>
+        public Vector2 MuzzlePosition => muzzle != null ? (Vector2)muzzle.position : (Vector2)transform.position + Vector2.up * (data.visualHeight * 0.8f);
+
         /// <summary>Постріл: снаряд із дула, звук, спалах кристала й віддача корпуса.</summary>
         private void Shoot(Health victim)
         {
-            Vector2 from = muzzle != null ? (Vector2)muzzle.position : (Vector2)transform.position + Vector2.up * (data.visualHeight * 0.8f);
+            Vector2 from = MuzzlePosition;
             Sprite sprite = team == Team.Player ? data.projectilePlayer : data.projectileEnemy;
             Projectile p = Projectile.Create(projectilePrefab);
             p.Launch(sprite, from, victim, data.projectileSpeed, data.damage, health, 0.5f, glowColor);
