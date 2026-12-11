@@ -36,33 +36,21 @@ MonoBehaviour:
   - {fileID: 21300000, guid: afe88320b0c5246f7a1831153b711c80, type: 3}
   - {fileID: 21300000, guid: 233729c3314f343debbbd08b32814612, type: 3}
   - {fileID: 21300000, guid: 6393dadffd3c5496596f9c06a9802b3b, type: 3}
-  - {fileID: 21300000, guid: ec046662a3fe74c1c9312658d7718012, type: 3}
-  - {fileID: 21300000, guid: 9e6e93218d0824b8d85d8334304502f5, type: 3}
-  - {fileID: 21300000, guid: 42c424104065b4bd79c2451d31126bae, type: 3}
-  - {fileID: 21300000, guid: 153a4dee0c13b492ebc733cf0ee9bf77, type: 3}
   walkFramesEnemy:
   - {fileID: 21300000, guid: bb7c9266f1118490494d55cd5bfa3678, type: 3}
   - {fileID: 21300000, guid: 23a9604c81d6546a28eb6d47bb206163, type: 3}
   - {fileID: 21300000, guid: b0660f2ba19f74b138e8cfb38a73f579, type: 3}
   - {fileID: 21300000, guid: 493194dbb12da4856ace8827b338e1d5, type: 3}
-  - {fileID: 21300000, guid: e8d809fdf675442a38630012d15f14a2, type: 3}
-  - {fileID: 21300000, guid: 383f12375a2574666b1b85a2356066f1, type: 3}
-  - {fileID: 21300000, guid: 814d97a2941814cc1ab147b7fffde3ed, type: 3}
-  - {fileID: 21300000, guid: 9410d48810f1d4ef08bdce85bc934500, type: 3}
   attackFramesPlayer:
   - {fileID: 21300000, guid: c938f6694868942f8b1a3c07991d91c0, type: 3}
   - {fileID: 21300000, guid: 6c781a790e1004c329e032515d2e87ec, type: 3}
   - {fileID: 21300000, guid: 9822b506fb443490c93cac5b3937c5ff, type: 3}
   - {fileID: 21300000, guid: 6cc49410d26e7408e9a42bb335c126e6, type: 3}
-  - {fileID: 21300000, guid: 389ea355ac02b4f1f8719de64b22e57a, type: 3}
-  - {fileID: 21300000, guid: 45491e241dbeb4590b56880e228bc638, type: 3}
   attackFramesEnemy:
   - {fileID: 21300000, guid: 7ea3448e63c18410ab01bf17a8a1c4f0, type: 3}
   - {fileID: 21300000, guid: b18d02338ca984d0689fee0a6a881176, type: 3}
   - {fileID: 21300000, guid: 526e78ef497004c03b709798c8ac011c, type: 3}
   - {fileID: 21300000, guid: 84fcd6b27596e43739535c571bb90721, type: 3}
-  - {fileID: 21300000, guid: b1a8b52ee27324c82a5ae3d4abce1b77, type: 3}
-  - {fileID: 21300000, guid: 3d585daca93bc480aa3f26455c99e57c, type: 3}
   visualHeight: 1.43
   hasRebirth: 1
   rebirthDeathDamage: 50
@@ -71,5 +59,5 @@ MonoBehaviour:
   rebirthEggHealth: 180
   rebirthHatchSeconds: 4
   rebirthEggVisualHeight: 1.05
-  rebirthEggSpritePlayer: {fileID: 21300000, guid: 169fa33933b104730a5ac0c974f542dc, type: 3}
-  rebirthEggSpriteEnemy: {fileID: 21300000, guid: 036bcca8560394646ad9da95d40d8ca7, type: 3}
+  rebirthEggSpritePlayer: {fileID: 21300000, guid: 0214cb2f727034cef807ddd0569989d8, type: 3}
+  rebirthEggSpriteEnemy: {fileID: 21300000, guid: 352647ba0cfbf45459ee25c3f7946312, type: 3}

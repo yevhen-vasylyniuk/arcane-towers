@@ -1,5 +1,8 @@
 # Task: Art V2 — dark heroic fantasy restyle (for Antigravity)
 
+> **ЗМІНА ОБСЯГУ (18:25, 11.12):** усю графіку ЮНІТІВ (archer, imp/Кістяки, drake/Фенікс, knight, golem, phoenix_egg — і базові спрайти, і всі кадри walk/attack у `Assets/Art/Units` та `Assets/Art/Units/Anim`) тепер малює головний розробник. **Antigravity НЕ створює, не змінює і не видаляє жодного файлу в `Assets/Art/Units/**`.** Вечірня сесія робить лише: карти (6 + card_siege + card_watchtower, під новий вигляд юнітів), FX (meteor, explosion, smoke, fx_boulder), 8 UI-іконок, кущі арени, menu_bg, building_rubble, спрайти й кадри siege_*/watchtower_* у `Assets/Art/Buildings`. Пункти нижче про юнітів — скасовано.
+
+
 The current game looks dull and unfinished: three different styles mixed (painted cards, flat vector units, vector towers with thick outlines), a muddy dark-green arena, tiny units, no glow. The owner chose a new direction: **dark heroic fantasy in the spirit of classic stylized RTS fantasy** — chunky hand-painted characters, heavy exaggerated armour, big pauldrons and weapons, weathered metal, glowing runes, epic but moody.
 
 This task has **two phases. Do Phase A only, then STOP** and wait for a message that says Phase B is approved.

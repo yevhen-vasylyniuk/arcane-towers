@@ -1,10 +1,10 @@
 fileFormatVersion: 2
-guid: b141f28fcf1404c8c9669979bb351dca
+guid: 0214cb2f727034cef807ddd0569989d8
 TextureImporter:
   internalIDToNameTable:
   - first:
-      213: 804632649841947811
-    second: archer_red_attack_5_0
+      213: 4711553377397067054
+    second: phoenix_egg_blue_0
   externalObjects: {}
   serializedVersion: 13
   mipmaps:
@@ -115,7 +115,7 @@ TextureImporter:
     serializedVersion: 2
     sprites:
     - serializedVersion: 2
-      name: archer_red_attack_5_0
+      name: phoenix_egg_blue_0
       rect:
         serializedVersion: 2
         x: 0
@@ -130,8 +130,8 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: -1
       bones: []
-      spriteID: 3a4b284c121aa2b00800000000000000
-      internalID: 804632649841947811
+      spriteID: e2d4b0875dcc26140800000000000000
+      internalID: 4711553377397067054
       vertices: []
       indices: 
       edges: []

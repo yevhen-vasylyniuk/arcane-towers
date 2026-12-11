@@ -36,33 +36,21 @@ MonoBehaviour:
   - {fileID: 21300000, guid: a58970e0c167c4ce8b650f4cc7d4e086, type: 3}
   - {fileID: 21300000, guid: 4c8b3a700ba5548869e6c50316d73b10, type: 3}
   - {fileID: 21300000, guid: fb13d366e74bc4943887f05972f58ee0, type: 3}
-  - {fileID: 21300000, guid: f5655c8dcfb364335a619226bfd229a7, type: 3}
-  - {fileID: 21300000, guid: b6c3ad572e2174c65bcbcbe1992bd95d, type: 3}
-  - {fileID: 21300000, guid: b33013763a44944888d6323f02f92bac, type: 3}
-  - {fileID: 21300000, guid: 446515cde560e47a3a5113f7b32693ae, type: 3}
   walkFramesEnemy:
   - {fileID: 21300000, guid: 2e073c15ca7e84053ac42637e2004331, type: 3}
   - {fileID: 21300000, guid: 1f3726e6a97f3484f99267904b1e3857, type: 3}
   - {fileID: 21300000, guid: 252dd37b7cefb483caab3effe3faed62, type: 3}
   - {fileID: 21300000, guid: 7b1ae05474d604f88a505898d175a082, type: 3}
-  - {fileID: 21300000, guid: e3492dcfdb1ee456aa22cb9b5004e5fe, type: 3}
-  - {fileID: 21300000, guid: 8c7c103ffee254e43a7ff7ad0ecd3020, type: 3}
-  - {fileID: 21300000, guid: 303f07cfc79b14002bf772e73b118012, type: 3}
-  - {fileID: 21300000, guid: e89246e7ef77b4a72bf20aefd907e6ea, type: 3}
   attackFramesPlayer:
   - {fileID: 21300000, guid: 15049153b8b1e4941841c06a28053882, type: 3}
   - {fileID: 21300000, guid: bf873da5ce975402ca7f87aeba8748dd, type: 3}
   - {fileID: 21300000, guid: def0e561a67ea47a59be7ca88e74b241, type: 3}
   - {fileID: 21300000, guid: cb7929526df484ec582efa2170233233, type: 3}
-  - {fileID: 21300000, guid: 5ef20db853cd34781a5ddb0f053a4f3e, type: 3}
-  - {fileID: 21300000, guid: 68e8f193296854b35a656fc70148b9ef, type: 3}
   attackFramesEnemy:
   - {fileID: 21300000, guid: 9286f73049dc84c24b30832d21fff55a, type: 3}
   - {fileID: 21300000, guid: 31c3a6d0062bb401da181cf5e0b229e2, type: 3}
   - {fileID: 21300000, guid: 412afd998f2d44db0979d86bcb22fad7, type: 3}
   - {fileID: 21300000, guid: 829b656d51b6e4e8195c3be22cbc9348, type: 3}
-  - {fileID: 21300000, guid: 7ee631147605e46d2b53b9ea4df7fd04, type: 3}
-  - {fileID: 21300000, guid: 20ef45a78eeeb44f1ad91465a6694ac0, type: 3}
   visualHeight: 0.91
   hasRebirth: 0
   rebirthDeathDamage: 50
