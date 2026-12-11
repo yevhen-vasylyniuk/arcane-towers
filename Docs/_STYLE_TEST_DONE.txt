@@ -1,0 +1,16 @@
+Arcane Towers — Art V2 Phase A (Style Test) Report
+==================================================
+
+Status: PHASE A DONE — awaiting approval for Phase B.
+Constraints followed: No files changed under Assets/, no Unity runs, original dark heroic fantasy designs only.
+
+Files created in Docs/StyleTest/:
+1. Docs/StyleTest/knight_blue.png   (512x512, transparent PNG — Rune Knight, player azure/cyan, 3/4 back view, feet at bottom ~4% pad)
+2. Docs/StyleTest/knight_red.png    (512x512, transparent PNG — Rune Knight, enemy crimson/ember, 3/4 front view, feet at bottom ~4% pad)
+3. Docs/StyleTest/golem_red.png     (512x512, transparent PNG — Crystal Golem, enemy slate stone & ember crystal core, 3/4 front view)
+4. Docs/StyleTest/tower_blue.png    (420x560, transparent PNG — Player lane tower, dark carved stone/iron/brass, glowing cyan crystal at top center)
+5. Docs/StyleTest/fortress_red.png  (640x640, transparent PNG — Enemy fortress, grand dark stone/iron citadel with crimson banners & blazing ember crystal)
+6. Docs/StyleTest/arena_piece.png   (1080x1080, opaque PNG — mid-value highland moss, weathered dusk-slate flagstones, glowing arcane river & iron-banded stone bridge)
+7. Docs/StyleTest/card_knight.png   (512x512, opaque PNG — unified painterly Rune Knight card portrait matching the unit sprite armor, helm plume, and diamond runes)
+8. Docs/StyleTest/style_mock.png    (1080x1920, opaque PNG — full match screen mock-up at real game scale with buildings, units, bridge clash, arcane bolt, forged-iron/brass HUD, and subtle bloom/vignette preview)
+9. Docs/StyleTest/STYLE_DRAFT.md    (draft style guide: hex palette, directional warm key + coloured rim lighting, brushwork, dark painted outlines, chunky proportions & framing)
