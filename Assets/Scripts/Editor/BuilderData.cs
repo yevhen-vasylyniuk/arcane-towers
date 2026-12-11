@@ -142,15 +142,15 @@ namespace ArcaneTowers.EditorTools
             switch (id)
             {
                 case "knight":
-                    Set(u, "Рунний лицар", 650, 75, 1.1f, 0.35f, 3.0f, 0.9f, 0.30f, false, gb, false, SfxId.MeleeHit, 1.15f); break;
+                    Set(u, "Рунний лицар", 650, 75, 1.1f, 0.35f, 3.0f, 0.9f, 0.30f, false, gb, false, SfxId.MeleeHit, 1.50f); break;
                 case "archer":
-                    Set(u, "Чарострілець", 260, 55, 1.0f, 2.6f, 3.4f, 1.0f, 0.25f, false, all, true, SfxId.ArrowShot, 1.05f); break;
+                    Set(u, "Чарострілець", 260, 55, 1.0f, 2.6f, 3.4f, 1.0f, 0.25f, false, all, true, SfxId.ArrowShot, 1.36f); break;
                 case "golem":
-                    Set(u, "Кристальний голем", 1900, 130, 1.6f, 0.4f, 4.0f, 0.5f, 0.45f, false, TargetMask.Building, false, SfxId.MeleeHit, 1.7f); break;
+                    Set(u, "Кристальний голем", 1900, 130, 1.6f, 0.4f, 4.0f, 0.5f, 0.45f, false, TargetMask.Building, false, SfxId.MeleeHit, 2.20f); break;
                 case "drake":
-                    Set(u, "Вогнекрил", 320, 85, 1.2f, 1.8f, 3.4f, 1.3f, 0.30f, true, all, true, SfxId.FireShot, 1.1f); break;
+                    Set(u, "Вогнекрил", 320, 85, 1.2f, 1.8f, 3.4f, 1.3f, 0.30f, true, all, true, SfxId.FireShot, 1.43f); break;
                 default:
-                    Set(u, "Іскорки", 100, 36, 0.9f, 0.3f, 3.0f, 1.45f, 0.20f, false, gb, false, SfxId.MeleeHit, 0.7f); break;
+                    Set(u, "Іскорки", 100, 36, 0.9f, 0.3f, 3.0f, 1.45f, 0.20f, false, gb, false, SfxId.MeleeHit, 0.91f); break;
             }
             u.projectileSpeed = 8f;
         }

@@ -4,6 +4,8 @@ using UnityEditor.SceneManagement;
 using UnityEngine;
 using UnityEngine.EventSystems;
 using UnityEngine.InputSystem.UI;
+using UnityEngine.Rendering;
+using UnityEngine.Rendering.Universal;
 using UnityEngine.SceneManagement;
 using UnityEngine.UI;
 
@@ -13,6 +15,7 @@ namespace ArcaneTowers.EditorTools
     public static class BuilderArenaScene
     {
         public const string ScenePath = "Assets/Scenes/Arena.unity";
+        private const string PostProcessProfilePath = "Assets/Settings/ArcanePostProcessProfile.asset";
         private static readonly string[] SfxNames =
         {
             "click", "error", "card_play", "spawn", "melee_hit", "arrow", "tower_shot", "fire_shot", "explosion",
@@ -37,7 +40,64 @@ namespace ArcaneTowers.EditorTools
             go.AddComponent<AudioListener>();
             go.AddComponent<AspectEnforcer>();
             if (withShake) go.AddComponent<CameraShake>();
+            AddPostProcessing(cam);
             return cam;
+        }
+
+        /// <summary>
+        /// Вмикає постобробку URP на камері та додає глобальний Volume (Bloom, Color Adjustments, Vignette).
+        /// Профіль створюється/оновлюється в Assets/Settings з коду.
+        /// </summary>
+        private static void AddPostProcessing(Camera cam)
+        {
+            UniversalAdditionalCameraData camData = cam.GetComponent<UniversalAdditionalCameraData>();
+            if (camData == null) camData = cam.gameObject.AddComponent<UniversalAdditionalCameraData>();
+            camData.renderPostProcessing = true;
+
+            VolumeProfile profile = EnsurePostProcessProfile();
+            GameObject volGo = new GameObject("GlobalVolume");
+            Volume vol = volGo.AddComponent<Volume>();
+            vol.isGlobal = true;
+            vol.priority = 1f;
+            vol.sharedProfile = profile;
+        }
+
+        /// <summary>Створює або оновлює URP VolumeProfile у Assets/Settings (Bloom, контраст/насиченість, віньєтка).</summary>
+        private static VolumeProfile EnsurePostProcessProfile()
+        {
+            BuilderCore.EnsureFolder("Assets/Settings");
+            VolumeProfile profile = AssetDatabase.LoadAssetAtPath<VolumeProfile>(PostProcessProfilePath);
+            if (profile == null)
+            {
+                profile = ScriptableObject.CreateInstance<VolumeProfile>();
+                AssetDatabase.CreateAsset(profile, PostProcessProfilePath);
+            }
+
+            Bloom bloom = GetOrAddOverride<Bloom>(profile);
+            bloom.threshold.Override(0.9f);
+            bloom.intensity.Override(0.8f);
+            bloom.scatter.Override(0.6f);
+
+            ColorAdjustments color = GetOrAddOverride<ColorAdjustments>(profile);
+            color.contrast.Override(15f);
+            color.saturation.Override(10f);
+
+            Vignette vignette = GetOrAddOverride<Vignette>(profile);
+            vignette.color.Override(new Color(0.03f, 0.04f, 0.08f, 1f));
+            vignette.intensity.Override(0.25f);
+            vignette.smoothness.Override(0.35f);
+
+            EditorUtility.SetDirty(profile);
+            AssetDatabase.SaveAssets();
+            return profile;
+        }
+
+        private static T GetOrAddOverride<T>(VolumeProfile profile) where T : VolumeComponent
+        {
+            if (profile.TryGet(out T existing)) return existing;
+            T comp = profile.Add<T>(true);
+            AssetDatabase.AddObjectToAsset(comp, profile);
+            return comp;
         }
 
         public static void MakeEventSystem()

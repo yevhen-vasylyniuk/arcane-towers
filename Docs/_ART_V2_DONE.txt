@@ -1,0 +1,106 @@
+Arcane Towers — Art V2 Phase B (Full Restyle) Report
+====================================================
+
+Status: DONE
+Direction: Dark heroic fantasy restyle (original designs only; dark mood with bright readable mid-values, chunky stylized RTS proportions, unified painterly technique, glowing runes/crystals ready for URP Bloom).
+
+Owner Phase A Feedback Applied:
+- Chunkier stylized RTS proportions across all 5 units (bigger heads/helms, pauldrons, gauntlets and weapons, shorter stockier legs) plus +30% unit visualHeight in BuilderData.
+- Every single one of the 8 card illustrations newly created in the Art V2 style.
+- Clean architectural stone joints where curved/straight flagstone roads meet circular tower and fortress platforms (stepped threshold aprons, wrought-iron corner bollards, matching stone masonry texture).
+
+1. Replaced / Updated Art Files (197 PNGs + STYLE.md — 0 skipped)
+-----------------------------------------------------------------
+Style Guide:
+- Assets/Art/STYLE.md
+
+Buildings (6 files):
+- Assets/Art/Buildings/tower_blue.png (420x560)
+- Assets/Art/Buildings/tower_red.png (420x560)
+- Assets/Art/Buildings/fortress_blue.png (640x640)
+- Assets/Art/Buildings/fortress_red.png (640x640)
+- Assets/Art/Buildings/tower_ruins.png (420x560)
+- Assets/Art/Buildings/fortress_ruins.png (640x640)
+
+Arena, Menus & Logo (4 files):
+- Assets/Art/Arena/arena_bg.png (1080x1920)
+- Assets/Art/Arena/menu_bg.png (1080x1920)
+- Assets/Art/Arena/logo.png (960x400)
+- Assets/Art/UI/loading_bg.png (1080x1920)
+
+Units & Animations (10 base sprites + 140 animation frames = 150 files, all 512x512 true alpha):
+- Base sprites: Assets/Art/Units/{knight,archer,golem,drake,imp}_{blue,red}.png
+- Walk cycles (8 frames each, 80 files): Assets/Art/Units/Anim/{knight,archer,golem,drake,imp}_{blue,red}_walk_{0..7}.png
+- Attack cycles (6 frames each, 60 files): Assets/Art/Units/Anim/{knight,archer,golem,drake,imp}_{blue,red}_attack_{0..5}.png
+  (Note: the 5th unit uses the codebase's existing filename `imp_*` per BuilderArt.UnitIds / ART_BRIEF.md.)
+
+Card Illustrations (8 files, all 512x512 opaque, all newly painted):
+- Assets/Art/Cards/card_knight.png
+- Assets/Art/Cards/card_archer.png
+- Assets/Art/Cards/card_golem.png
+- Assets/Art/Cards/card_drake.png
+- Assets/Art/Cards/card_imps.png
+- Assets/Art/Cards/card_meteor.png
+- Assets/Art/Cards/card_heal.png
+- Assets/Art/Cards/card_freeze.png
+
+UI Sprites (13 files in Assets/Art/UI/, dark forged iron / carved stone / antique brass / rune accents, exact 9-slice borders preserved):
+- Assets/Art/UI/ui_card_frame.png
+- Assets/Art/UI/ui_panel.png
+- Assets/Art/UI/ui_button.png
+- Assets/Art/UI/ui_energy_icon.png
+- Assets/Art/UI/ui_progress_frame.png
+- Assets/Art/UI/ui_progress_fill.png
+- Assets/Art/UI/ui_tab_bar.png
+- Assets/Art/UI/ui_tab_selected.png
+- Assets/Art/UI/ui_icon_cards.png
+- Assets/Art/UI/ui_icon_battle.png
+- Assets/Art/UI/ui_avatar_frame.png
+- Assets/Art/UI/ui_avatar_default.png
+- Assets/Art/UI/ui_input_field.png
+
+FX Sprites (16 files in Assets/Art/FX/, bright near-white cores + saturated halos):
+- Assets/Art/FX/fx_arrow.png
+- Assets/Art/FX/fx_orb_blue.png
+- Assets/Art/FX/fx_orb_red.png
+- Assets/Art/FX/fx_fireball.png
+- Assets/Art/FX/fx_meteor.png
+- Assets/Art/FX/fx_explosion.png
+- Assets/Art/FX/fx_heal_circle.png
+- Assets/Art/FX/fx_freeze_circle.png
+- Assets/Art/FX/fx_ice_block.png
+- Assets/Art/FX/fx_slash.png
+- Assets/Art/FX/fx_spawn_circle.png
+- Assets/Art/FX/fx_smoke.png
+- Assets/Art/FX/fx_spark.png
+- Assets/Art/FX/fx_energy_drop.png
+- Assets/Art/FX/fx_energy_splash.png
+- Assets/Art/FX/fx_crystal_flash.png
+
+Files that could not be made: None (0).
+
+2. Code Changes (strictly Phase B scope; zero gameplay code touched)
+--------------------------------------------------------------------
+- Assets/Scripts/Editor/BuilderData.cs:
+  Increased unit visualHeight by ~30% while keeping ratios (golem remains largest):
+  knight 1.15 -> 1.50, archer 1.05 -> 1.36, golem 1.70 -> 2.20, drake 1.10 -> 1.43, imp 0.70 -> 0.91.
+- Assets/Scripts/Editor/BuilderArenaScene.cs:
+  Enabled URP post-processing (`UniversalAdditionalCameraData.renderPostProcessing = true`) and attached a global URP `Volume` inside `MakeCamera` (shared by Arena, MainMenu, and Loading scenes), generating `Assets/Settings/ArcanePostProcessProfile.asset` from code with:
+  * Bloom: threshold 0.9, intensity 0.8, scatter 0.6
+  * Color Adjustments: contrast +15, saturation +10
+  * Vignette: dark navy-slate (0.03, 0.04, 0.08), intensity 0.25, smoothness 0.35
+
+3. Verification Results (all 5 checks passed)
+---------------------------------------------
+1) ArcaneTowersBuilder.BuildAllBatch:
+   PASS — exit code 0, log contains "ARCANE BUILD OK", 0 compiler errors/warnings; generated Assets/Settings/ArcanePostProcessProfile.asset and rebuilt Loading/MainMenu/Arena scenes.
+2) ArcaneTowersBuilder.ResetBalance:
+   PASS — exit code 0, Assets/Data/Units/*.asset updated to new visualHeight values (1.50 / 1.36 / 2.20 / 1.43 / 0.91).
+3) BalanceSimulator.SimulateBatch -simMatches 20:
+   PASS — exit code 0; Docs/BALANCE_SIM.md reports 20 matches (Blue 9 / Red 11 / Draws 0), "Помилок під час бою: 0".
+4) ArcaneTowersBuilder.CaptureScreenshotsBatch:
+   PASS — exit code 0; all 8 screenshots refreshed in Docs/Screenshots/; log confirms:
+   "[Capture] перехід Loading -> MainMenu OK за 2.9 с"
+   "[Capture] перехід MainMenu -> Arena OK за 3.9 с"
+5) Visual inspection of Docs/Screenshots/{arena,menu,menu_cards,menu_settings,menu_howto,loading,arena_volume,arena_result}.png:
+   PASS — no placeholder art left, chunky units clearly readable at gameplay scale, clean stone path-to-platform joints, cohesive dark iron/brass UI with high text contrast, vivid glowing crystals/FX with URP Bloom, nothing near-black.

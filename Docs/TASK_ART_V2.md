@@ -38,6 +38,11 @@ Marker when done: `Docs/_STYLE_TEST_DONE.txt` listing the files.
 
 ## Phase B — full restyle (only after approval)
 
+**Approved.** Owner feedback on Phase A: the style is good — keep `Docs/StyleTest/STYLE_DRAFT.md` as the base and the knight/golem/tower/fortress designs from the test. Changes for Phase B:
+- make characters chunkier: bigger heads, hands, pauldrons and weapons, shorter legs (stylized RTS proportions, not realistic);
+- every card illustration is new in this style (in the mock-up Meteor and Heal were still the old art);
+- clean the joint where tower/fortress bases meet the stone path.
+
 Repaint in the approved style, replacing files in place (same names):
 
 - **Units** `Assets/Art/Units/`: all base sprites (knight, archer, golem, drake, wisp — blue and red) and all animation frames in `Assets/Art/Units/Anim/` (walk 0..7, attack 0..5 for every unit and team). Frames of one animation must keep the same size, anchor and body proportions.
