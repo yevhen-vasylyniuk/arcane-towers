@@ -19,6 +19,7 @@ MonoBehaviour:
   attackInterval: 0.9
   attackRange: 0.3
   detectionRange: 3
+  buildingDetectionRange: 4.5
   moveSpeed: 1.45
   bodyRadius: 0.2
   isFlying: 0

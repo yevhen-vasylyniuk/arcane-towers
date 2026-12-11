@@ -24,6 +24,9 @@ namespace ArcaneTowers
         [SerializeField] private Tower enemyLeftTower;
         [SerializeField] private Tower enemyRightTower;
 
+        /// <summary>Розмір клітинки сітки розміщення, світові одиниці.</summary>
+        public const float TileSize = 0.5f;
+
         public float RiverY => riverY;
         public float RiverHalfWidth => riverHalfWidth;
         public Vector2 ArenaMin => arenaMin;
@@ -36,6 +39,7 @@ namespace ArcaneTowers
         private Tower[] enemyBuildings;
 
         private const float ExitMargin = 0.15f;
+        private const float RiverEdgeTolerance = 0.15f;   // наскільки основа будівлі може заходити на берег біля води
 
         private float RiverBottom => riverY - riverHalfWidth;
         private float RiverTop => riverY + riverHalfWidth;
@@ -142,6 +146,64 @@ namespace ArcaneTowers
             p.x = Mathf.Clamp(p.x, arenaMin.x + 0.3f, arenaMax.x - 0.3f);
             p.y = Mathf.Clamp(p.y, minY, maxY);
             return p;
+        }
+
+        /// <summary>
+        /// Прив'язує точку до сітки розміщення. Непарний розмір основи (1 клітинка) — до центра клітинки,
+        /// парний (2x2) — до кута клітинок. Початок сітки — світова точка (0, 0).
+        /// </summary>
+        public Vector2 SnapToGrid(Vector2 p, int footprintTiles)
+        {
+            if (footprintTiles % 2 == 0)
+            {
+                p.x = Mathf.Round(p.x / TileSize) * TileSize;
+                p.y = Mathf.Round(p.y / TileSize) * TileSize;
+            }
+            else
+            {
+                p.x = (Mathf.Floor(p.x / TileSize) + 0.5f) * TileSize;
+                p.y = (Mathf.Floor(p.y / TileSize) + 0.5f) * TileSize;
+            }
+            return p;
+        }
+
+        /// <summary>
+        /// Обмежує зоною розгортання, прив'язує до сітки й ще раз обмежує: якщо прив'язка винесла точку за зону,
+        /// вона зсувається на клітинку всередину (тому позиція лишається на сітці).
+        /// </summary>
+        public Vector2 SnapToDeployGrid(Vector2 p, int footprintTiles, Team team)
+        {
+            Vector2 snapped = SnapToGrid(ClampToDeployZone(p, team), footprintTiles);
+            Vector2 clamped = ClampToDeployZone(snapped, team);
+            if (clamped.x > snapped.x + 0.001f) snapped.x += TileSize;
+            else if (clamped.x < snapped.x - 0.001f) snapped.x -= TileSize;
+            if (clamped.y > snapped.y + 0.001f) snapped.y += TileSize;
+            else if (clamped.y < snapped.y - 0.001f) snapped.y -= TileSize;
+            return ClampToDeployZone(snapped, team);
+        }
+
+        /// <summary>
+        /// Чи можна поставити будівлю з основою радіуса radius у точці snappedPos:
+        /// вона не перекриває жодну іншу будівлю (за радіусами) і не заходить на річку/міст.
+        /// </summary>
+        public bool CanPlaceBuilding(Vector2 snappedPos, float radius, Team team)
+        {
+            // Річка: край основи не далі ніж RiverEdgeTolerance від смуги води (берег).
+            if (team == Team.Player)
+            {
+                if (snappedPos.y + radius > RiverBottom + RiverEdgeTolerance) return false;
+            }
+            else if (snappedPos.y - radius < RiverTop - RiverEdgeTolerance) return false;
+
+            // Інші будівлі: вежі, фортеці та вже збудовані картки.
+            var list = Health.All;
+            for (int i = 0; i < list.Count; i++)
+            {
+                Health h = list[i];
+                if (h == null || h.IsDead || h.Kind != TargetKind.Building) continue;
+                if (Vector2.Distance(snappedPos, h.Position) < radius + h.Radius) return false;
+            }
+            return true;
         }
 
         /// <summary>Обмежує точку межами арени.</summary>

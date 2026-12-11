@@ -56,8 +56,8 @@ namespace ArcaneTowers
             Refresh();
         }
 
-        /// <summary>Оновлює заповнення, текст і видимість.</summary>
-        private void Refresh()
+        /// <summary>Оновлює заповнення, текст і видимість (публічний: будівлі з таймером життя змінюють HP без подій).</summary>
+        public void Refresh()
         {
             if (health == null) return;
             float n = health.Normalized;

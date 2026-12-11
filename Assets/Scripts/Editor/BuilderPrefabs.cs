@@ -9,6 +9,7 @@ namespace ArcaneTowers.EditorTools
     {
         public const string UnitPath = "Assets/Prefabs/Unit.prefab";
         public const string EggPath = "Assets/Prefabs/PhoenixEgg.prefab";
+        public const string PlacedBuildingPath = "Assets/Prefabs/PlacedBuilding.prefab";
         public const string TogglePath = "Assets/Prefabs/UI/DeckCardToggle.prefab";
 
         /// <summary>
@@ -106,6 +107,65 @@ namespace ArcaneTowers.EditorTools
             GameObject saved = PrefabUtility.SaveAsPrefabAsset(root, EggPath);
             Object.DestroyImmediate(root);
             return saved.GetComponent<PhoenixEgg>();
+        }
+
+        /// <summary>
+        /// Будує PlacedBuilding.prefab (катапульта / сторожова вежа): Shadow, VisualRoot/Body, Rubble, Muzzle із сяйвом і спалахом, HealthBar.
+        /// Спрайт, розміри й дуло виставляє PlacedBuilding.Init за PlacedBuildingData.
+        /// </summary>
+        public static PlacedBuilding BuildPlacedBuildingPrefab()
+        {
+            BuilderCore.EnsureFolder("Assets/Prefabs");
+            GameObject root = new GameObject("PlacedBuilding");
+            PlacedBuilding pb = root.AddComponent<PlacedBuilding>();   // додає Health
+
+            GameObject shadow = new GameObject("Shadow");
+            shadow.transform.SetParent(root.transform, false);
+            SpriteRenderer shadowSr = shadow.AddComponent<SpriteRenderer>();
+            shadowSr.sprite = BuilderArt.SoftShadow;
+
+            GameObject visual = new GameObject("VisualRoot");
+            visual.transform.SetParent(root.transform, false);
+            GameObject bodyGo = new GameObject("Body");
+            bodyGo.transform.SetParent(visual.transform, false);
+            SpriteRenderer body = bodyGo.AddComponent<SpriteRenderer>();
+
+            GameObject rubbleGo = new GameObject("Rubble");
+            rubbleGo.transform.SetParent(root.transform, false);
+            SpriteRenderer rubble = rubbleGo.AddComponent<SpriteRenderer>();
+            rubble.enabled = false;
+
+            GameObject muzzle = new GameObject("Muzzle");
+            muzzle.transform.SetParent(root.transform, false);
+            SpriteRenderer glow = MakeMuzzleChild(muzzle.transform, "ChargeGlow", BuilderArt.SoftGlow);
+            SpriteRenderer flash = MakeMuzzleChild(muzzle.transform, "ShotFlash", BuilderArt.CrystalFlash);
+
+            GameObject bar = MakeWorldBar(root.transform, new Vector2(90, 12), false, false, new Vector3(0f, 1.6f, 0f));
+
+            BuilderCore.SetRef(pb, "body", body);
+            BuilderCore.SetRef(pb, "shadow", shadowSr);
+            BuilderCore.SetRef(pb, "rubble", rubble);
+            BuilderCore.SetRef(pb, "visualRoot", visual.transform);
+            BuilderCore.SetRef(pb, "healthBar", bar.transform);
+            BuilderCore.SetRef(pb, "muzzle", muzzle.transform);
+            BuilderCore.SetRef(pb, "chargeGlow", glow);
+            BuilderCore.SetRef(pb, "flashRenderer", flash);
+
+            GameObject saved = PrefabUtility.SaveAsPrefabAsset(root, PlacedBuildingPath);
+            Object.DestroyImmediate(root);
+            return saved.GetComponent<PlacedBuilding>();
+        }
+
+        /// <summary>Дочірній спрайт дула (вимкнений); PlacedBuilding вмикає його під час заряду й пострілу.</summary>
+        private static SpriteRenderer MakeMuzzleChild(Transform muzzle, string name, Sprite sprite)
+        {
+            GameObject go = new GameObject(name);
+            go.transform.SetParent(muzzle, false);
+            SpriteRenderer sr = go.AddComponent<SpriteRenderer>();
+            sr.sprite = sprite;
+            sr.color = new Color(1f, 1f, 1f, 0f);
+            sr.enabled = false;
+            return sr;
         }
 
         /// <summary>Будує DeckCardToggle.prefab (картка у сітці конструктора колоди), 220x330.</summary>

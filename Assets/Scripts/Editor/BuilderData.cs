@@ -15,6 +15,7 @@ namespace ArcaneTowers.EditorTools
         public static GameConfig Config;
         public static readonly Dictionary<string, UnitData> Units = new Dictionary<string, UnitData>();
         public static readonly Dictionary<string, CardData> Cards = new Dictionary<string, CardData>();
+        public static readonly Dictionary<string, PlacedBuildingData> PlacedBuildings = new Dictionary<string, PlacedBuildingData>();
         public static BuildingData Tower, Fortress;
 
         private static T LoadOrCreate<T>(string path, out bool created) where T : ScriptableObject
@@ -34,7 +35,7 @@ namespace ArcaneTowers.EditorTools
         public static void Build(bool reset)
         {
             bool c;
-            Units.Clear(); Cards.Clear();
+            Units.Clear(); Cards.Clear(); PlacedBuildings.Clear();
 
             foreach (string id in BuilderArt.UnitIds)
             {
@@ -45,6 +46,16 @@ namespace ArcaneTowers.EditorTools
                 EditorUtility.SetDirty(u);
             }
 
+            // будівлі-картки (їх треба створити до карт, бо карта посилається на PlacedBuildingData)
+            foreach (string id in BuilderArt.PlacedBuildingIds)
+            {
+                PlacedBuildingData pb = LoadOrCreate<PlacedBuildingData>(Root + "/Buildings/" + Cap(id) + ".asset", out c);
+                if (c || reset) ApplyPlacedBuilding(pb, id);
+                LinkPlacedBuilding(pb, id);
+                PlacedBuildings[id] = pb;
+                EditorUtility.SetDirty(pb);
+            }
+
             foreach (string id in BuilderArt.CardIds)
             {
                 string file = id == "imps" ? "Imps" : Cap(id);
@@ -52,6 +63,7 @@ namespace ArcaneTowers.EditorTools
                 if (c || reset) ApplyCard(card, id);
                 card.icon = BuilderArt.CardIcons[id];
                 card.unit = CardUnit(id);
+                card.building = PlacedBuildings.ContainsKey(id) ? PlacedBuildings[id] : null;
                 Cards[id] = card;
                 EditorUtility.SetDirty(card);
             }
@@ -68,7 +80,7 @@ namespace ArcaneTowers.EditorTools
 
             Config = LoadOrCreate<GameConfig>(Root + "/GameConfig.asset", out c);
             if (c || reset) ApplyConfig(Config);
-            Config.allCards = new[] { Cards["knight"], Cards["archer"], Cards["golem"], Cards["drake"], Cards["imps"], Cards["meteor"], Cards["heal"], Cards["freeze"] };
+            Config.allCards = new[] { Cards["knight"], Cards["archer"], Cards["golem"], Cards["drake"], Cards["imps"], Cards["meteor"], Cards["heal"], Cards["freeze"], Cards["watchtower"], Cards["siege"] };
             Config.defaultDeck = new[] { Cards["knight"], Cards["archer"], Cards["golem"], Cards["drake"], Cards["meteor"], Cards["heal"] };
             EditorUtility.SetDirty(Config);
 
@@ -88,6 +100,52 @@ namespace ArcaneTowers.EditorTools
                 case "imps": return Units["imp"];
                 default: return null;
             }
+        }
+
+        /// <summary>Числа будівель-карток: катапульта (облога здалеку) і сторожова вежа (двоє лучників).</summary>
+        private static void ApplyPlacedBuilding(PlacedBuildingData b, string id)
+        {
+            b.id = id;
+            b.lifetime = 30f;
+            b.footprintTiles = 2;
+            if (id == "siege")
+            {
+                b.displayName = "Катапульта";
+                b.maxHealth = 700f;
+                b.damage = 140f; b.attackInterval = 4.0f;
+                b.attackRange = 5.0f; b.minRange = 2.0f;
+                b.canTarget = TargetMask.Building;
+                b.shotsPerVolley = 1; b.volleySpreadX = 0f;
+                b.splashRadius = 0.6f;
+                b.projectileSpeed = 6f; b.arcHeight = 2.5f;
+                b.attackSfx = SfxId.FireShot;
+                b.bodyRadius = 0.5f; b.visualHeight = 1.6f; b.muzzleFraction = 0.7f;
+                b.releaseFrame = 3;
+            }
+            else
+            {
+                b.displayName = "Сторожова вежа";
+                b.maxHealth = 900f;
+                b.damage = 35f; b.attackInterval = 1.0f;
+                b.attackRange = 4.0f; b.minRange = 0f;
+                b.canTarget = TargetMask.Ground | TargetMask.Air;
+                b.shotsPerVolley = 2; b.volleySpreadX = 0.35f;
+                b.splashRadius = 0f;
+                b.projectileSpeed = 10f; b.arcHeight = 0f;
+                b.attackSfx = SfxId.ArrowShot;
+                b.bodyRadius = 0.55f; b.visualHeight = 1.9f; b.muzzleFraction = 0.85f;
+                b.releaseFrame = 2;
+            }
+        }
+
+        private static void LinkPlacedBuilding(PlacedBuildingData b, string id)
+        {
+            b.spritePlayer = BuilderArt.BuildingSprites[id + "_blue"];
+            b.spriteEnemy = BuilderArt.BuildingSprites[id + "_red"];
+            b.attackFramesPlayer = BuilderArt.BuildingFrames[id + "_blue_attack"];
+            b.attackFramesEnemy = BuilderArt.BuildingFrames[id + "_red_attack"];
+            b.projectileSprite = id == "siege" ? BuilderArt.Boulder : BuilderArt.Arrow;
+            b.rubbleSprite = BuilderArt.BuildingRubble;
         }
 
         private static void ApplyConfig(GameConfig g)
@@ -150,6 +208,7 @@ namespace ArcaneTowers.EditorTools
             TargetMask gb = TargetMask.Ground | TargetMask.Building;
             TargetMask all = TargetMask.Ground | TargetMask.Air | TargetMask.Building;
             u.hasRebirth = false;
+            u.buildingDetectionRange = id == "golem" ? 5.5f : 4.5f;   // радіус агро на будівлі: голем (б'є лише їх) помічає далі
             switch (id)
             {
                 case "knight":
@@ -199,6 +258,12 @@ namespace ArcaneTowers.EditorTools
                     c.displayName = "Кристальний голем"; c.cost = 5; c.description = "Повільний гігант, б'є лише вежі"; break;
                 case "drake":
                     c.displayName = "Фенікс"; c.cost = 4; c.description = "Відроджується з яйця, якщо яйце не знищити"; break;
+                case "siege":
+                    c.displayName = "Катапульта"; c.cost = 5; c.type = CardType.Building; c.winsToUnlock = 4;
+                    c.description = "Облогова машина: б'є лише по будівлях здалеку. Став біля мосту."; break;
+                case "watchtower":
+                    c.displayName = "Сторожова вежа"; c.cost = 4; c.type = CardType.Building; c.winsToUnlock = 2;
+                    c.description = "Двоє лучників на вежі обстрілюють ворогів на землі й у повітрі."; break;
                 case "imps":
                     c.displayName = "Кістяки"; c.cost = 2; c.spawnCount = 3; c.winsToUnlock = 1; c.description = "Трійка швидких кістяних воїнів"; break;
                 case "meteor":

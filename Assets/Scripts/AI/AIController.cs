@@ -73,6 +73,8 @@ namespace ArcaneTowers
         private const float PreferTankEnergy = 8f;    // з такою енергією вигідно ставити "будівельного" танка
         private const float ThreatNearTower = 4.5f;   // відстань до вежі, ближче якої ворог загрожує
         private const float DefenseReserve = 2f;      // стільки енергії лишаємо після дорогої карти
+        private const float SiegeMinEnergy = 7f;      // катапульту (наступальна будівля) ставимо лише з такою енергією
+        private const float EasyBuildChance = 0.4f;   // як часто легкий ШІ взагалі розглядає будівлю
 
         private float thinkTimer = 2f;
         private AiProfile profile;
@@ -149,11 +151,36 @@ namespace ArcaneTowers
                 pos = target.Health.Position;
                 return true;
             }
+            if (card.IsBuilding) return TryBasicBuildingPosition(card, out pos);
 
             Lane lane = UnityEngine.Random.value < 0.5f ? Lane.Left : Lane.Right;
             pos = UnityEngine.Random.value < 0.5f ? TowerFrontPosition(lane) : BridgePosition(lane);
             pos += new Vector2(UnityEngine.Random.Range(-0.5f, 0.5f), UnityEngine.Random.Range(-0.3f, 0.3f));
             return true;
+        }
+
+        /// <summary>
+        /// Легкий ШІ рідко будує: катапульту — лише з великою енергією й не більше однієї,
+        /// сторожову вежу — перед своєю вежею. Позиція має бути вільною (інакше карту не граємо).
+        /// </summary>
+        private bool TryBasicBuildingPosition(CardData card, out Vector2 pos)
+        {
+            pos = Vector2.zero;
+            if (card.building == null || UnityEngine.Random.value > EasyBuildChance) return false;
+
+            Lane lane = UnityEngine.Random.value < 0.5f ? Lane.Left : Lane.Right;
+            if (IsOffensiveBuilding(card))
+            {
+                if (side.Energy.Current < SiegeMinEnergy + 1f || CountOwnBuildings(card.building, null) > 0) return false;
+                pos = BridgePosition(lane);
+            }
+            else
+            {
+                if (CountOwnBuildings(card.building, lane) > 0) return false;
+                pos = FrontOfTower(lane, 1.75f);
+            }
+            pos = side.ResolvePosition(card, pos);
+            return side.IsPositionValid(card, pos);
         }
 
         /// <summary>Випадковий живий юніт гравця або null.</summary>
@@ -192,6 +219,7 @@ namespace ArcaneTowers
                 if (hand[i] == null || !side.CanPlay(i, out why)) continue;
 
                 if (hand[i].IsSpell) AddSpellCandidates(i, hand[i]);
+                else if (hand[i].IsBuilding) AddBuildingCandidates(i, hand[i]);
                 else AddTroopCandidates(i, hand[i]);
             }
 
@@ -266,6 +294,109 @@ namespace ArcaneTowers
             c.Add(ScorePush(card, lane, c.position), "push building");
             c.Add(ScoreSaveEnergy(card), "save energy");
             candidates.Add(c);
+        }
+
+        // ------------------------------------------------------------------
+        //  Будівлі (картки катапульти й сторожової вежі)
+        // ------------------------------------------------------------------
+
+        /// <summary>Наступальна будівля — та, що б'є лише по будівлях (катапульта); решта — оборонні.</summary>
+        private static bool IsOffensiveBuilding(CardData card)
+        {
+            return card.building != null && card.building.canTarget == TargetMask.Building;
+        }
+
+        /// <summary>Кандидати для будівлі: оборонна — лише при загрозі, наступальна — біля мосту проти ворожої вежі.</summary>
+        private void AddBuildingCandidates(int handIndex, CardData card)
+        {
+            if (card.building == null) return;
+            for (int l = 0; l < 2; l++)
+            {
+                Lane lane = (Lane)l;
+                if (IsOffensiveBuilding(card)) AddSiegeCandidate(handIndex, card, lane);
+                else AddWatchtowerCandidates(handIndex, card, lane);
+            }
+        }
+
+        /// <summary>
+        /// Оборона: якщо в лінії є загроза, ставимо вежу за 1.5–2 од. перед нашою вежею (у бік центру арени).
+        /// Лише одна така вежа на лінію. Оцінка — як у захисту військами.
+        /// </summary>
+        private void AddWatchtowerCandidates(int handIndex, CardData card, Lane lane)
+        {
+            LaneThreat t = threats[(int)lane];
+            if (!t.any || CountOwnBuildings(card.building, lane) > 0) return;
+
+            bool counters = (t.hasAir && card.building.canTarget.Includes(TargetKind.Air))
+                         || (t.hasGround && card.building.canTarget.Includes(TargetKind.Ground));
+            if (!counters) return;
+
+            float[] distances = { 1.5f, 2f };
+            for (int i = 0; i < distances.Length; i++)
+            {
+                Candidate c = NewBuildingCandidate(handIndex, card, lane, FrontOfTower(lane, distances[i]));
+                if (c.reason == null) continue;   // місце зайняте
+                c.Add(ScoreBaseValue(card), "base value");
+                c.Add(4f + Mathf.Min(t.amount / 4f, 6f), "defend with watchtower");
+                candidates.Add(c);
+            }
+        }
+
+        /// <summary>
+        /// Наступ: з енергією >= 7 ставимо катапульту на своєму березі біля мосту, якщо вона дістає ворожу вежу цієї лінії.
+        /// Не більше однієї катапульти одночасно.
+        /// </summary>
+        private void AddSiegeCandidate(int handIndex, CardData card, Lane lane)
+        {
+            if (side.Energy.Current < SiegeMinEnergy || CountOwnBuildings(card.building, null) > 0) return;
+            Tower enemyTower = ArenaLayout.Instance.GetLaneTower(side.Team.Opponent(), lane);
+            if (enemyTower == null || enemyTower.IsDestroyed) return;
+
+            Candidate c = NewBuildingCandidate(handIndex, card, lane, BridgePosition(lane));
+            if (c.reason == null) return;
+            float dist = Targeting.EdgeDistance(c.position, enemyTower.Health);
+            if (dist > card.building.attackRange || dist < card.building.minRange) return;   // не дістає
+
+            float bonus = 3f + (1f - enemyTower.Health.Normalized) * 1.5f;
+            if (threats[(int)lane].any) bonus *= 0.5f;   // спершу захищаємось
+            c.Add(ScoreBaseValue(card), "base value");
+            c.Add(bonus, "siege the tower");
+            c.Add(ScoreSaveEnergy(card), "save energy");
+            candidates.Add(c);
+        }
+
+        /// <summary>
+        /// Створює кандидата-будівлю з позицією, прив'язаною до сітки. Якщо місце зайняте — reason лишається null
+        /// (так викликач розуміє, що кандидата додавати не треба).
+        /// </summary>
+        private Candidate NewBuildingCandidate(int handIndex, CardData card, Lane lane, Vector2 rawPos)
+        {
+            Candidate c = new Candidate();
+            c.handIndex = handIndex;
+            c.lane = lane;
+            c.position = side.ResolvePosition(card, rawPos);
+            if (side.IsPositionValid(card, c.position)) c.reason = "building";
+            return c;
+        }
+
+        /// <summary>Скільки таких будівель команда вже має (опційно лише в одній лінії).</summary>
+        private int CountOwnBuildings(PlacedBuildingData data, Lane? lane)
+        {
+            int count = 0;
+            for (int i = 0; i < PlacedBuilding.All.Count; i++)
+            {
+                PlacedBuilding b = PlacedBuilding.All[i];
+                if (b.Team != side.Team || b.Data != data || b.Health.IsDead) continue;
+                if (lane.HasValue && ArenaLayout.Instance.LaneOf(b.Health.Position) != lane.Value) continue;
+                count++;
+            }
+            return count;
+        }
+
+        /// <summary>Точка перед нашою вежею на заданій відстані в бік центру арени.</summary>
+        private Vector2 FrontOfTower(Lane lane, float distance)
+        {
+            return Vector2.MoveTowards(TowerPosition(lane), Vector2.zero, distance);
         }
 
         // ------------------------------------------------------------------

@@ -10,6 +10,7 @@ namespace ArcaneTowers
 
         [SerializeField] private Unit unitPrefab;
         [SerializeField] private PhoenixEgg phoenixEggPrefab;
+        [SerializeField] private PlacedBuilding placedBuildingPrefab;
 
         private static readonly Color PlayerTint = new Color(0.45f, 0.75f, 1f, 1f);
         private static readonly Color EnemyTint = new Color(1f, 0.45f, 0.4f, 1f);
@@ -65,6 +66,26 @@ namespace ArcaneTowers
 
             AudioManager.Play(SfxId.Spawn);
             return result;
+        }
+
+        /// <summary>
+        /// Ставить будівлю з карти (катапульта, сторожова вежа) у вже обчисленій позиції сітки.
+        /// Поява триває стільки ж, скільки в юнітів (коло появи + наростання прозорості).
+        /// </summary>
+        public PlacedBuilding SpawnBuilding(CardData card, Vector2 position, Team team)
+        {
+            if (card == null || card.building == null || placedBuildingPrefab == null) return null;
+            PlacedBuilding b = Instantiate(placedBuildingPrefab, new Vector3(position.x, position.y, 0f), Quaternion.identity);
+            b.Init(card.building, team);
+
+            float deploy = GameManager.Instance != null && GameManager.Instance.Config != null ? GameManager.Instance.Config.unitDeployTime : 0f;
+            if (deploy > 0f)
+            {
+                float ring = card.building.footprintTiles * ArenaLayout.TileSize * 1.8f;
+                VfxManager.Spawn(VfxId.SpawnCircle, position, ring, team == Team.Player ? PlayerTint : EnemyTint, deploy);
+            }
+            AudioManager.Play(SfxId.Spawn);
+            return b;
         }
 
         /// <summary>Створює яйце Фенікса на землі в місці смерті (виштовхує з річки на найближчий берег).</summary>

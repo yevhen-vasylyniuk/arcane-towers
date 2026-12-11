@@ -324,6 +324,7 @@ namespace ArcaneTowers.EditorTools
             UnitSpawner spawner = spawnerGo.AddComponent<UnitSpawner>();
             BuilderCore.SetRef(spawner, "unitPrefab", BuilderPrefabs.BuildUnitPrefab());
             BuilderCore.SetRef(spawner, "phoenixEggPrefab", BuilderPrefabs.BuildEggPrefab());
+            BuilderCore.SetRef(spawner, "placedBuildingPrefab", BuilderPrefabs.BuildPlacedBuildingPrefab());
 
             GameObject spellGo = new GameObject("SpellCaster");
             spellGo.transform.SetParent(managers.transform, false);
@@ -361,18 +362,29 @@ namespace ArcaneTowers.EditorTools
             zone.transform.position = new Vector3(0, (-6.5f + 0.05f) * 0.5f, 0);
             zone.transform.localScale = new Vector3(10.4f / sq, 6.55f / sq, 1f);
             SpriteRenderer radius = MakeHelperSprite(helpers.transform, "SpellRadiusPreview", BuilderArt.Ring, new Color(0.85f, 0.95f, 1f, 0.9f), 7001);
-            SpriteRenderer ghost = MakeHelperSprite(helpers.transform, "UnitGhost", null, Color.white, 7002);
+            SpriteRenderer ghost = MakeHelperSprite(helpers.transform, "UnitGhost", null, Color.white, 7003);
+
+            // Сітка розміщення 0.5 над зоною розгортання (тайлінг клітинки helper_grid_cell) і квадрат основи будівлі.
+            // Сітка вирівняна з кутами клітинок: x -5..5, y -6.5..0.5 (20 x 14 клітинок).
+            SpriteRenderer grid = MakeHelperSprite(helpers.transform, "PlacementGrid", BuilderArt.GridCell, new Color(0.85f, 0.95f, 1f, 0.22f), 7001);
+            grid.drawMode = SpriteDrawMode.Tiled;
+            float cellWorld = BuilderArt.GridCell.bounds.size.x;
+            float gridScale = ArenaLayout.TileSize / cellWorld;
+            grid.transform.localScale = new Vector3(gridScale, gridScale, 1f);
+            grid.size = new Vector2(10f / gridScale, 7f / gridScale);
+            grid.transform.position = new Vector3(0f, -3f, 0f);
+            SpriteRenderer footprint = MakeHelperSprite(helpers.transform, "BuildingFootprint", BuilderArt.WhiteSquare, new Color(0.35f, 1f, 0.45f, 0.38f), 7002);
 
             // Інтерфейс
             Canvas canvas = MakeCanvas(cam);
-            BuildHud(canvas, cam, zone, radius, ghost);
+            BuildHud(canvas, cam, zone, radius, ghost, grid, footprint);
 
             EditorSceneManager.SaveScene(scene, ScenePath);
         }
 
         // ------------------------------------------------------------------ HUD
 
-        private static void BuildHud(Canvas canvas, Camera cam, SpriteRenderer zone, SpriteRenderer radius, SpriteRenderer ghost)
+        private static void BuildHud(Canvas canvas, Camera cam, SpriteRenderer zone, SpriteRenderer radius, SpriteRenderer ghost, SpriteRenderer grid, SpriteRenderer footprint)
         {
             Transform root = canvas.transform;
             Color purple = new Color(0.78f, 0.3f, 1f, 1f);
@@ -385,6 +397,8 @@ namespace ArcaneTowers.EditorTools
             BuilderCore.SetRef(deploy, "deployZoneHighlight", zone);
             BuilderCore.SetRef(deploy, "spellRadiusPreview", radius);
             BuilderCore.SetRef(deploy, "ghost", ghost);
+            BuilderCore.SetRef(deploy, "gridOverlay", grid);
+            BuilderCore.SetRef(deploy, "footprintMarker", footprint);
 
             // 2. Нижня панель
             Image bar = BuilderUi.Img(root, "BottomBar", BuilderArt.Panel, new Color(1, 1, 1, 0.97f), true, true);

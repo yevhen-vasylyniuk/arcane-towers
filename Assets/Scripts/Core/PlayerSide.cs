@@ -66,20 +66,51 @@ namespace ArcaneTowers
         }
 
         /// <summary>
-        /// Грає карту зі слота руки в позиції worldPos: перевіряє правила, обмежує позицію,
-        /// списує енергію, створює юніта чи заклинання, крутить колоду, веде статистику.
+        /// Остаточна позиція карти після правил розміщення: закляття — у межах арени (без сітки),
+        /// війська — у зоні розгортання з прив'язкою до сітки (1 клітинка), будівлі — з прив'язкою за їхньою основою.
+        /// Те саме використовують привид у DeployInput і ШІ.
         /// </summary>
+        public Vector2 ResolvePosition(CardData card, Vector2 worldPos)
+        {
+            ArenaLayout arena = ArenaLayout.Instance;
+            if (arena == null) return worldPos;
+            if (card.IsSpell) return arena.ClampToArena(worldPos);
+            int footprint = card.IsBuilding && card.building != null ? card.building.footprintTiles : 1;
+            return arena.SnapToDeployGrid(worldPos, footprint, team);
+        }
+
+        /// <summary>Чи можна карту взагалі зіграти в уже обчисленій позиції (для будівель — чи вільне місце).</summary>
+        public bool IsPositionValid(CardData card, Vector2 resolvedPos)
+        {
+            if (!card.IsBuilding || card.building == null) return true;
+            ArenaLayout arena = ArenaLayout.Instance;
+            return arena == null || arena.CanPlaceBuilding(resolvedPos, card.building.bodyRadius, team);
+        }
+
+        /// <summary>Грає карту; коротка версія без причини відмови.</summary>
         public bool TryPlayCard(int handIndex, Vector2 worldPos)
         {
             string reason;
-            if (!CanPlay(handIndex, out reason)) return false;
+            return TryPlayCard(handIndex, worldPos, out reason);
+        }
+
+        /// <summary>
+        /// Грає карту зі слота руки в позиції worldPos: перевіряє правила, обмежує позицію (і прив'язує її до сітки),
+        /// списує енергію, створює юніта, будівлю чи заклинання, крутить колоду, веде статистику.
+        /// При відмові повертає false і причину українською (для будівель — «Тут не можна будувати»).
+        /// </summary>
+        public bool TryPlayCard(int handIndex, Vector2 worldPos, out string reasonUkr)
+        {
+            if (!CanPlay(handIndex, out reasonUkr)) return false;
 
             CardData card = cards.Hand[handIndex];
-            ArenaLayout arena = ArenaLayout.Instance;
+            Vector2 pos = ResolvePosition(card, worldPos);
 
-            Vector2 pos = worldPos;
-            if (arena != null)
-                pos = card.IsSpell ? arena.ClampToArena(worldPos) : arena.ClampToDeployZone(worldPos, team);
+            if (!IsPositionValid(card, pos))
+            {
+                reasonUkr = "Тут не можна будувати";
+                return false;
+            }
 
             if (!energy.TrySpend(card.cost)) return false;
 
@@ -90,6 +121,11 @@ namespace ArcaneTowers
             {
                 if (SpellCaster.Instance != null) SpellCaster.Instance.Cast(card, pos, team);
                 stats.spellsCast++;
+            }
+            else if (card.IsBuilding)
+            {
+                if (UnitSpawner.Instance != null) UnitSpawner.Instance.SpawnBuilding(card, pos, team);
+                stats.unitsDeployed++;
             }
             else
             {

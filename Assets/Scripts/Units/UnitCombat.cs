@@ -7,7 +7,7 @@ namespace ArcaneTowers
     {
         private const float WindUpFraction = 0.35f;   // частка інтервалу атаки до удару
         private const float SearchInterval = 0.2f;    // як часто шукати нову ціль
-        private const float KeepRangeFactor = 1.2f;   // ціль не губимо, поки вона в межах detectionRange * 1.2
+        private const float KeepRangeFactor = 1.2f;   // ціль не губимо, поки вона в межах max(detectionRange, buildingDetectionRange) * 1.2
         private const float PendingTimeout = 0.3f;    // скільки можна не викликати TryAttack, не скасовуючи підготовку
 
         private Unit unit;
@@ -39,8 +39,9 @@ namespace ArcaneTowers
         public Health AcquireTarget()
         {
             Vector2 pos = transform.position;
+            float keepRange = Mathf.Max(data.detectionRange, data.buildingDetectionRange) * KeepRangeFactor;
             if (currentTarget != null && !currentTarget.IsDead
-                && Targeting.EdgeDistance(pos, currentTarget) <= data.detectionRange * KeepRangeFactor)
+                && Targeting.EdgeDistance(pos, currentTarget) <= keepRange)
             {
                 return currentTarget;
             }
@@ -49,7 +50,7 @@ namespace ArcaneTowers
             if (Time.time >= nextSearchTime)
             {
                 nextSearchTime = Time.time + SearchInterval;
-                currentTarget = Targeting.FindNearest(pos, unit.Team, data.canTarget, data.detectionRange);
+                currentTarget = Targeting.FindNearest(pos, unit.Team, data.canTarget, data.detectionRange, data.buildingDetectionRange);
             }
             return currentTarget;
         }

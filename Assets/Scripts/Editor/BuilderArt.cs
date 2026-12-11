@@ -10,12 +10,17 @@ namespace ArcaneTowers.EditorTools
     public static class BuilderArt
     {
         public static readonly string[] UnitIds = { "knight", "archer", "golem", "drake", "imp" };
-        public static readonly string[] CardIds = { "knight", "archer", "golem", "drake", "imps", "meteor", "heal", "freeze" };
+        public static readonly string[] CardIds = { "knight", "archer", "golem", "drake", "imps", "meteor", "heal", "freeze", "siege", "watchtower" };
+        public static readonly string[] PlacedBuildingIds = { "siege", "watchtower" };
 
         // арена
         public static Sprite ArenaBg, MenuBg, Logo;
         // споруди
         public static Sprite TowerBlue, TowerRed, FortressBlue, FortressRed, TowerRuins, FortressRuins;
+        // будівлі-картки (катапульта, сторожова вежа): спрайти, кадри атаки, уламки
+        public static Sprite BuildingRubble;
+        public static readonly Dictionary<string, Sprite> BuildingSprites = new Dictionary<string, Sprite>();
+        public static readonly Dictionary<string, Sprite[]> BuildingFrames = new Dictionary<string, Sprite[]>();
         // яйце Фенікса (відродження)
         public static Sprite PhoenixEggBlue, PhoenixEggRed;
         // UI
@@ -24,12 +29,12 @@ namespace ArcaneTowers.EditorTools
         public static Sprite TabBar, TabSelected, IconCards, IconBattle, AvatarFrame, AvatarDefault, InputField;
         public static Sprite IconPencil, StarOn, StarOff, IconLock, StatCards, StatWins, StatStars, StatStreak;
         // FX
-        public static Sprite Arrow, Fireball, OrbBlue, OrbRed, Meteor, Explosion, HealCircle, FreezeCircle, IceBlock, Slash, SpawnCircle, Smoke, Spark;
+        public static Sprite Arrow, Boulder, Fireball, OrbBlue, OrbRed, Meteor, Explosion, HealCircle, FreezeCircle, IceBlock, Slash, SpawnCircle, Smoke, Spark;
         public static Sprite EnergyDrop, EnergySplash, CrystalFlash;
         // матеріал шлейфу снарядів (простий спрайтовий шейдер)
         public static Material TrailMaterial;
         // допоміжні (завжди генеруються)
-        public static Sprite SoftShadow, SoftGlow, WhiteSquare, WhiteCircle, Ring, Border, Gear, PointerArrow;
+        public static Sprite GridCell, SoftShadow, SoftGlow, WhiteSquare, WhiteCircle, Ring, Border, Gear, PointerArrow;
 
         public static readonly Dictionary<string, Sprite> UnitSprites = new Dictionary<string, Sprite>();
         public static readonly Dictionary<string, Sprite[]> UnitFrames = new Dictionary<string, Sprite[]>();
@@ -51,6 +56,7 @@ namespace ArcaneTowers.EditorTools
             SoftShadow = BuilderCore.Placeholder(ph + "Helpers/helper_soft_shadow.png", PlaceholderArt.SoftShadow);
             Border = BuilderCore.Placeholder(ph + "Helpers/helper_border.png", PlaceholderArt.Border, new Vector4(14, 14, 14, 14));
             PointerArrow = BuilderCore.Placeholder(ph + "Helpers/helper_pointer_arrow.png", PlaceholderArt.PointerArrow);
+            GridCell = BuilderCore.Placeholder(ph + "Helpers/helper_grid_cell.png", PlaceholderArt.GridCell);
 
             // арена
             ArenaBg = BuilderCore.Slot(A + "Arena/arena_bg.png", "arena_bg", PlaceholderArt.ArenaBackground);
@@ -66,6 +72,18 @@ namespace ArcaneTowers.EditorTools
             FortressRuins = BuilderCore.Slot(A + "Buildings/fortress_ruins.png", "fortress_ruins", () => PlaceholderArt.Ruins(true));
             PhoenixEggBlue = BuilderCore.Slot(A + "Units/phoenix_egg_blue.png", "phoenix_egg_blue", () => PlaceholderArt.PhoenixEgg(true));
             PhoenixEggRed = BuilderCore.Slot(A + "Units/phoenix_egg_red.png", "phoenix_egg_red", () => PlaceholderArt.PhoenixEgg(false));
+
+            // будівлі-картки: справжній файл Assets/Art/Buildings/<id>_<blue|red>.png або заглушка
+            BuildingSprites.Clear(); BuildingFrames.Clear();
+            for (int i = 0; i < PlacedBuildingIds.Length; i++)
+            {
+                string b = PlacedBuildingIds[i];
+                BuildingSprites[b + "_blue"] = BuilderCore.Slot(A + "Buildings/" + b + "_blue.png", b + "_blue", () => PlaceholderArt.BuildingSprite(b, true));
+                BuildingSprites[b + "_red"] = BuilderCore.Slot(A + "Buildings/" + b + "_red.png", b + "_red", () => PlaceholderArt.BuildingSprite(b, false));
+                foreach (string team in new[] { "blue", "red" })
+                    BuildingFrames[b + "_" + team + "_attack"] = LoadFrames("Buildings/Anim/", b + "_" + team + "_attack", MaxFrames);
+            }
+            BuildingRubble = BuilderCore.Slot(A + "Buildings/building_rubble.png", "building_rubble", PlaceholderArt.BuildingRubble);
 
             // UI
             CardFrame = BuilderCore.Slot(A + "UI/ui_card_frame.png", "ui_card_frame", PlaceholderArt.CardFrame);
@@ -92,7 +110,7 @@ namespace ArcaneTowers.EditorTools
             StatStreak = BuilderCore.Slot(A + "UI/ui_stat_streak.png", "ui_stat_streak", PlaceholderArt.StatStreak);
 
             // FX
-            Arrow = Fx("fx_arrow"); Fireball = Fx("fx_fireball"); OrbBlue = Fx("fx_orb_blue"); OrbRed = Fx("fx_orb_red");
+            Arrow = Fx("fx_arrow"); Boulder = Fx("fx_boulder"); Fireball = Fx("fx_fireball"); OrbBlue = Fx("fx_orb_blue"); OrbRed = Fx("fx_orb_red");
             Meteor = Fx("fx_meteor"); Explosion = Fx("fx_explosion"); HealCircle = Fx("fx_heal_circle");
             FreezeCircle = Fx("fx_freeze_circle"); IceBlock = Fx("fx_ice_block"); Slash = Fx("fx_slash");
             SpawnCircle = Fx("fx_spawn_circle"); Smoke = Fx("fx_smoke"); Spark = Fx("fx_spark");
@@ -108,8 +126,8 @@ namespace ArcaneTowers.EditorTools
                 UnitSprites[u + "_red"] = BuilderCore.Slot(A + "Units/" + u + "_red.png", u + "_red", () => PlaceholderArt.Unit(u, false));
                 foreach (string team in new[] { "blue", "red" })
                 {
-                    UnitFrames[u + "_" + team + "_walk"] = LoadFrames(u + "_" + team + "_walk", MaxFrames);
-                    UnitFrames[u + "_" + team + "_attack"] = LoadFrames(u + "_" + team + "_attack", MaxFrames);
+                    UnitFrames[u + "_" + team + "_walk"] = LoadFrames("Units/Anim/", u + "_" + team + "_walk", MaxFrames);
+                    UnitFrames[u + "_" + team + "_attack"] = LoadFrames("Units/Anim/", u + "_" + team + "_attack", MaxFrames);
                 }
             }
             for (int i = 0; i < CardIds.Length; i++)
@@ -148,12 +166,12 @@ namespace ArcaneTowers.EditorTools
         /// Кадри анімації: усі файли від _0 підряд (до maxFrames). Скільки є — стільки й береться,
         /// тому набори з 4/8 кадрів ходьби чи 3/6 кадрів атаки підхоплюються самі. Немає _0 — порожній масив.
         /// </summary>
-        private static Sprite[] LoadFrames(string baseName, int maxFrames)
+        private static Sprite[] LoadFrames(string folder, string baseName, int maxFrames)
         {
             List<Sprite> list = new List<Sprite>();
             for (int i = 0; i < maxFrames; i++)
             {
-                string path = A + "Units/Anim/" + baseName + "_" + i + ".png";
+                string path = A + folder + baseName + "_" + i + ".png";
                 if (!System.IO.File.Exists(path)) break;
                 Sprite s = BuilderCore.LoadSprite(path);
                 if (s == null) break;

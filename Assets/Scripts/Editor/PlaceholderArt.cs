@@ -542,6 +542,9 @@ namespace ArcaneTowers.EditorTools
             p.Glow(128, 120, 130, new Color(1, 1, 1, 0.12f), 1.5f);
             switch (id)
             {
+                case "siege": case "watchtower":
+                    p.DrawImage(BuildingPix(id, true), 128, 128, 0.95f);
+                    break;
                 case "imps":
                     p.DrawImage(UnitPix("imp", true), 70, 96, 0.8f);
                     p.DrawImage(UnitPix("imp", true), 186, 96, 0.8f);
@@ -849,6 +852,15 @@ namespace ArcaneTowers.EditorTools
                     p.Glow(130, 48, 46, new Color(1f, 0.6f, 0.1f, 1f), 1.2f);
                     p.Fill(Sdf.Circle(130, 48, 24), new Color(1f, 0.9f, 0.4f));
                     return p.ToTexture();
+                case "fx_boulder":
+                    // Палаючий рунний валун: кругла брила з жаром (128x128, без хвоста).
+                    p = new Pix(128, 128);
+                    p.Glow(64, 64, 62, new Color(1f, 0.5f, 0.12f, 0.8f), 1.6f);
+                    p.OutlinedGrad(Sdf.Circle(64, 64, 34), new Color(0.58f, 0.52f, 0.5f), new Color(0.25f, 0.2f, 0.2f), 30, 98, Outline, 4);
+                    p.Stroke(Sdf.Seg(48, 58, 70, 74, 1), new Color(1f, 0.6f, 0.15f), 5);
+                    p.Stroke(Sdf.Seg(70, 74, 82, 52, 1), new Color(1f, 0.6f, 0.15f), 5);
+                    p.Glow(64, 64, 30, new Color(1f, 0.8f, 0.3f, 0.5f), 2f);
+                    return p.ToTexture();
                 case "fx_orb_blue": return Orb(BlueCore, Blue);
                 case "fx_orb_red": return Orb(RedCore, Red);
                 case "fx_meteor":
@@ -1146,6 +1158,111 @@ namespace ArcaneTowers.EditorTools
             p.Stroke(Sdf.Seg(cx - 70, by + 330, cx + 70, by + 330, 2), m, 6);
             p.Glow(cx, by + 730, 190, core * new Color(1, 1, 1, 0.7f), 1.8f);
             p.Outlined(Sdf.Poly(cx, by + 820, cx - 52, by + 730, cx, by + 640, cx + 52, by + 730), core, Outline, 4);
+        }
+
+        // ------------------------------------------------------------------ будівлі-картки (заглушки, 256x256, основа внизу)
+
+        private static readonly Color Wood = new Color(0.45f, 0.29f, 0.16f, 1f);
+        private static readonly Color WoodLight = new Color(0.62f, 0.42f, 0.24f, 1f);
+        private static readonly Color WoodDark = new Color(0.25f, 0.16f, 0.1f, 1f);
+
+        /// <summary>Заглушка катапульти чи сторожової вежі.</summary>
+        public static Texture2D BuildingSprite(string id, bool blue)
+        {
+            return BuildingPix(id, blue).ToTexture();
+        }
+
+        private static Pix BuildingPix(string id, bool blue)
+        {
+            Pix p = new Pix(256, 256);
+            Color m = Main(blue), core = Core(blue);
+            p.Glow(128, 36, 110, new Color(0f, 0f, 0f, 0.35f), 1.2f);
+            if (id == "siege")
+            {
+                // колеса й рама
+                p.Outlined(Sdf.Box(128, 62, 96, 14, 4), Wood, Outline, 4);
+                for (int s = -1; s <= 1; s += 2)
+                {
+                    float cx = 128 + s * 74;
+                    p.Outlined(Sdf.Circle(cx, 52, 30), WoodLight, Outline, 4);
+                    p.Fill(Sdf.Circle(cx, 52, 24), Wood);
+                    p.Outlined(Sdf.Circle(cx, 52, 8), Steel, Outline, 3);
+                    for (int k = 0; k < 4; k++)
+                    {
+                        float a = k * Mathf.PI / 4f;
+                        p.Fill(Sdf.Seg(cx - Mathf.Cos(a) * 24, 52 - Mathf.Sin(a) * 24, cx + Mathf.Cos(a) * 24, 52 + Mathf.Sin(a) * 24, 2), WoodDark);
+                    }
+                }
+                // А-подібна опора
+                p.Outlined(Sdf.Poly(84, 72, 172, 72, 148, 140, 108, 140), Wood, Outline, 4);
+                p.Fill(Sdf.Seg(100, 80, 140, 132, 3), WoodDark);
+                // важіль із валуном
+                p.Outlined(Sdf.Seg(92, 76, 188, 196, 7), WoodLight, Outline, 3);
+                p.Outlined(Sdf.Box(88, 74, 20, 14, 3), Steel, Outline, 3);
+                p.Glow(196, 206, 34, core * new Color(1, 1, 1, 0.7f), 1.6f);
+                p.Outlined(Sdf.Circle(196, 206, 20), StoneLight, Outline, 4);
+                p.Fill(Sdf.Seg(188, 200, 204, 212, 2), Color.Lerp(core, Color.white, 0.3f));
+                // прапор команди
+                p.Outlined(Sdf.Seg(128, 140, 128, 196, 2), WoodDark, Outline, 2);
+                p.Outlined(Sdf.Poly(130, 192, 166, 182, 130, 168), m, Outline, 3);
+            }
+            else
+            {
+                // сторожова вежа: кам'яна основа, дерев'яна площадка, двоє лучників
+                p.Outlined(Sdf.Ellipse(128, 40, 78, 24), StoneDark, Outline, 4);
+                p.OutlinedGrad(Sdf.Poly(70, 44, 186, 44, 166, 150, 90, 150), StoneLight, Stone, 44, 150, Outline, 5);
+                for (int i = 1; i < 5; i++)
+                    p.Fill(Sdf.Seg(76 + i * 3, 44 + i * 20, 180 - i * 3, 44 + i * 20, 1.5f), StoneDark * new Color(1, 1, 1, 0.8f));
+                p.Fill(Sdf.Union(Sdf.Box(128, 66, 15, 20, 2), Sdf.Circle(128, 86, 15)), Outline);
+                p.Outlined(Sdf.Box(128, 156, 82, 9, 3), Wood, Outline, 4);
+                for (int i = 0; i < 5; i++) p.Outlined(Sdf.Box(66 + i * 31, 176, 5, 18, 2), WoodLight, Outline, 3);
+                p.Outlined(Sdf.Box(128, 192, 80, 6, 2), Wood, Outline, 3);
+                // лучники
+                for (int s = -1; s <= 1; s += 2)
+                {
+                    float cx = 128 + s * 34;
+                    p.Outlined(Sdf.Poly(cx - 14, 164, cx + 14, 164, cx + 9, 200, cx - 9, 200), m, Outline, 3);
+                    p.Outlined(Sdf.Circle(cx, 212, 11), new Color(0.9f, 0.75f, 0.6f), Outline, 3);
+                    p.Stroke(Sdf.Seg(cx + s * 14, 196, cx + s * 14, 226, 1), Steel, 3);
+                }
+                // прапор
+                p.Outlined(Sdf.Seg(128, 164, 128, 244, 2), WoodDark, Outline, 2);
+                p.Outlined(Sdf.Poly(130, 242, 170, 232, 130, 218), m, Outline, 3);
+            }
+            return p;
+        }
+
+        /// <summary>Купа уламків дерева й каменю (256x256) на місці зруйнованої будівлі.</summary>
+        public static Texture2D BuildingRubble()
+        {
+            Pix p = new Pix(256, 256);
+            p.Outlined(Sdf.Ellipse(128, 60, 92, 30), StoneDark, Outline, 4);
+            System.Random rnd = new System.Random(11);
+            for (int i = 0; i < 8; i++)
+            {
+                float x = 128 + ((float)rnd.NextDouble() - 0.5f) * 140f;
+                float y = 60 + ((float)rnd.NextDouble() - 0.3f) * 36f;
+                float s = 12 + (float)rnd.NextDouble() * 14;
+                p.Outlined(Sdf.Poly(x - s, y - s * 0.5f, x + s * 0.8f, y - s * 0.6f, x + s * 0.4f, y + s * 0.7f, x - s * 0.6f, y + s * 0.5f),
+                    Color.Lerp(Stone, StoneLight, (float)rnd.NextDouble()), Outline, 3);
+            }
+            for (int i = 0; i < 4; i++)
+            {
+                float x = 70 + i * 40;
+                float a = ((float)rnd.NextDouble() - 0.5f) * 1.2f;
+                p.Outlined(Sdf.Seg(x, 62, x + Mathf.Sin(a) * 40, 62 + Mathf.Cos(a) * 34, 5), i % 2 == 0 ? Wood : WoodLight, Outline, 2);
+            }
+            return p.ToTexture();
+        }
+
+        /// <summary>Клітинка сітки розміщення (64x64): біла лінія 2 px знизу й зліва; при тайлінгу утворює сітку.</summary>
+        public static Texture2D GridCell()
+        {
+            Pix p = new Pix(64, 64);
+            for (int y = 0; y < 64; y++)
+                for (int x = 0; x < 64; x++)
+                    if (x < 2 || y < 2) p.c[y * 64 + x] = Color.white;
+            return p.ToTexture();
         }
 
         /// <summary>Тимчасовий спрайт яйця Фенікса (512x512): сяюче яйце з тріщинами кольору команди у гнізді жару.</summary>

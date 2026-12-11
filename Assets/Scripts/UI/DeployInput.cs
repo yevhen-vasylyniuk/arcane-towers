@@ -6,7 +6,7 @@ namespace ArcaneTowers
 {
     /// <summary>
     /// Повноекранна прозора зона вводу під HUD. Тримає номер вибраної карти, показує підсвітку зони
-    /// розгортання, "привида" війська або коло радіусу заклинання і розігрує карту по кліку на арені.
+    /// розгортання, сітку, "привида" війська чи будівлі (з квадратом основи) або коло радіусу заклинання і розігрує карту по кліку на арені.
     /// Вхід лише через події uGUI (нова Input System).
     /// </summary>
     public class DeployInput : MonoBehaviour, IPointerClickHandler, IPointerMoveHandler
@@ -15,6 +15,8 @@ namespace ArcaneTowers
         [SerializeField] private SpriteRenderer deployZoneHighlight;
         [SerializeField] private SpriteRenderer spellRadiusPreview;
         [SerializeField] private SpriteRenderer ghost;
+        [SerializeField] private SpriteRenderer gridOverlay;     // сітка 0.5 над зоною розгортання (війська й будівлі)
+        [SerializeField] private SpriteRenderer footprintMarker; // квадрат основи будівлі під привидом
 
         /// <summary>Індекс вибраного слота руки (-1 = нічого не вибрано).</summary>
         public int SelectedSlot { get; private set; } = -1;
@@ -27,7 +29,7 @@ namespace ArcaneTowers
 
         private UIManager owner;
         private Vector2 pointerWorld = new Vector2(0f, -3.5f);
-        private Color zoneBase = Color.white, radiusBase = Color.white, ghostBase = Color.white;
+        private Color zoneBase = Color.white, radiusBase = Color.white, ghostBase = Color.white, gridBase = Color.white;
         private Sprite ghostSprite;
 
         private void Awake()
@@ -35,6 +37,7 @@ namespace ArcaneTowers
             if (deployZoneHighlight != null) zoneBase = deployZoneHighlight.color;
             if (spellRadiusPreview != null) radiusBase = spellRadiusPreview.color;
             if (ghost != null) ghostBase = ghost.color;
+            if (gridOverlay != null) gridBase = gridOverlay.color;
             HideAll();
         }
 
@@ -79,7 +82,7 @@ namespace ArcaneTowers
             pointerWorld = world;
 
             string reason;
-            if (side.CanPlay(slot, out reason) && side.TryPlayCard(slot, world))
+            if (side.TryPlayCard(slot, world, out reason))
             {
                 Deselect();
                 return;
@@ -155,11 +158,14 @@ namespace ArcaneTowers
             Color tint = playable ? Color.white : new Color(1f, 0.45f, 0.45f, 1f);
 
             if (card.IsSpell) ShowSpellPreview(card, tint, pulse);
-            else ShowTroopPreview(card, tint, pulse);
+            else ShowTroopPreview(card, side, tint, pulse);
         }
 
-        /// <summary>Підсвітка своєї половини + привид війська, прив'язаний до зони розгортання.</summary>
-        private void ShowTroopPreview(CardData card, Color tint, float pulse)
+        /// <summary>
+        /// Підсвітка своєї половини + сітка + привид війська чи будівлі, прив'язаний до сітки.
+        /// Для будівлі ще показується квадрат її основи: зелений, якщо місце вільне, червоний — якщо ні.
+        /// </summary>
+        private void ShowTroopPreview(CardData card, PlayerSide side, Color tint, float pulse)
         {
             SetActive(spellRadiusPreview, false);
             if (deployZoneHighlight != null)
@@ -168,20 +174,44 @@ namespace ArcaneTowers
                 Color c = zoneBase; c.a *= pulse;
                 deployZoneHighlight.color = c;
             }
-            if (ghost == null || card.unit == null) { SetActive(ghost, false); return; }
+            if (gridOverlay != null)
+            {
+                gridOverlay.gameObject.SetActive(true);
+                gridOverlay.color = gridBase;
+            }
 
-            Sprite s = card.unit.GetSprite(Team.Player);
-            if (s == null) { SetActive(ghost, false); return; }
+            bool isBuilding = card.IsBuilding && card.building != null;
+            Sprite s = isBuilding ? card.building.GetSprite(Team.Player) : (card.unit != null ? card.unit.GetSprite(Team.Player) : null);
+            float h = isBuilding ? card.building.visualHeight : (card.unit != null ? card.unit.visualHeight : 1f);
+            float bottomOffset = isBuilding ? PlacedBuilding.BaseOffset : 0f;   // скільки спрайт виступає нижче точки розміщення
+
+            Vector2 p = side.ResolvePosition(card, pointerWorld);
+
+            // Квадрат основи будівлі.
+            if (footprintMarker != null)
+            {
+                if (isBuilding)
+                {
+                    bool free = side.IsPositionValid(card, p);
+                    float size = card.building.footprintTiles * ArenaLayout.TileSize;
+                    float sq = footprintMarker.sprite != null ? footprintMarker.sprite.bounds.size.x : 1f;
+                    footprintMarker.gameObject.SetActive(true);
+                    footprintMarker.transform.position = new Vector3(p.x, p.y, 0f);
+                    footprintMarker.transform.localScale = new Vector3(size / sq, size / sq, 1f);
+                    footprintMarker.color = free ? new Color(0.35f, 1f, 0.45f, 0.38f) : new Color(1f, 0.25f, 0.2f, 0.5f);
+                    if (!free) tint = new Color(1f, 0.45f, 0.45f, 1f);
+                }
+                else footprintMarker.gameObject.SetActive(false);
+            }
+
+            if (ghost == null || s == null) { SetActive(ghost, false); return; }
             if (ghostSprite != s) { ghostSprite = s; ghost.sprite = s; }
 
-            Vector2 p = pointerWorld;
-            if (ArenaLayout.Instance != null) p = ArenaLayout.Instance.ClampToDeployZone(p, Team.Player);
-            float h = card.unit.visualHeight;
             float sy = s.bounds.size.y;
             float scale = sy > 0.0001f ? h / sy : 1f;
 
             ghost.gameObject.SetActive(true);
-            ghost.transform.position = new Vector3(p.x, p.y + h * 0.5f, 0f);
+            ghost.transform.position = new Vector3(p.x, p.y - bottomOffset + h * 0.5f, 0f);
             ghost.transform.localScale = new Vector3(scale, scale, 1f);
             Color gc = ghostBase; gc.a = 0.65f;
             ghost.color = new Color(tint.r * gc.r, tint.g * gc.g, tint.b * gc.b, gc.a);
@@ -192,6 +222,8 @@ namespace ArcaneTowers
         {
             SetActive(deployZoneHighlight, false);
             SetActive(ghost, false);
+            SetActive(gridOverlay, false);
+            SetActive(footprintMarker, false);
             if (spellRadiusPreview == null) return;
 
             Vector2 p = pointerWorld;
@@ -211,6 +243,8 @@ namespace ArcaneTowers
             SetActive(deployZoneHighlight, false);
             SetActive(spellRadiusPreview, false);
             SetActive(ghost, false);
+            SetActive(gridOverlay, false);
+            SetActive(footprintMarker, false);
         }
 
         private static void SetActive(SpriteRenderer r, bool on)

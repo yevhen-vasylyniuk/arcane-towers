@@ -87,7 +87,7 @@ namespace ArcaneTowers.EditorTools
             deckPanel.pixelsPerUnitMultiplier = 1.4f;
             BuilderUi.Stretch(deckPanel.rectTransform, 24, 54, 24, 34);
 
-            Text deckTitle = BuilderUi.Txt(deckPanel.transform, "Title", "КОЛОДА (6 ІЗ 8)", 62, BuilderUi.Gold);
+            Text deckTitle = BuilderUi.Txt(deckPanel.transform, "Title", "КОЛОДА (6 ІЗ 10)", 62, BuilderUi.Gold);
             BuilderUi.Center(deckTitle.rectTransform, top, new Vector2(0, -82), new Vector2(900, 86));
 
             Text deckStatus = BuilderUi.Txt(deckPanel.transform, "StatusText", "", 34, Color.white, TextAnchor.MiddleCenter, true, false);
@@ -95,7 +95,9 @@ namespace ArcaneTowers.EditorTools
             BuilderUi.Center(deckStatus.rectTransform, top, new Vector2(0, -190), new Vector2(930, 112));
 
             RectTransform grid = BuilderUi.Rect("Grid", deckPanel.transform);
-            BuilderUi.Center(grid, top, new Vector2(0, -724), new Vector2(960, 844));
+            // 10 карт = 3 ряди по 4: сітка зменшена (масштаб 0.8), щоб вмістилась у панель над підказкою
+            BuilderUi.Center(grid, top, new Vector2(0, -814), new Vector2(960, 1280));
+            grid.localScale = new Vector3(0.8f, 0.8f, 1f);
             GridLayoutGroup glg = grid.gameObject.AddComponent<GridLayoutGroup>();
             glg.cellSize = new Vector2(228, 408);
             glg.spacing = new Vector2(16, 28);
@@ -107,7 +109,7 @@ namespace ArcaneTowers.EditorTools
                 "Обери 6 карт (мінімум 4 війська і 1 закляття).\nЗміни зберігаються автоматично.",
                 32, new Color(0.84f, 0.87f, 0.98f), TextAnchor.MiddleCenter, true, false);
             deckNote.fontStyle = FontStyle.Normal;
-            BuilderUi.Center(deckNote.rectTransform, bottom, new Vector2(0, 134), new Vector2(900, 108));
+            BuilderUi.Center(deckNote.rectTransform, bottom, new Vector2(0, 96), new Vector2(900, 108));
 
             DeckBuilderUI deckBuilder = cardsPage.gameObject.AddComponent<DeckBuilderUI>();
             BuilderCore.SetRef(deckBuilder, "config", BuilderData.Config);

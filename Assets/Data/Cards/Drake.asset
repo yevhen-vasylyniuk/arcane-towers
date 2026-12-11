@@ -28,3 +28,4 @@ MonoBehaviour:
   tickInterval: 0.5
   buildingMultiplier: 1
   castDelay: 0
+  building: {fileID: 0}

@@ -28,7 +28,13 @@ namespace ArcaneTowers
         public float buildingMultiplier = 1f;
         public float castDelay;
 
+        [Header("Building")]
+        public PlacedBuildingData building;
+
         /// <summary>Чи це закляття.</summary>
         public bool IsSpell => type == CardType.Spell;
+
+        /// <summary>Чи це карта будівлі (катапульта, сторожова вежа).</summary>
+        public bool IsBuilding => type == CardType.Building;
     }
 }

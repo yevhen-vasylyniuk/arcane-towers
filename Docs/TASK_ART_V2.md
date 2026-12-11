@@ -136,3 +136,10 @@ Claude writes all code for these cards (grid placement, building cards, aggro). 
 3. `Assets/Art/Buildings/building_rubble.png` — 512×512 small pile of broken wood, stone and iron (left when a building card is destroyed or expires).
 
 Write `Docs/_ART_D_DONE.txt` listing the files (can be in the same evening session as Phase B fix / C; write `_ART_V2_C_DONE.txt` as well when that part is done).
+
+## Owner feedback after playing the current build (applies to the evening session)
+
+1. **Walk animations look like left-right sliding** — the frames are the same pose shifted. Every walk frame must be a **new pose of the same character**: make each frame by **editing the base sprite with image-to-image** (feed the base PNG as the reference image, ask for the same character, same camera, same size, only the pose changes). Walk cycle poses: 0 contact (left foot forward), 1 down, 2 passing, 3 up, 4 contact (right foot forward), 5 down, 6 passing, 7 up — legs and arms must visibly swing. Golem: heavy stomp, body sways and fists swing. Phoenix: wing-flap cycle (wings up → mid → down → mid). Attack: wind-up → strike → follow-through with a clearly different weapon position in each frame. Redo the walk frames of **knight and golem too**.
+2. **Phoenix currently looks like a bat** (that is still the old drake art). The new Phoenix must read instantly as a **fire bird**: feathered flaming wings (no bat membrane), long trailing tail feathers of fire, bird head with a beak and crest, glowing ember chest; team colour in the flame tips (blue-cyan fire for the player, red-orange for the enemy).
+3. **Archer and skeletons were only slightly changed** — they must be fully new designs in the dark heroic fantasy style as described in C1 and C3, generated paintings, not edits of the old flat sprites.
+4. Before writing the marker, make a contact sheet `Docs/StyleTest/anim_check.png` (all 8 walk frames of each unit in a row) and check yourself that legs/wings really change between frames.

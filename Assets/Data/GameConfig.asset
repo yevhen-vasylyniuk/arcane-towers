@@ -33,6 +33,8 @@ MonoBehaviour:
   - {fileID: 11400000, guid: 4ce82dc6c754c4f9188b545c1ab27422, type: 2}
   - {fileID: 11400000, guid: 8b6f3c16d3b8346468a78f283367aec7, type: 2}
   - {fileID: 11400000, guid: 0275a8066ddd34c3d94dc67a6ca1ed9a, type: 2}
+  - {fileID: 11400000, guid: beddc713109914cf59fb20a941c4c77f, type: 2}
+  - {fileID: 11400000, guid: 67d4f299003504178864a084c3b791ed, type: 2}
   defaultDeck:
   - {fileID: 11400000, guid: ca8c8c45ddf244c788710681acde1312, type: 2}
   - {fileID: 11400000, guid: 6a845909ea6284f728d103660a1a35ae, type: 2}

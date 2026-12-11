@@ -39,7 +39,7 @@ namespace ArcaneTowers
                 {
                     if (deck[j] == c) { reasonUkr = "Карти в колоді не повинні повторюватися"; return false; }
                 }
-                if (c.IsSpell) spells++; else troops++;
+                if (c.IsSpell) spells++; else troops++;   // будівлі рахуються разом з військами
             }
             if (troops < minTroopCardsInDeck)
             {

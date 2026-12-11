@@ -10,8 +10,8 @@ namespace ArcaneTowers
     [System.Flags]
     public enum TargetMask { None = 0, Ground = 1, Air = 2, Building = 4 }
 
-    /// <summary>Тип карти.</summary>
-    public enum CardType { Troop, Spell }
+    /// <summary>Тип карти: війська, закляття або будівля (ставиться на сітку й діє, поки не зруйнована чи не спливе час).</summary>
+    public enum CardType { Troop, Spell, Building }
 
     /// <summary>Тип закляття.</summary>
     public enum SpellType { Damage, Heal, Freeze }

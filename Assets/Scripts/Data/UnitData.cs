@@ -13,6 +13,8 @@ namespace ArcaneTowers
         public float attackInterval = 1f;
         public float attackRange = 0.6f;
         public float detectionRange = 3f;
+        /// <summary>Відстань, з якої юніт помічає ворожу БУДІВЛЮ (вежу, фортецю, збудовану карту); решта цілей — detectionRange.</summary>
+        public float buildingDetectionRange = 4.5f;
         public float moveSpeed = 1.5f;
         public float bodyRadius = 0.3f;
         public bool isFlying;

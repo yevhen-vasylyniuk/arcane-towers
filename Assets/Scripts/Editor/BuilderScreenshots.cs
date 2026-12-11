@@ -254,7 +254,7 @@ namespace ArcaneTowers.EditorTools
                 case 2:
                     if (e > 2.6f)
                     {
-                        // 7 перемог: усі 8 карт відкриті.
+                        // 7 перемог: усі 10 карт відкриті.
                         Shot("menu_cards");
                         Click("TabBattleButton");
                         Click("ProfilePlate");
@@ -341,6 +341,29 @@ namespace ArcaneTowers.EditorTools
                     {
                         Shot("arena_volume");
                         Click("SettingsButton");
+                        SpawnBuildingsForShot(gm);
+                        SessionState.SetFloat(KTutWait, Now());
+                        sub = 6;
+                    }
+                    break;
+                case 6: // катапульта біля мосту вже стріляє по вежі, вежа з лучниками б'є кістяків
+                    // Чекаємо, поки валун катапульти буде в польоті (у верхній частині дуги); запасний вихід — по часу.
+                    ArcShot flying = Object.FindAnyObjectByType<ArcShot>();
+                    float sinceSpawn = Now() - SessionState.GetFloat(KTutWait, Now());
+                    if ((flying != null && flying.transform.position.y > 3.0f && sinceSpawn > 1f) || sinceSpawn > 25f)
+                    {
+                        Shot("arena_buildings");
+                        PrepareGridShot(gm);
+                        SessionState.SetFloat(KTutWait, Now());
+                        sub = 7;
+                    }
+                    break;
+                case 7: // карту-будівлю "перетягують": видно сітку, привид і квадрат основи
+                    if (Now() - SessionState.GetFloat(KTutWait, Now()) > 0.5f)
+                    {
+                        Shot("arena_grid");
+                        DeployInput deploy = Object.FindAnyObjectByType<DeployInput>();
+                        if (deploy != null) deploy.Deselect();
                         Tower t = ArenaLayout.Instance != null ? ArenaLayout.Instance.GetFortress(Team.Enemy) : null;
                         if (t != null) t.Health.TakeDamage(100000f);
                         sub = 3;
@@ -494,6 +517,45 @@ namespace ArcaneTowers.EditorTools
             for (int i = 0; i < hand.Count; i++)
                 if (hand[i] != null && hand[i].id == cardId) return i;
             return -1;
+        }
+
+        private static CardData FindCard(GameManager gm, string id)
+        {
+            for (int i = 0; i < gm.Config.allCards.Length; i++)
+                if (gm.Config.allCards[i] != null && gm.Config.allCards[i].id == id) return gm.Config.allCards[i];
+            return null;
+        }
+
+        /// <summary>Ставить катапульту біля правого мосту, сторожову вежу ліворуч і ворожих кістяків біля вежі (для знімка arena_buildings).</summary>
+        private static void SpawnBuildingsForShot(GameManager gm)
+        {
+            if (gm == null || gm.Config == null || UnitSpawner.Instance == null) return;
+            CardData siege = FindCard(gm, "siege");
+            CardData tower = FindCard(gm, "watchtower");
+            CardData imps = FindCard(gm, "imps");
+            if (siege != null) UnitSpawner.Instance.SpawnBuilding(siege, new Vector2(3f, 0f), Team.Player);
+            if (tower != null) UnitSpawner.Instance.SpawnBuilding(tower, new Vector2(-1f, -1.5f), Team.Player);
+            if (imps != null) UnitSpawner.Instance.Spawn(imps, new Vector2(-3f, 2.2f), Team.Enemy);
+        }
+
+        /// <summary>
+        /// Для знімка arena_grid: підміняє руку гравця (слоти 0 і 1 — будівлі), вибирає катапульту й ставить вказівник
+        /// у вільне місце на сітці, щоб DeployInput показав сітку, привид і зелений квадрат основи.
+        /// </summary>
+        private static void PrepareGridShot(GameManager gm)
+        {
+            if (gm == null || gm.Config == null) return;
+            var deck = new System.Collections.Generic.List<CardData>
+            {
+                FindCard(gm, "siege"), FindCard(gm, "watchtower"), FindCard(gm, "knight"),
+                FindCard(gm, "archer"), FindCard(gm, "meteor"), FindCard(gm, "heal")
+            };
+            gm.PlayerSide.Cards.Init(deck, gm.Config.handSize, false);
+            gm.PlayerSide.Energy.FillToMax();
+            DeployInput deploy = Object.FindAnyObjectByType<DeployInput>();
+            if (deploy == null || Camera.main == null) return;
+            deploy.Select(0);
+            deploy.UpdatePointer(Camera.main.WorldToScreenPoint(new Vector3(0.5f, -2.0f, 0f)));
         }
 
         /// <summary>Створює Фенікса й одразу доводить до першої смерті, щоб на полі з'явилось яйце для знімка.</summary>
