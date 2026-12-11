@@ -1,0 +1,65 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 3f0001de771134ac4b47e5cfa9103616, type: 3}
+  m_Name: Knight
+  m_EditorClassIdentifier: Assembly-CSharp::ArcaneTowers.UnitData
+  id: knight
+  displayName: "\u0420\u0443\u043D\u043D\u0438\u0439 \u043B\u0438\u0446\u0430\u0440"
+  maxHealth: 650
+  damage: 75
+  attackInterval: 1.1
+  attackRange: 0.35
+  detectionRange: 3
+  moveSpeed: 0.9
+  bodyRadius: 0.3
+  isFlying: 0
+  canTarget: 5
+  isRanged: 0
+  projectileSprite: {fileID: 0}
+  projectileTrailColor: {r: 0.4, g: 1, b: 1, a: 1}
+  projectileSpeed: 8
+  attackSfx: 4
+  spritePlayer: {fileID: 21300000, guid: 065d8ae6f16fe44d4bb1f011108e6bd8, type: 3}
+  spriteEnemy: {fileID: 21300000, guid: 9be1a219c3a664a9b8a9f4bb87aea50c, type: 3}
+  walkFramesPlayer:
+  - {fileID: 21300000, guid: f4424e149be244ab69560c0f5878953e, type: 3}
+  - {fileID: 21300000, guid: c479bd829cf634ccb848c321604f11be, type: 3}
+  - {fileID: 21300000, guid: 55ed34954fb8344b09867c430c1573ba, type: 3}
+  - {fileID: 21300000, guid: 612908e33ca7643249534bebfcf5d7cb, type: 3}
+  - {fileID: 21300000, guid: 753da0d4e159f438e8d4a6e5d283f37c, type: 3}
+  - {fileID: 21300000, guid: 930fa16fb927e438981df3720dd36b2a, type: 3}
+  - {fileID: 21300000, guid: 80358c11177944370bfc545c7f971b61, type: 3}
+  - {fileID: 21300000, guid: 561b430899bc245658a486243880c63f, type: 3}
+  walkFramesEnemy:
+  - {fileID: 21300000, guid: 7f67598d939e74982a30bca9b40c3097, type: 3}
+  - {fileID: 21300000, guid: c485f829c2c5b45b9aa3531afd026ae2, type: 3}
+  - {fileID: 21300000, guid: a130560e5b25145a7b1159b13316923d, type: 3}
+  - {fileID: 21300000, guid: 0f99b7e5bf7b740c1b644ea6925cfcc1, type: 3}
+  - {fileID: 21300000, guid: dc98bd7fb6f6a4b5ca04eabd3c804322, type: 3}
+  - {fileID: 21300000, guid: 724fd3ee528984694bdf20881254259f, type: 3}
+  - {fileID: 21300000, guid: bed0cdd21deca44b2bc9d670f122bafe, type: 3}
+  - {fileID: 21300000, guid: 5dbe7e2771cc44657b4ba641e9a0d33a, type: 3}
+  attackFramesPlayer:
+  - {fileID: 21300000, guid: b5108fe4bfed3434e9a93d4de2501e6a, type: 3}
+  - {fileID: 21300000, guid: 437d8b442e6ad4be5be72603ea4fa361, type: 3}
+  - {fileID: 21300000, guid: 18b06203305964a8ab225e7e2b1eb95e, type: 3}
+  - {fileID: 21300000, guid: 111d2bcc9458b4c2b9aa05e6f36efd43, type: 3}
+  - {fileID: 21300000, guid: e02c11d00fa604ae59a6560b9741a59e, type: 3}
+  - {fileID: 21300000, guid: de3425f6f656c48a19ac57b10f99748e, type: 3}
+  attackFramesEnemy:
+  - {fileID: 21300000, guid: d2aba770910044f4cb705d5bd3c01b4b, type: 3}
+  - {fileID: 21300000, guid: d0848627185434c9cbe801e571138b0d, type: 3}
+  - {fileID: 21300000, guid: be413a60954b64dc283595f6c87ef87e, type: 3}
+  - {fileID: 21300000, guid: 56b970c33e7d14ee5bee6e312bc18a78, type: 3}
+  - {fileID: 21300000, guid: 0cfc251289be849b98004f7e6b53df1a, type: 3}
+  - {fileID: 21300000, guid: 0e1f24f0a241d4f96b32de26e83e58a8, type: 3}
+  visualHeight: 1.15

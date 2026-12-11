@@ -1,0 +1,29 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: de8a742b03c9544468014a1a353d182b, type: 3}
+  m_Name: Drake
+  m_EditorClassIdentifier: Assembly-CSharp::ArcaneTowers.CardData
+  id: drake
+  displayName: "\u0412\u043E\u0433\u043D\u0435\u043A\u0440\u0438\u043B"
+  description: "\u041B\u0435\u0442\u0438\u0442\u044C \u043D\u0430\u0434 \u0437\u0435\u043C\u043B\u0435\u044E, \u043F\u043B\u044E\u0454\u0442\u044C\u0441\u044F \u0432\u043E\u0433\u043D\u0435\u043C"
+  icon: {fileID: 21300000, guid: dc04e7ab247264eeba51801b8852be46, type: 3}
+  cost: 4
+  type: 0
+  unit: {fileID: 11400000, guid: cf230a6e682b94f9cb96ffbf4eff8cd8, type: 2}
+  spawnCount: 1
+  spellType: 0
+  radius: 0
+  amount: 0
+  duration: 0
+  tickInterval: 0.5
+  buildingMultiplier: 1
+  castDelay: 0

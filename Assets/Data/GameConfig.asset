@@ -1,0 +1,42 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 3200e13beae63460cace629b8b2e8321, type: 3}
+  m_Name: GameConfig
+  m_EditorClassIdentifier: Assembly-CSharp::ArcaneTowers.GameConfig
+  matchDuration: 240
+  lastMinuteDuration: 60
+  maxEnergy: 10
+  startEnergy: 5
+  energyPerSecond: 0.5
+  lastMinuteEnergyMultiplier: 2
+  deckSize: 6
+  handSize: 4
+  countdownSeconds: 3
+  unitDeployTime: 1
+  minTroopCardsInDeck: 4
+  minSpellCardsInDeck: 1
+  allCards:
+  - {fileID: 11400000, guid: ca8c8c45ddf244c788710681acde1312, type: 2}
+  - {fileID: 11400000, guid: 6a845909ea6284f728d103660a1a35ae, type: 2}
+  - {fileID: 11400000, guid: 34a29bb607a594370be46a410f177bc8, type: 2}
+  - {fileID: 11400000, guid: 4a81d5ea3396640ef92e6a26cbcc243a, type: 2}
+  - {fileID: 11400000, guid: 0fe7e3a1266ed41c59e6cf0d7a361305, type: 2}
+  - {fileID: 11400000, guid: 4ce82dc6c754c4f9188b545c1ab27422, type: 2}
+  - {fileID: 11400000, guid: 8b6f3c16d3b8346468a78f283367aec7, type: 2}
+  - {fileID: 11400000, guid: 0275a8066ddd34c3d94dc67a6ca1ed9a, type: 2}
+  defaultDeck:
+  - {fileID: 11400000, guid: ca8c8c45ddf244c788710681acde1312, type: 2}
+  - {fileID: 11400000, guid: 6a845909ea6284f728d103660a1a35ae, type: 2}
+  - {fileID: 11400000, guid: 34a29bb607a594370be46a410f177bc8, type: 2}
+  - {fileID: 11400000, guid: 4a81d5ea3396640ef92e6a26cbcc243a, type: 2}
+  - {fileID: 11400000, guid: 4ce82dc6c754c4f9188b545c1ab27422, type: 2}
+  - {fileID: 11400000, guid: 8b6f3c16d3b8346468a78f283367aec7, type: 2}

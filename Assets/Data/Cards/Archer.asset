@@ -1,0 +1,29 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: de8a742b03c9544468014a1a353d182b, type: 3}
+  m_Name: Archer
+  m_EditorClassIdentifier: Assembly-CSharp::ArcaneTowers.CardData
+  id: archer
+  displayName: "\u0427\u0430\u0440\u043E\u0441\u0442\u0440\u0456\u043B\u0435\u0446\u044C"
+  description: "\u0421\u0442\u0440\u0456\u043B\u044F\u0454 \u0437\u0434\u0430\u043B\u0435\u043A\u0443 \u043F\u043E \u0437\u0435\u043C\u043B\u0456 \u0439 \u043D\u0435\u0431\u0443"
+  icon: {fileID: 21300000, guid: 74351a2ff02314a4fbc8a55a7880c4ad, type: 3}
+  cost: 3
+  type: 0
+  unit: {fileID: 11400000, guid: 74dee3ff4c34b453aa8f5b7f445baaa5, type: 2}
+  spawnCount: 1
+  spellType: 0
+  radius: 0
+  amount: 0
+  duration: 0
+  tickInterval: 0.5
+  buildingMultiplier: 1
+  castDelay: 0

@@ -1,0 +1,11 @@
+# Arcane Towers — Visual Style Guide
+- **Art Direction:** Original stylized hand-painted 2D fantasy with bold, chunky, readable silhouettes, crisp arcane runic metalwork, and saturated luminous crystals.
+- **Camera & Lighting:** 3/4 top-down (~50° pitch); warm key light from top-left (`#FFF4D6`), cool deep-violet shadows (`#1B1630`) toward bottom-right, plus local rim glow from arcane runes.
+- **Outline Rule:** Clean, confident dark indigo-charcoal outlines (`#141022`), thick on outer silhouettes (4–6 px at 512 px) and thinner on inner details (1–2 px); no pure black smudges or blurred edges.
+- **Shading Rule:** Painterly 3-value cel-soft shading (warm lit top planes, saturated midtones, cool shadow planes) with hand-painted brush strokes and crisp specular highlights on metal and crystal facets.
+- **Player Team (Blue/Cyan):** Primary `#1E88FF`, glowing cyan core `#4DF3FF`, deep cobalt shadow `#0F2D6B`.
+- **Enemy Team (Red/Crimson):** Primary `#E52B3B`, glowing scarlet-amber core `#FF6B4A`, deep crimson shadow `#691120`.
+- **Neutral Materials:** Carved slate stone `#5A6278` (shadow `#34394B`, highlight `#8B94AB`), antique brass-gold `#E0A944` (shadow `#8C5C1D`), leather/wood `#7A563C`.
+- **Arena Palette:** Low-noise mossy grass `#3D6E47` / `#2E5437`, warm cobblestone paths `#969184` (trim `#524E48`), luminous arcane river `#29B6F6` with `#8CF5FF` currents.
+- **Spell & UI Palette:** Arcane energy `#C84BFF` / `#FF77FF`, Heal `#52E87A` + `#FFE270`, Freeze `#68E1FF` + `#E0F9FF`, Fire `#FF7A1A` + `#FFF078`, UI dark slate `#1F2033`.
+- **Readability & Hygiene:** Strong team-color blocks readable at 90–140 px; crisp true alpha transparency on all sprites with ~4% padding; zero baked cast shadows, ground patches, or text (except logo).

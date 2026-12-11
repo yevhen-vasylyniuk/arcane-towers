@@ -1,0 +1,29 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: de8a742b03c9544468014a1a353d182b, type: 3}
+  m_Name: Meteor
+  m_EditorClassIdentifier: Assembly-CSharp::ArcaneTowers.CardData
+  id: meteor
+  displayName: "\u041C\u0435\u0442\u0435\u043E\u0440"
+  description: "\u0412\u0438\u0431\u0443\u0445 \u043F\u043E \u043E\u0431\u043B\u0430\u0441\u0442\u0456, \u0432\u0435\u0436\u0430\u043C \u043B\u0438\u0448\u0435 20%"
+  icon: {fileID: 21300000, guid: 1a33dc15632524769a69bcff15606077, type: 3}
+  cost: 4
+  type: 1
+  unit: {fileID: 0}
+  spawnCount: 1
+  spellType: 0
+  radius: 1.4
+  amount: 260
+  duration: 0
+  tickInterval: 0.5
+  buildingMultiplier: 0.2
+  castDelay: 0.9

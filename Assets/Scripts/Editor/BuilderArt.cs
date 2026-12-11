@@ -1,0 +1,151 @@
+using System.Collections.Generic;
+using UnityEngine;
+
+namespace ArcaneTowers.EditorTools
+{
+    /// <summary>
+    /// Каталог усіх спрайтів гри: для кожного слота береться справжній файл з Assets/Art,
+    /// а якщо його немає — заглушка. Load() викликається на кожному запуску Build All.
+    /// </summary>
+    public static class BuilderArt
+    {
+        public static readonly string[] UnitIds = { "knight", "archer", "golem", "drake", "imp" };
+        public static readonly string[] CardIds = { "knight", "archer", "golem", "drake", "imps", "meteor", "heal", "freeze" };
+
+        // арена
+        public static Sprite ArenaBg, MenuBg, Logo;
+        // споруди
+        public static Sprite TowerBlue, TowerRed, FortressBlue, FortressRed, TowerRuins, FortressRuins;
+        // UI
+        public static Sprite CardFrame, Panel, Button, EnergyIcon;
+        public static Sprite LoadingBg, ProgressFrame, ProgressFill;
+        public static Sprite TabBar, TabSelected, IconCards, IconBattle, AvatarFrame, AvatarDefault, InputField;
+        // FX
+        public static Sprite Arrow, Fireball, OrbBlue, OrbRed, Meteor, Explosion, HealCircle, FreezeCircle, IceBlock, Slash, SpawnCircle, Smoke, Spark;
+        public static Sprite EnergyDrop, EnergySplash, CrystalFlash;
+        // матеріал шлейфу снарядів (простий спрайтовий шейдер)
+        public static Material TrailMaterial;
+        // допоміжні (завжди генеруються)
+        public static Sprite SoftShadow, SoftGlow, WhiteSquare, WhiteCircle, Ring, Border, Gear;
+
+        public static readonly Dictionary<string, Sprite> UnitSprites = new Dictionary<string, Sprite>();
+        public static readonly Dictionary<string, Sprite[]> UnitFrames = new Dictionary<string, Sprite[]>();
+        public static readonly Dictionary<string, Sprite> CardIcons = new Dictionary<string, Sprite>();
+
+        private const string A = "Assets/Art/";
+        private const int MaxFrames = 12;   // найбільше кадрів в одній анімації
+
+        /// <summary>Перечитує/створює всі спрайти.</summary>
+        public static void Load()
+        {
+            string ph = BuilderCore.PlaceholderDir + "/";
+            // допоміжні
+            WhiteSquare = BuilderCore.Placeholder(ph + "Helpers/helper_white_square.png", PlaceholderArt.WhiteSquare);
+            WhiteCircle = BuilderCore.Placeholder(ph + "Helpers/helper_white_circle.png", PlaceholderArt.WhiteCircle);
+            Ring = BuilderCore.Placeholder(ph + "Helpers/helper_ring.png", PlaceholderArt.Ring);
+            Gear = BuilderCore.Placeholder(ph + "Helpers/helper_gear.png", PlaceholderArt.Gear);
+            SoftGlow = BuilderCore.Placeholder(ph + "Helpers/helper_soft_glow.png", PlaceholderArt.SoftGlow);
+            SoftShadow = BuilderCore.Placeholder(ph + "Helpers/helper_soft_shadow.png", PlaceholderArt.SoftShadow);
+            Border = BuilderCore.Placeholder(ph + "Helpers/helper_border.png", PlaceholderArt.Border, new Vector4(14, 14, 14, 14));
+
+            // арена
+            ArenaBg = BuilderCore.Slot(A + "Arena/arena_bg.png", "arena_bg", PlaceholderArt.ArenaBackground);
+            MenuBg = BuilderCore.Slot(A + "Arena/menu_bg.png", "menu_bg", PlaceholderArt.MenuBackground);
+            Logo = System.IO.File.Exists(A + "Arena/logo.png") ? BuilderCore.LoadSprite(A + "Arena/logo.png") : null;
+
+            // споруди
+            TowerBlue = BuilderCore.Slot(A + "Buildings/tower_blue.png", "tower_blue", () => PlaceholderArt.Tower(true));
+            TowerRed = BuilderCore.Slot(A + "Buildings/tower_red.png", "tower_red", () => PlaceholderArt.Tower(false));
+            FortressBlue = BuilderCore.Slot(A + "Buildings/fortress_blue.png", "fortress_blue", () => PlaceholderArt.Fortress(true));
+            FortressRed = BuilderCore.Slot(A + "Buildings/fortress_red.png", "fortress_red", () => PlaceholderArt.Fortress(false));
+            TowerRuins = BuilderCore.Slot(A + "Buildings/tower_ruins.png", "tower_ruins", () => PlaceholderArt.Ruins(false));
+            FortressRuins = BuilderCore.Slot(A + "Buildings/fortress_ruins.png", "fortress_ruins", () => PlaceholderArt.Ruins(true));
+
+            // UI
+            CardFrame = BuilderCore.Slot(A + "UI/ui_card_frame.png", "ui_card_frame", PlaceholderArt.CardFrame);
+            Panel = BuilderCore.Slot(A + "UI/ui_panel.png", "ui_panel", PlaceholderArt.Panel, new Vector4(48, 48, 48, 48));
+            Button = BuilderCore.Slot(A + "UI/ui_button.png", "ui_button", PlaceholderArt.Button, new Vector4(38, 38, 38, 38));
+            EnergyIcon = BuilderCore.Slot(A + "UI/ui_energy_icon.png", "ui_energy_icon", PlaceholderArt.EnergyIcon);
+            LoadingBg = BuilderCore.Slot(A + "UI/loading_bg.png", "loading_bg", PlaceholderArt.LoadingBackground);
+            ProgressFrame = BuilderCore.Slot(A + "UI/ui_progress_frame.png", "ui_progress_frame", PlaceholderArt.ProgressFrame, new Vector4(32, 16, 32, 16));
+            ProgressFill = BuilderCore.Slot(A + "UI/ui_progress_fill.png", "ui_progress_fill", PlaceholderArt.ProgressFill, new Vector4(24, 14, 24, 14));
+            TabBar = BuilderCore.Slot(A + "UI/ui_tab_bar.png", "ui_tab_bar", PlaceholderArt.TabBar, new Vector4(36, 24, 36, 32));
+            TabSelected = BuilderCore.Slot(A + "UI/ui_tab_selected.png", "ui_tab_selected", PlaceholderArt.TabSelected, new Vector4(36, 28, 36, 36));
+            IconCards = BuilderCore.Slot(A + "UI/ui_icon_cards.png", "ui_icon_cards", PlaceholderArt.IconCards);
+            IconBattle = BuilderCore.Slot(A + "UI/ui_icon_battle.png", "ui_icon_battle", PlaceholderArt.IconBattle);
+            AvatarFrame = BuilderCore.Slot(A + "UI/ui_avatar_frame.png", "ui_avatar_frame", PlaceholderArt.AvatarFrame);
+            AvatarDefault = BuilderCore.Slot(A + "UI/ui_avatar_default.png", "ui_avatar_default", PlaceholderArt.AvatarDefault);
+            InputField = BuilderCore.Slot(A + "UI/ui_input_field.png", "ui_input_field", PlaceholderArt.InputField, new Vector4(32, 22, 32, 22));
+
+            // FX
+            Arrow = Fx("fx_arrow"); Fireball = Fx("fx_fireball"); OrbBlue = Fx("fx_orb_blue"); OrbRed = Fx("fx_orb_red");
+            Meteor = Fx("fx_meteor"); Explosion = Fx("fx_explosion"); HealCircle = Fx("fx_heal_circle");
+            FreezeCircle = Fx("fx_freeze_circle"); IceBlock = Fx("fx_ice_block"); Slash = Fx("fx_slash");
+            SpawnCircle = Fx("fx_spawn_circle"); Smoke = Fx("fx_smoke"); Spark = Fx("fx_spark");
+            EnergyDrop = Fx("fx_energy_drop"); EnergySplash = Fx("fx_energy_splash"); CrystalFlash = Fx("fx_crystal_flash");
+            TrailMaterial = LoadTrailMaterial(ph + "Helpers/helper_trail.mat");
+
+            // юніти
+            UnitSprites.Clear(); UnitFrames.Clear(); CardIcons.Clear();
+            for (int i = 0; i < UnitIds.Length; i++)
+            {
+                string u = UnitIds[i];
+                UnitSprites[u + "_blue"] = BuilderCore.Slot(A + "Units/" + u + "_blue.png", u + "_blue", () => PlaceholderArt.Unit(u, true));
+                UnitSprites[u + "_red"] = BuilderCore.Slot(A + "Units/" + u + "_red.png", u + "_red", () => PlaceholderArt.Unit(u, false));
+                foreach (string team in new[] { "blue", "red" })
+                {
+                    UnitFrames[u + "_" + team + "_walk"] = LoadFrames(u + "_" + team + "_walk", MaxFrames);
+                    UnitFrames[u + "_" + team + "_attack"] = LoadFrames(u + "_" + team + "_attack", MaxFrames);
+                }
+            }
+            for (int i = 0; i < CardIds.Length; i++)
+            {
+                string id = CardIds[i];
+                CardIcons[id] = BuilderCore.Slot(A + "Cards/card_" + id + ".png", "card_" + id, () => PlaceholderArt.Card(id));
+            }
+        }
+
+        /// <summary>
+        /// Матеріал для TrailRenderer: вбудований шейдер Sprites/Default (працює в URP, колір бере з вершин).
+        /// Створюється один раз; якщо шейдера немає — повертає null, і снаряди просто літають без шлейфу.
+        /// </summary>
+        private static Material LoadTrailMaterial(string path)
+        {
+            Material mat = UnityEditor.AssetDatabase.LoadAssetAtPath<Material>(path);
+            if (mat != null) return mat;
+            Shader shader = Shader.Find("Sprites/Default");
+            if (shader == null)
+            {
+                BuilderCore.Error("Не знайдено шейдер Sprites/Default: шлейф снарядів вимкнено");
+                return null;
+            }
+            BuilderCore.EnsureFolder(System.IO.Path.GetDirectoryName(path).Replace('\\', '/'));
+            mat = new Material(shader);
+            UnityEditor.AssetDatabase.CreateAsset(mat, path);
+            return mat;
+        }
+
+        private static Sprite Fx(string name)
+        {
+            return BuilderCore.Slot(A + "FX/" + name + ".png", name, () => PlaceholderArt.Fx(name));
+        }
+
+        /// <summary>
+        /// Кадри анімації: усі файли від _0 підряд (до maxFrames). Скільки є — стільки й береться,
+        /// тому набори з 4/8 кадрів ходьби чи 3/6 кадрів атаки підхоплюються самі. Немає _0 — порожній масив.
+        /// </summary>
+        private static Sprite[] LoadFrames(string baseName, int maxFrames)
+        {
+            List<Sprite> list = new List<Sprite>();
+            for (int i = 0; i < maxFrames; i++)
+            {
+                string path = A + "Units/Anim/" + baseName + "_" + i + ".png";
+                if (!System.IO.File.Exists(path)) break;
+                Sprite s = BuilderCore.LoadSprite(path);
+                if (s == null) break;
+                list.Add(s);
+            }
+            return list.ToArray();
+        }
+    }
+}

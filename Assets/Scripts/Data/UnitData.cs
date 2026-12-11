@@ -1,0 +1,45 @@
+using UnityEngine;
+
+namespace ArcaneTowers
+{
+    /// <summary>Дані типу юніта (ScriptableObject): характеристики та спрайти.</summary>
+    [CreateAssetMenu(menuName = "Arcane Towers/Unit Data")]
+    public class UnitData : ScriptableObject
+    {
+        public string id;
+        public string displayName;
+        public float maxHealth = 100f;
+        public float damage = 10f;
+        public float attackInterval = 1f;
+        public float attackRange = 0.6f;
+        public float detectionRange = 3f;
+        public float moveSpeed = 1.5f;
+        public float bodyRadius = 0.3f;
+        public bool isFlying;
+        public TargetMask canTarget = TargetMask.Ground | TargetMask.Building;
+        public bool isRanged;
+        public Sprite projectileSprite;
+        public Color projectileTrailColor = new Color(0.4f, 1f, 1f, 1f);
+        public float projectileSpeed = 8f;
+        public SfxId attackSfx = SfxId.MeleeHit;
+        public Sprite spritePlayer;
+        public Sprite spriteEnemy;
+        public Sprite[] walkFramesPlayer;
+        public Sprite[] walkFramesEnemy;
+        public Sprite[] attackFramesPlayer;
+        public Sprite[] attackFramesEnemy;
+        public float visualHeight = 1.2f;
+
+        /// <summary>Шкода за секунду.</summary>
+        public float Dps => attackInterval > 0f ? damage / attackInterval : 0f;
+
+        /// <summary>Спрайт для команди.</summary>
+        public Sprite GetSprite(Team team) { return team == Team.Player ? spritePlayer : spriteEnemy; }
+
+        /// <summary>Кадри ходьби для команди.</summary>
+        public Sprite[] GetWalkFrames(Team team) { return team == Team.Player ? walkFramesPlayer : walkFramesEnemy; }
+
+        /// <summary>Кадри атаки для команди.</summary>
+        public Sprite[] GetAttackFrames(Team team) { return team == Team.Player ? attackFramesPlayer : attackFramesEnemy; }
+    }
+}

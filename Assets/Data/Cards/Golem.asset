@@ -1,0 +1,29 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: de8a742b03c9544468014a1a353d182b, type: 3}
+  m_Name: Golem
+  m_EditorClassIdentifier: Assembly-CSharp::ArcaneTowers.CardData
+  id: golem
+  displayName: "\u041A\u0440\u0438\u0441\u0442\u0430\u043B\u044C\u043D\u0438\u0439 \u0433\u043E\u043B\u0435\u043C"
+  description: "\u041F\u043E\u0432\u0456\u043B\u044C\u043D\u0438\u0439 \u0433\u0456\u0433\u0430\u043D\u0442, \u0431'\u0454 \u043B\u0438\u0448\u0435 \u0432\u0435\u0436\u0456"
+  icon: {fileID: 21300000, guid: 7b826d87ea9a74220baa7aaaf8f627d0, type: 3}
+  cost: 5
+  type: 0
+  unit: {fileID: 11400000, guid: 8345da03931a448d7b46dc2f2ff9e3aa, type: 2}
+  spawnCount: 1
+  spellType: 0
+  radius: 0
+  amount: 0
+  duration: 0
+  tickInterval: 0.5
+  buildingMultiplier: 1
+  castDelay: 0

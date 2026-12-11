@@ -1,0 +1,138 @@
+using UnityEditor;
+using UnityEngine;
+using UnityEngine.UI;
+
+namespace ArcaneTowers.EditorTools
+{
+    /// <summary>Створює префаби: Unit (юніт із тінню, візуалом і смужкою HP) та DeckCardToggle (картка в колоді).</summary>
+    public static class BuilderPrefabs
+    {
+        public const string UnitPath = "Assets/Prefabs/Unit.prefab";
+        public const string TogglePath = "Assets/Prefabs/UI/DeckCardToggle.prefab";
+
+        /// <summary>
+        /// Світовий Canvas зі смужкою здоров'я (HealthBar). Розмір у пікселях, масштаб 0.01 → 100 пікселів = 1 одиниця.
+        /// </summary>
+        public static GameObject MakeWorldBar(Transform parent, Vector2 sizePx, bool withLabel, bool hideWhenFull, Vector3 localPos)
+        {
+            GameObject go = new GameObject("HealthBar", typeof(RectTransform));
+            go.transform.SetParent(parent, false);
+            go.transform.localPosition = localPos;
+            go.transform.localScale = Vector3.one * 0.01f;
+            RectTransform rt = (RectTransform)go.transform;
+            rt.sizeDelta = sizePx;
+            Canvas canvas = go.AddComponent<Canvas>();
+            canvas.renderMode = RenderMode.WorldSpace;
+
+            Image bg = BuilderUi.Img(go.transform, "Background", BuilderArt.WhiteSquare, new Color(0.04f, 0.03f, 0.08f, 0.8f));
+            BuilderUi.Stretch(bg.rectTransform);
+            Image fill = BuilderUi.Img(go.transform, "Fill", BuilderArt.WhiteSquare, Color.white);
+            BuilderUi.Stretch(fill.rectTransform, 2, 2, 2, 2);
+            fill.type = Image.Type.Filled;
+            fill.fillMethod = Image.FillMethod.Horizontal;
+            fill.fillOrigin = 0;
+            fill.fillAmount = 1f;
+
+            HealthBar bar = go.AddComponent<HealthBar>();
+            BuilderCore.SetRef(bar, "fill", fill);
+            BuilderCore.SetBool(bar, "hideWhenFull", hideWhenFull);
+            if (withLabel)
+            {
+                Text label = BuilderUi.Txt(go.transform, "Label", "0", Mathf.RoundToInt(sizePx.y * 0.78f), Color.white, TextAnchor.MiddleCenter, false);
+                BuilderUi.Stretch(label.rectTransform);
+                BuilderCore.SetRef(bar, "label", label);
+            }
+            return go;
+        }
+
+        /// <summary>Будує Unit.prefab: root = ноги юніта; Shadow, VisualRoot/Body, HealthBar.</summary>
+        public static Unit BuildUnitPrefab()
+        {
+            BuilderCore.EnsureFolder("Assets/Prefabs");
+            GameObject root = new GameObject("Unit");
+            Unit unit = root.AddComponent<Unit>(); // додає Health, UnitMovement, UnitCombat, UnitAnimator
+
+            GameObject shadow = new GameObject("Shadow");
+            shadow.transform.SetParent(root.transform, false);
+            SpriteRenderer shadowSr = shadow.AddComponent<SpriteRenderer>();
+            shadowSr.sprite = BuilderArt.SoftShadow;
+
+            GameObject visual = new GameObject("VisualRoot");
+            visual.transform.SetParent(root.transform, false);
+            GameObject bodyGo = new GameObject("Body");
+            bodyGo.transform.SetParent(visual.transform, false);
+            SpriteRenderer body = bodyGo.AddComponent<SpriteRenderer>();
+
+            GameObject bar = MakeWorldBar(root.transform, new Vector2(80, 11), false, true, new Vector3(0f, 1.3f, 0f));
+
+            UnitAnimator anim = root.GetComponent<UnitAnimator>();
+            BuilderCore.SetRef(anim, "body", body);
+            BuilderCore.SetRef(anim, "shadow", shadowSr);
+            BuilderCore.SetRef(anim, "visualRoot", visual.transform);
+            BuilderCore.SetRef(anim, "healthBar", bar.transform);
+
+            GameObject saved = PrefabUtility.SaveAsPrefabAsset(root, UnitPath);
+            Object.DestroyImmediate(root);
+            return saved.GetComponent<Unit>();
+        }
+
+        /// <summary>Будує DeckCardToggle.prefab (картка у сітці конструктора колоди), 220x330.</summary>
+        public static DeckCardToggle BuildTogglePrefab()
+        {
+            BuilderCore.EnsureFolder("Assets/Prefabs/UI");
+            GameObject temp = new GameObject("DeckCardToggle", typeof(RectTransform));
+            RectTransform root = (RectTransform)temp.transform;
+            root.sizeDelta = new Vector2(228, 408);
+            Image bg = temp.AddComponent<Image>();
+            bg.sprite = BuilderArt.Panel; bg.type = Image.Type.Sliced; bg.pixelsPerUnitMultiplier = 3f; bg.raycastTarget = true;
+            Button button = temp.AddComponent<Button>();
+            button.targetGraphic = bg;
+            ColorBlock cb = button.colors;
+            cb.highlightedColor = new Color(1.1f, 1.1f, 1.2f);
+            cb.pressedColor = new Color(0.75f, 0.75f, 0.85f);
+            button.colors = cb;
+
+            Image icon = BuilderUi.Img(root, "Icon", null, Color.white);
+            BuilderUi.At(icon.rectTransform, new Vector2(0.5f, 1f), new Vector2(0, -18), new Vector2(196, 196));
+            icon.preserveAspect = true;
+            Image iconBorder = BuilderUi.Img(root, "IconBorder", BuilderArt.Border, new Color(0.9f, 0.7f, 0.3f), true);
+            BuilderUi.At(iconBorder.rectTransform, new Vector2(0.5f, 1f), new Vector2(0, -18), new Vector2(196, 196));
+            iconBorder.pixelsPerUnitMultiplier = 3f;
+
+            Image badge = BuilderUi.Img(root, "CostBadge", BuilderArt.EnergyIcon, Color.white);
+            BuilderUi.At(badge.rectTransform, new Vector2(0f, 1f), new Vector2(2, -4), new Vector2(64, 64));
+            Text cost = BuilderUi.Txt(badge.transform, "CostText", "3", 36, Color.white);
+            BuilderUi.Stretch(cost.rectTransform, 0, 4, 0, 0);
+
+            Text name = BuilderUi.Txt(root, "NameText", "Назва", 30, Gold(), TextAnchor.MiddleCenter, true);
+            BuilderUi.At(name.rectTransform, new Vector2(0.5f, 1f), new Vector2(0, -226), new Vector2(212, 46));
+            Text desc = BuilderUi.Txt(root, "DescriptionText", "Опис", 24, new Color(0.85f, 0.88f, 1f), TextAnchor.UpperCenter, true, false);
+            BuilderUi.At(desc.rectTransform, new Vector2(0.5f, 1f), new Vector2(0, -278), new Vector2(204, 110));
+
+            RectTransform mark = BuilderUi.Rect("SelectedMark", root);
+            BuilderUi.Stretch(mark);
+            Image glow = BuilderUi.Img(mark, "Border", BuilderArt.Border, new Color(1f, 0.85f, 0.3f), true);
+            BuilderUi.Stretch(glow.rectTransform, -4, -4, -4, -4);
+            glow.pixelsPerUnitMultiplier = 1.6f;
+            Image tag = BuilderUi.Img(mark, "Tag", BuilderArt.WhiteSquare, new Color(1f, 0.85f, 0.3f));
+            BuilderUi.At(tag.rectTransform, new Vector2(1f, 1f), new Vector2(-6, -6), new Vector2(128, 34));
+            Text tagText = BuilderUi.Txt(tag.transform, "Text", "В КОЛОДІ", 22, new Color(0.15f, 0.08f, 0.02f), TextAnchor.MiddleCenter, true, false);
+            BuilderUi.Stretch(tagText.rectTransform, 6, 2, 6, 2);
+            mark.gameObject.SetActive(false);
+
+            DeckCardToggle t = temp.AddComponent<DeckCardToggle>();
+            BuilderCore.SetRef(t, "icon", icon);
+            BuilderCore.SetRef(t, "nameText", name);
+            BuilderCore.SetRef(t, "costText", cost);
+            BuilderCore.SetRef(t, "descriptionText", desc);
+            BuilderCore.SetRef(t, "selectedMark", mark.gameObject);
+            BuilderCore.SetRef(t, "button", button);
+
+            GameObject saved = PrefabUtility.SaveAsPrefabAsset(temp, TogglePath);
+            Object.DestroyImmediate(temp);
+            return saved.GetComponent<DeckCardToggle>();
+        }
+
+        private static Color Gold() { return BuilderUi.Gold; }
+    }
+}

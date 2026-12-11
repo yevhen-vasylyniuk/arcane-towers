@@ -1,0 +1,59 @@
+# Phase 1 Complete — Arcane Towers Art Assets (44 PNGs + STYLE.md)
+
+Assets/Art/STYLE.md
+
+# Arena
+Assets/Art/Arena/arena_bg.png
+Assets/Art/Arena/menu_bg.png
+Assets/Art/Arena/logo.png
+
+# Buildings
+Assets/Art/Buildings/tower_blue.png
+Assets/Art/Buildings/tower_red.png
+Assets/Art/Buildings/fortress_blue.png
+Assets/Art/Buildings/fortress_red.png
+Assets/Art/Buildings/tower_ruins.png
+Assets/Art/Buildings/fortress_ruins.png
+
+# Units
+Assets/Art/Units/knight_blue.png
+Assets/Art/Units/knight_red.png
+Assets/Art/Units/archer_blue.png
+Assets/Art/Units/archer_red.png
+Assets/Art/Units/golem_blue.png
+Assets/Art/Units/golem_red.png
+Assets/Art/Units/drake_blue.png
+Assets/Art/Units/drake_red.png
+Assets/Art/Units/imp_blue.png
+Assets/Art/Units/imp_red.png
+
+# Cards
+Assets/Art/Cards/card_knight.png
+Assets/Art/Cards/card_archer.png
+Assets/Art/Cards/card_golem.png
+Assets/Art/Cards/card_drake.png
+Assets/Art/Cards/card_imps.png
+Assets/Art/Cards/card_meteor.png
+Assets/Art/Cards/card_heal.png
+Assets/Art/Cards/card_freeze.png
+
+# UI
+Assets/Art/UI/ui_card_frame.png
+Assets/Art/UI/ui_panel.png
+Assets/Art/UI/ui_button.png
+Assets/Art/UI/ui_energy_icon.png
+
+# FX
+Assets/Art/FX/fx_arrow.png
+Assets/Art/FX/fx_orb_blue.png
+Assets/Art/FX/fx_orb_red.png
+Assets/Art/FX/fx_fireball.png
+Assets/Art/FX/fx_meteor.png
+Assets/Art/FX/fx_explosion.png
+Assets/Art/FX/fx_heal_circle.png
+Assets/Art/FX/fx_freeze_circle.png
+Assets/Art/FX/fx_ice_block.png
+Assets/Art/FX/fx_slash.png
+Assets/Art/FX/fx_spawn_circle.png
+Assets/Art/FX/fx_smoke.png
+Assets/Art/FX/fx_spark.png

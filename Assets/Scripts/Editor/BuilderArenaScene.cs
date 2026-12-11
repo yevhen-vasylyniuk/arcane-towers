@@ -1,0 +1,531 @@
+using System.Collections.Generic;
+using UnityEditor;
+using UnityEditor.SceneManagement;
+using UnityEngine;
+using UnityEngine.EventSystems;
+using UnityEngine.InputSystem.UI;
+using UnityEngine.SceneManagement;
+using UnityEngine.UI;
+
+namespace ArcaneTowers.EditorTools
+{
+    /// <summary>Будує сцену Arena: камера, фон, споруди, менеджери, помічники вводу та HUD.</summary>
+    public static class BuilderArenaScene
+    {
+        public const string ScenePath = "Assets/Scenes/Arena.unity";
+        private static readonly string[] SfxNames =
+        {
+            "click", "error", "card_play", "spawn", "melee_hit", "arrow", "tower_shot", "fire_shot", "explosion",
+            "heal", "freeze", "unit_death", "tower_destroyed", "victory", "defeat", "draw", "last_minute", "countdown"
+        };
+
+        // ------------------------------------------------------------------ спільні допоміжні
+
+        /// <summary>Створює камеру 9:16 (ортографічна, розмір 9.6).</summary>
+        public static Camera MakeCamera(bool withShake)
+        {
+            GameObject go = new GameObject("Main Camera");
+            go.tag = "MainCamera";
+            go.transform.position = new Vector3(0, 0, -10);
+            Camera cam = go.AddComponent<Camera>();
+            cam.orthographic = true;
+            cam.orthographicSize = 9.6f;
+            cam.nearClipPlane = 0.3f;
+            cam.farClipPlane = 50f;
+            cam.clearFlags = CameraClearFlags.SolidColor;
+            cam.backgroundColor = Color.black;
+            go.AddComponent<AudioListener>();
+            go.AddComponent<AspectEnforcer>();
+            if (withShake) go.AddComponent<CameraShake>();
+            return cam;
+        }
+
+        public static void MakeEventSystem()
+        {
+            GameObject es = new GameObject("EventSystem");
+            es.AddComponent<EventSystem>();
+            InputSystemUIInputModule module = es.AddComponent<InputSystemUIInputModule>();
+            module.AssignDefaultActions();
+        }
+
+        /// <summary>Canvas Screen Space - Camera 1080x1920, plane distance 5, sorting order 20000.</summary>
+        public static Canvas MakeCanvas(Camera cam)
+        {
+            GameObject go = new GameObject("Canvas", typeof(RectTransform));
+            Canvas canvas = go.AddComponent<Canvas>();
+            canvas.renderMode = RenderMode.ScreenSpaceCamera;
+            canvas.worldCamera = cam;
+            canvas.planeDistance = 5f;
+            canvas.sortingOrder = 20000;
+            CanvasScaler scaler = go.AddComponent<CanvasScaler>();
+            scaler.uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize;
+            scaler.referenceResolution = new Vector2(1080, 1920);
+            scaler.screenMatchMode = CanvasScaler.ScreenMatchMode.MatchWidthOrHeight;
+            scaler.matchWidthOrHeight = 0.5f;
+            go.AddComponent<GraphicRaycaster>();
+            return canvas;
+        }
+
+        /// <summary>Заповнює AudioManager: звукові ефекти (з Assets/Audio) і музику.</summary>
+        public static void WireAudio(AudioManager am, bool allSfx, string music, string musicIntense)
+        {
+            SerializedObject so = new SerializedObject(am);
+            SerializedProperty sfx = so.FindProperty("sfx");
+            if (sfx == null) { BuilderCore.Error("AudioManager.sfx не знайдено"); return; }
+            List<int> ids = new List<int>();
+            for (int i = 0; i < SfxNames.Length; i++) if (allSfx || i == 0) ids.Add(i);
+            sfx.arraySize = ids.Count;
+            for (int k = 0; k < ids.Count; k++)
+            {
+                int i = ids[k];
+                SerializedProperty e = sfx.GetArrayElementAtIndex(k);
+                e.FindPropertyRelative("id").enumValueIndex = i;
+                e.FindPropertyRelative("volume").floatValue = 1f;
+                List<AudioClip> clips = new List<AudioClip>();
+                AudioClip main = BuilderCore.LoadAudio("sfx_" + SfxNames[i]);
+                if (main != null) clips.Add(main);
+                for (int v = 1; v <= 5; v++)
+                {
+                    AudioClip variant = BuilderCore.LoadAudio("sfx_" + SfxNames[i] + "_" + v);
+                    if (variant != null) clips.Add(variant);
+                }
+                if (clips.Count == 0) Debug.LogWarning("[Builder] Немає звуку sfx_" + SfxNames[i]);
+                SerializedProperty arr = e.FindPropertyRelative("clips");
+                arr.arraySize = clips.Count;
+                for (int c = 0; c < clips.Count; c++) arr.GetArrayElementAtIndex(c).objectReferenceValue = clips[c];
+            }
+            so.ApplyModifiedPropertiesWithoutUndo();
+
+            if (!string.IsNullOrEmpty(music)) BuilderCore.SetRef(am, "music", BuilderCore.LoadAudio(music));
+            if (!string.IsNullOrEmpty(musicIntense)) BuilderCore.SetRef(am, "musicIntense", BuilderCore.LoadAudio(musicIntense));
+        }
+
+        // ------------------------------------------------------------------ споруди
+
+        private static Tower MakeTower(Transform parent, string name, BuildingData data, Team team, bool fortress, Lane lane, Vector2 pos)
+        {
+            GameObject go = new GameObject(name);
+            go.transform.SetParent(parent, false);
+            go.transform.position = new Vector3(pos.x, pos.y, 0);
+            Tower tower = go.AddComponent<Tower>();
+
+            GameObject bodyGo = new GameObject("Body");
+            bodyGo.transform.SetParent(go.transform, false);
+            SpriteRenderer body = bodyGo.AddComponent<SpriteRenderer>();
+            body.sprite = team == Team.Player ? data.spritePlayer : data.spriteEnemy;
+
+            GameObject muzzle = new GameObject("Muzzle");
+            muzzle.transform.SetParent(go.transform, false);
+            // Висоту дула виставляє Tower.Awake за BuildingData.muzzleFraction (кристал нагорі спрайта).
+
+            // Сяйво заряду й спалах пострілу — діти дула; розмір і колір задає Tower.
+            SpriteRenderer glow = MakeMuzzleSprite(muzzle.transform, "ChargeGlow", BuilderArt.SoftGlow);
+            SpriteRenderer flash = MakeMuzzleSprite(muzzle.transform, "ShotFlash", BuilderArt.CrystalFlash);
+
+            // Смужка HP з числом — під спорудою (угорі екрана і так тісно).
+            BuilderPrefabs.MakeWorldBar(go.transform, new Vector2(150, 36), true, false, new Vector3(0, fortress ? -1.0f : -0.78f, 0));
+
+            BuilderCore.SetRef(tower, "data", data);
+            BuilderCore.SetEnum(tower, "team", (int)team);
+            BuilderCore.SetBool(tower, "isFortress", fortress);
+            BuilderCore.SetEnum(tower, "lane", (int)lane);
+            BuilderCore.SetRef(tower, "body", body);
+            BuilderCore.SetRef(tower, "muzzle", muzzle.transform);
+            BuilderCore.SetRef(tower, "projectilePrefab", null);
+            BuilderCore.SetRef(tower, "chargeGlow", glow);
+            BuilderCore.SetRef(tower, "flashRenderer", flash);
+            return tower;
+        }
+
+        /// <summary>Дочірній спрайт дула (вимкнений), який Tower вмикає під час заряду й пострілу.</summary>
+        private static SpriteRenderer MakeMuzzleSprite(Transform muzzle, string name, Sprite sprite)
+        {
+            GameObject go = new GameObject(name);
+            go.transform.SetParent(muzzle, false);
+            SpriteRenderer sr = go.AddComponent<SpriteRenderer>();
+            sr.sprite = sprite;
+            sr.color = new Color(1f, 1f, 1f, 0f);
+            sr.enabled = false;
+            return sr;
+        }
+
+        private static Transform[] MakeWaypoints(Transform parent, string name, float x)
+        {
+            GameObject group = new GameObject(name);
+            group.transform.SetParent(parent, false);
+            Vector2[] pts =
+            {
+                new Vector2(0, -5.1f), new Vector2(x, -3.2f), new Vector2(x, 0.3f),
+                new Vector2(x, 1.5f), new Vector2(x, 5.0f), new Vector2(0, 6.9f)
+            };
+            Transform[] result = new Transform[pts.Length];
+            for (int i = 0; i < pts.Length; i++)
+            {
+                GameObject w = new GameObject("WP" + i);
+                w.transform.SetParent(group.transform, false);
+                w.transform.position = new Vector3(pts[i].x, pts[i].y, 0);
+                result[i] = w.transform;
+            }
+            return result;
+        }
+
+        private static SpriteRenderer MakeHelperSprite(Transform parent, string name, Sprite sprite, Color color, int order)
+        {
+            GameObject go = new GameObject(name);
+            go.transform.SetParent(parent, false);
+            SpriteRenderer sr = go.AddComponent<SpriteRenderer>();
+            sr.sprite = sprite;
+            sr.color = color;
+            sr.sortingOrder = order;
+            go.SetActive(false);
+            return sr;
+        }
+
+        private static PlayerSide MakeSide(Transform parent, string name, Team team)
+        {
+            GameObject go = new GameObject(name);
+            go.transform.SetParent(parent, false);
+            PlayerSide side = go.AddComponent<PlayerSide>();
+            EnergySystem energy = go.AddComponent<EnergySystem>();
+            CardSystem cards = go.AddComponent<CardSystem>();
+            BuilderCore.SetEnum(side, "team", (int)team);
+            BuilderCore.SetRef(side, "energy", energy);
+            BuilderCore.SetRef(side, "cards", cards);
+            return side;
+        }
+
+        // ------------------------------------------------------------------ сцена
+
+        public static void Build()
+        {
+            BuilderCore.EnsureFolder("Assets/Scenes");
+            Scene scene = EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
+
+            Camera cam = MakeCamera(true);
+
+            // Фон
+            GameObject bg = new GameObject("ArenaBackground");
+            SpriteRenderer bgSr = bg.AddComponent<SpriteRenderer>();
+            bgSr.sprite = BuilderArt.ArenaBg;
+            bgSr.sortingOrder = -30000;
+            Vector2 bs = BuilderArt.ArenaBg.bounds.size;
+            bg.transform.localScale = new Vector3(10.8f / bs.x, 19.2f / bs.y, 1f);
+
+            // Арена і споруди
+            GameObject arenaGo = new GameObject("Arena");
+            ArenaLayout layout = arenaGo.AddComponent<ArenaLayout>();
+            Transform[] left = MakeWaypoints(arenaGo.transform, "LeftLane", -3f);
+            Transform[] right = MakeWaypoints(arenaGo.transform, "RightLane", 3f);
+
+            GameObject buildings = new GameObject("Buildings");
+            Tower pF = MakeTower(buildings.transform, "Player_Fortress", BuilderData.Fortress, Team.Player, true, Lane.Left, new Vector2(0, -5.1f));
+            Tower pL = MakeTower(buildings.transform, "Player_Tower_Left", BuilderData.Tower, Team.Player, false, Lane.Left, new Vector2(-3, -3.2f));
+            Tower pR = MakeTower(buildings.transform, "Player_Tower_Right", BuilderData.Tower, Team.Player, false, Lane.Right, new Vector2(3, -3.2f));
+            Tower eF = MakeTower(buildings.transform, "Enemy_Fortress", BuilderData.Fortress, Team.Enemy, true, Lane.Left, new Vector2(0, 6.9f));
+            Tower eL = MakeTower(buildings.transform, "Enemy_Tower_Left", BuilderData.Tower, Team.Enemy, false, Lane.Left, new Vector2(-3, 5.0f));
+            Tower eR = MakeTower(buildings.transform, "Enemy_Tower_Right", BuilderData.Tower, Team.Enemy, false, Lane.Right, new Vector2(3, 5.0f));
+
+            BuilderCore.SetFloat(layout, "riverY", 0.9f);
+            BuilderCore.SetFloat(layout, "riverHalfWidth", 0.45f);
+            BuilderCore.SetFloat(layout, "bridgeHalfWidth", 0.6f);
+            BuilderCore.SetVector2(layout, "arenaMin", new Vector2(-5.2f, -6.5f));
+            BuilderCore.SetVector2(layout, "arenaMax", new Vector2(5.2f, 8.5f));
+            BuilderCore.SetRefArray(layout, "leftLaneWaypoints", new List<Object>(left));
+            BuilderCore.SetRefArray(layout, "rightLaneWaypoints", new List<Object>(right));
+            BuilderCore.SetRef(layout, "playerFortress", pF);
+            BuilderCore.SetRef(layout, "playerLeftTower", pL);
+            BuilderCore.SetRef(layout, "playerRightTower", pR);
+            BuilderCore.SetRef(layout, "enemyFortress", eF);
+            BuilderCore.SetRef(layout, "enemyLeftTower", eL);
+            BuilderCore.SetRef(layout, "enemyRightTower", eR);
+
+            // Менеджери
+            GameObject managers = new GameObject("Managers");
+            GameObject gmGo = new GameObject("GameManager");
+            gmGo.transform.SetParent(managers.transform, false);
+            GameManager gm = gmGo.AddComponent<GameManager>();
+            PlayerSide player = MakeSide(managers.transform, "PlayerSide", Team.Player);
+            PlayerSide enemy = MakeSide(managers.transform, "EnemySide", Team.Enemy);
+            GameObject aiGo = new GameObject("AIController");
+            aiGo.transform.SetParent(managers.transform, false);
+            AIController ai = aiGo.AddComponent<AIController>();
+            BuilderCore.SetRef(ai, "side", enemy);
+            BuilderCore.SetRef(gm, "config", BuilderData.Config);
+            BuilderCore.SetRef(gm, "playerSide", player);
+            BuilderCore.SetRef(gm, "enemySide", enemy);
+            BuilderCore.SetRef(gm, "arena", layout);
+            BuilderCore.SetRef(gm, "ai", ai);
+
+            GameObject spawnerGo = new GameObject("UnitSpawner");
+            spawnerGo.transform.SetParent(managers.transform, false);
+            UnitSpawner spawner = spawnerGo.AddComponent<UnitSpawner>();
+            BuilderCore.SetRef(spawner, "unitPrefab", BuilderPrefabs.BuildUnitPrefab());
+
+            GameObject spellGo = new GameObject("SpellCaster");
+            spellGo.transform.SetParent(managers.transform, false);
+            spellGo.AddComponent<SpellCaster>();
+
+            GameObject vfxGo = new GameObject("VfxManager");
+            vfxGo.transform.SetParent(managers.transform, false);
+            VfxManager vfx = vfxGo.AddComponent<VfxManager>();
+            BuilderCore.SetRef(vfx, "explosion", BuilderArt.Explosion);
+            BuilderCore.SetRef(vfx, "smoke", BuilderArt.Smoke);
+            BuilderCore.SetRef(vfx, "spark", BuilderArt.Spark);
+            BuilderCore.SetRef(vfx, "slash", BuilderArt.Slash);
+            BuilderCore.SetRef(vfx, "spawnCircle", BuilderArt.SpawnCircle);
+            BuilderCore.SetRef(vfx, "healCircle", BuilderArt.HealCircle);
+            BuilderCore.SetRef(vfx, "freezeCircle", BuilderArt.FreezeCircle);
+            BuilderCore.SetRef(vfx, "iceBlock", BuilderArt.IceBlock);
+            BuilderCore.SetRef(vfx, "meteor", BuilderArt.Meteor);
+            BuilderCore.SetRef(vfx, "softGlow", BuilderArt.SoftGlow);
+            BuilderCore.SetRef(vfx, "energyDrop", BuilderArt.EnergyDrop);
+            BuilderCore.SetRef(vfx, "energySplash", BuilderArt.EnergySplash);
+            BuilderCore.SetRef(vfx, "trailMaterial", BuilderArt.TrailMaterial);
+
+            GameObject audioGo = new GameObject("AudioManager");
+            audioGo.transform.SetParent(managers.transform, false);
+            AudioManager audio = audioGo.AddComponent<AudioManager>();
+            WireAudio(audio, true, "music_battle", "music_battle_intense");
+
+            MakeEventSystem();
+
+            // Помічники DeployInput у світі
+            GameObject helpers = new GameObject("DeployHelpers");
+            SpriteRenderer zone = MakeHelperSprite(helpers.transform, "DeployZoneHighlight", BuilderArt.WhiteSquare, new Color(0.2f, 0.9f, 1f, 0.18f), 7000);
+            float sq = BuilderArt.WhiteSquare.bounds.size.x;
+            zone.transform.position = new Vector3(0, (-6.5f + 0.05f) * 0.5f, 0);
+            zone.transform.localScale = new Vector3(10.4f / sq, 6.55f / sq, 1f);
+            SpriteRenderer radius = MakeHelperSprite(helpers.transform, "SpellRadiusPreview", BuilderArt.Ring, new Color(0.85f, 0.95f, 1f, 0.9f), 7001);
+            SpriteRenderer ghost = MakeHelperSprite(helpers.transform, "UnitGhost", null, Color.white, 7002);
+
+            // Інтерфейс
+            Canvas canvas = MakeCanvas(cam);
+            BuildHud(canvas, cam, zone, radius, ghost);
+
+            EditorSceneManager.SaveScene(scene, ScenePath);
+        }
+
+        // ------------------------------------------------------------------ HUD
+
+        private static void BuildHud(Canvas canvas, Camera cam, SpriteRenderer zone, SpriteRenderer radius, SpriteRenderer ghost)
+        {
+            Transform root = canvas.transform;
+            Color purple = new Color(0.78f, 0.3f, 1f, 1f);
+
+            // 1. Вхід розгортання
+            Image inputImg = BuilderUi.Img(root, "DeployInput", null, new Color(0, 0, 0, 0), false, true);
+            BuilderUi.Stretch(inputImg.rectTransform);
+            DeployInput deploy = inputImg.gameObject.AddComponent<DeployInput>();
+            BuilderCore.SetRef(deploy, "worldCamera", cam);
+            BuilderCore.SetRef(deploy, "deployZoneHighlight", zone);
+            BuilderCore.SetRef(deploy, "spellRadiusPreview", radius);
+            BuilderCore.SetRef(deploy, "ghost", ghost);
+
+            // 2. Нижня панель
+            Image bar = BuilderUi.Img(root, "BottomBar", BuilderArt.Panel, new Color(1, 1, 1, 0.97f), true, true);
+            bar.pixelsPerUnitMultiplier = 2f;
+            RectTransform barRt = bar.rectTransform;
+            barRt.anchorMin = new Vector2(0, 0); barRt.anchorMax = new Vector2(1, 0); barRt.pivot = new Vector2(0.5f, 0);
+            barRt.anchoredPosition = Vector2.zero; barRt.sizeDelta = new Vector2(0, 320);
+
+            // Наступна карта
+            Text nextLabel = BuilderUi.Txt(barRt, "NextLabel", "ДАЛІ", 30, new Color(0.8f, 0.85f, 1f));
+            BuilderUi.At(nextLabel.rectTransform, Vector2.zero, new Vector2(20, 256), new Vector2(150, 40));
+            RectTransform nextBox = BuilderUi.Rect("NextCard", barRt);
+            BuilderUi.At(nextBox, Vector2.zero, new Vector2(30, 84), new Vector2(130, 165));
+            RectTransform nextMask = BuilderUi.Rect("IconMask", nextBox);
+            BuilderUi.At(nextMask, new Vector2(0.5f, 1f), new Vector2(0, -14), new Vector2(102, 111));
+            nextMask.gameObject.AddComponent<RectMask2D>();
+            Image nextIcon = BuilderUi.Img(nextMask, "Icon", null, Color.white);
+            BuilderUi.Center(nextIcon.rectTransform, new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(112, 112));
+            Image nextFrame = BuilderUi.Img(nextBox, "Frame", BuilderArt.CardFrame, Color.white);
+            BuilderUi.Stretch(nextFrame.rectTransform);
+            Image nextBadge = BuilderUi.Img(nextBox, "CostBadge", BuilderArt.EnergyIcon, Color.white);
+            BuilderUi.At(nextBadge.rectTransform, new Vector2(0, 1), new Vector2(-8, 8), new Vector2(46, 46));
+            Text nextCost = BuilderUi.Txt(nextBadge.transform, "CostText", "3", 28, Color.white);
+            BuilderUi.Stretch(nextCost.rectTransform, 0, 3, 0, 0);
+
+            // Карти
+            CardView[] cardViews = new CardView[4];
+            for (int i = 0; i < 4; i++)
+                cardViews[i] = MakeCardView(barRt, "Card" + (i + 1), new Vector2(304 + i * 216, 197));
+
+            // Смужка енергії
+            RectTransform energy = BuilderUi.Rect("EnergyBar", barRt);
+            BuilderUi.At(energy, Vector2.zero, new Vector2(196, 14), new Vector2(864, 40));
+            Image eBg = BuilderUi.Img(energy, "Background", BuilderArt.WhiteSquare, new Color(0.1f, 0.05f, 0.18f, 0.95f));
+            BuilderUi.Stretch(eBg.rectTransform);
+            BuilderUi.AddOutline(eBg, 2f);
+            eBg.GetComponent<Outline>().effectColor = new Color(0.9f, 0.7f, 0.3f, 1f);
+            Image eFill = BuilderUi.Img(energy, "Fill", BuilderArt.WhiteSquare, new Color(0.95f, 0.45f, 1f, 1f));
+            BuilderUi.Stretch(eFill.rectTransform, 4, 3, 4, 3);
+            eFill.type = Image.Type.Filled; eFill.fillMethod = Image.FillMethod.Horizontal; eFill.fillOrigin = 0; eFill.fillAmount = 0.5f;
+            RectTransform pipsRoot = BuilderUi.Rect("Pips", energy);
+            BuilderUi.Stretch(pipsRoot, 4, 0, 4, 0);
+            List<Object> pips = new List<Object>();
+            float pipW = 856f / 10f;
+            for (int i = 0; i < 10; i++)
+            {
+                Image pip = BuilderUi.Img(pipsRoot, "Pip" + (i + 1), BuilderArt.WhiteSquare, new Color(0.15f, 0.1f, 0.2f, 0.7f));
+                BuilderUi.Center(pip.rectTransform, new Vector2(0, 0.5f), new Vector2(pipW * (i + 0.5f), 0), new Vector2(pipW - 7, 22));
+                pips.Add(pip);
+            }
+            Image eIcon = BuilderUi.Img(barRt, "EnergyIcon", BuilderArt.EnergyIcon, Color.white);
+            BuilderUi.Center(eIcon.rectTransform, Vector2.zero, new Vector2(192, 34), new Vector2(68, 68));
+            Text eText = BuilderUi.Txt(eIcon.transform, "EnergyText", "5", 40, Color.white);
+            BuilderUi.Stretch(eText.rectTransform, 0, 4, 0, 0);
+
+            // 3. Таймер
+            Image pill = BuilderUi.Img(root, "TimerPill", BuilderArt.Panel, Color.white, true);
+            pill.pixelsPerUnitMultiplier = 2.2f;
+            RectTransform pillRt = pill.rectTransform;
+            pillRt.anchorMin = pillRt.anchorMax = pillRt.pivot = new Vector2(0.5f, 1f);
+            pillRt.anchoredPosition = new Vector2(0, -8); pillRt.sizeDelta = new Vector2(280, 84);
+            Text timer = BuilderUi.Txt(pillRt, "TimerText", "4:00", 60, Color.white);
+            BuilderUi.Stretch(timer.rectTransform, 10, 4, 10, 4);
+
+            // 3а. Шестерня справа вгорі та невелика панель гучності під нею (матч при цьому не зупиняється)
+            Image gearBack = BuilderUi.Img(root, "SettingsButton", BuilderArt.WhiteCircle, new Color(0.05f, 0.04f, 0.14f, 0.8f), false, true);
+            RectTransform gearRt = gearBack.rectTransform;
+            gearRt.anchorMin = gearRt.anchorMax = gearRt.pivot = new Vector2(1f, 1f);
+            gearRt.anchoredPosition = new Vector2(-14, -10); gearRt.sizeDelta = new Vector2(84, 84);
+            Image gearIcon = BuilderUi.Img(gearBack.transform, "Icon", BuilderArt.Gear, BuilderUi.Gold);
+            BuilderUi.Stretch(gearIcon.rectTransform, 14, 14, 14, 14);
+            Button gearButton = gearBack.gameObject.AddComponent<Button>();
+            gearButton.targetGraphic = gearBack;
+            Navigation gearNav = gearButton.navigation;
+            gearNav.mode = Navigation.Mode.None;
+            gearButton.navigation = gearNav;
+
+            Image volPanel = BuilderUi.Img(root, "VolumePanel", BuilderArt.Panel, Color.white, true, true);
+            volPanel.pixelsPerUnitMultiplier = 2.2f;
+            RectTransform volRt = volPanel.rectTransform;
+            volRt.anchorMin = volRt.anchorMax = volRt.pivot = new Vector2(1f, 1f);
+            volRt.anchoredPosition = new Vector2(-14, -104); volRt.sizeDelta = new Vector2(720, 360);
+            Slider musicSlider, sfxSlider;
+            Text musicValue, sfxValue;
+            BuilderUi.MakeVolumeRow(volRt, "Music", "Музика", -70, 290, out musicSlider, out musicValue);
+            BuilderUi.MakeVolumeRow(volRt, "Sfx", "Ефекти", -160, 290, out sfxSlider, out sfxValue);
+            VolumeSettingsUI volumeUi = volPanel.gameObject.AddComponent<VolumeSettingsUI>();
+            BuilderCore.SetRef(volumeUi, "musicSlider", musicSlider);
+            BuilderCore.SetRef(volumeUi, "sfxSlider", sfxSlider);
+            BuilderCore.SetRef(volumeUi, "musicValueText", musicValue);
+            BuilderCore.SetRef(volumeUi, "sfxValueText", sfxValue);
+            // Дострокове повернення в меню (матч при цьому просто завершується без результату)
+            Button exitToMenu = BuilderUi.MakeButton(volRt, "ExitToMenuButton", "ВИЙТИ В МЕНЮ", 44, new Vector2(460, 100));
+            BuilderUi.Center((RectTransform)exitToMenu.transform, new Vector2(0.5f, 0f), new Vector2(0, 85), new Vector2(460, 100));
+            volPanel.gameObject.SetActive(false);
+
+            // 4. Повідомлення, банер, відлік
+            Text message = BuilderUi.Txt(root, "MessageText", "", 46, new Color(1f, 0.85f, 0.5f));
+            BuilderUi.Center(message.rectTransform, new Vector2(0.5f, 0f), new Vector2(0, 372), new Vector2(960, 70));
+
+            Image banner = BuilderUi.Img(root, "LastMinuteBanner", BuilderArt.Panel, new Color(0.75f, 0.45f, 1f, 1f), true);
+            banner.pixelsPerUnitMultiplier = 2f;
+            BuilderUi.Center(banner.rectTransform, new Vector2(0.5f, 0.5f), new Vector2(0, 360), new Vector2(780, 160));
+            Text bannerText = BuilderUi.Txt(banner.transform, "Text", "×2 ЕНЕРГІЯ", 88, BuilderUi.Gold, TextAnchor.MiddleCenter, true);
+            BuilderUi.Stretch(bannerText.rectTransform, 24, 10, 24, 10);
+            banner.gameObject.SetActive(false);
+
+            Text countdown = BuilderUi.Txt(root, "CountdownText", "3", 300, BuilderUi.Gold);
+            countdown.horizontalOverflow = HorizontalWrapMode.Overflow;
+            BuilderUi.Center(countdown.rectTransform, new Vector2(0.5f, 0.5f), new Vector2(0, 60), new Vector2(800, 420));
+
+            // 5. Результат
+            Image resultRoot = BuilderUi.Img(root, "ResultPanel", null, new Color(0.02f, 0.01f, 0.06f, 0.78f), false, true);
+            BuilderUi.Stretch(resultRoot.rectTransform);
+            Image rp = BuilderUi.Img(resultRoot.transform, "Panel", BuilderArt.Panel, Color.white, true);
+            rp.pixelsPerUnitMultiplier = 1.2f;
+            BuilderUi.Center(rp.rectTransform, new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(880, 1000));
+            Text title = BuilderUi.Txt(rp.transform, "ResultTitle", "VICTORY", 130, BuilderUi.Gold, TextAnchor.MiddleCenter, true);
+            BuilderUi.Center(title.rectTransform, new Vector2(0.5f, 0.5f), new Vector2(0, 370), new Vector2(780, 160));
+            Text subtitle = BuilderUi.Txt(rp.transform, "ResultSubtitle", "Перемога!", 64, Color.white, TextAnchor.MiddleCenter, true);
+            BuilderUi.Center(subtitle.rectTransform, new Vector2(0.5f, 0.5f), new Vector2(0, 245), new Vector2(780, 90));
+            Text stats = BuilderUi.Txt(rp.transform, "ResultStats", "Ти  —  Ворог\n\nЗнищено веж:  0  —  0", 40, new Color(0.9f, 0.93f, 1f), TextAnchor.MiddleCenter, true);
+            BuilderUi.Center(stats.rectTransform, new Vector2(0.5f, 0.5f), new Vector2(0, 20), new Vector2(780, 440));
+            Button restart = BuilderUi.MakeButton(rp.transform, "RestartButton", "ЩЕ РАЗ", 52, new Vector2(360, 110));
+            BuilderUi.Center((RectTransform)restart.transform, new Vector2(0.5f, 0.5f), new Vector2(-200, -380), new Vector2(360, 110));
+            Button menu = BuilderUi.MakeButton(rp.transform, "MenuButton", "МЕНЮ", 52, new Vector2(360, 110));
+            BuilderUi.Center((RectTransform)menu.transform, new Vector2(0.5f, 0.5f), new Vector2(200, -380), new Vector2(360, 110));
+            resultRoot.gameObject.SetActive(false);
+
+            // UIManager
+            UIManager ui = canvas.gameObject.AddComponent<UIManager>();
+            BuilderCore.SetRef(ui, "timerText", timer);
+            BuilderCore.SetRef(ui, "energyFill", eFill);
+            BuilderCore.SetRef(ui, "energyText", eText);
+            BuilderCore.SetRefArray(ui, "energyPips", pips);
+            List<Object> cv = new List<Object>(cardViews);
+            BuilderCore.SetRefArray(ui, "cardViews", cv);
+            BuilderCore.SetRef(ui, "nextCardIcon", nextIcon);
+            BuilderCore.SetRef(ui, "nextCardCost", nextCost);
+            BuilderCore.SetRef(ui, "lastMinuteBanner", banner.gameObject);
+            BuilderCore.SetRef(ui, "countdownText", countdown);
+            BuilderCore.SetRef(ui, "messageText", message);
+            BuilderCore.SetRef(ui, "resultPanel", resultRoot.gameObject);
+            BuilderCore.SetRef(ui, "resultTitle", title);
+            BuilderCore.SetRef(ui, "resultSubtitle", subtitle);
+            BuilderCore.SetRef(ui, "resultStats", stats);
+            BuilderCore.SetRef(ui, "restartButton", restart);
+            BuilderCore.SetRef(ui, "menuButton", menu);
+            BuilderCore.SetRef(ui, "deployInput", deploy);
+            BuilderCore.SetRef(ui, "settingsButton", gearButton);
+            BuilderCore.SetRef(ui, "settingsPanel", volPanel.gameObject);
+            BuilderCore.SetRef(ui, "exitToMenuButton", exitToMenu);
+        }
+
+        /// <summary>Слот картки 200x262: підсвітка, іконка у вікні, рамка, вартість, назва.</summary>
+        private static CardView MakeCardView(Transform parent, string name, Vector2 pos)
+        {
+            RectTransform root = BuilderUi.Rect(name, parent);
+            BuilderUi.Center(root, Vector2.zero, pos, new Vector2(200, 262));
+
+            RectTransform hl = BuilderUi.Rect("SelectedHighlight", root);
+            BuilderUi.Stretch(hl);
+            Image glow = BuilderUi.Img(hl, "Glow", BuilderArt.SoftGlow, new Color(1f, 0.85f, 0.3f, 0.95f));
+            BuilderUi.Stretch(glow.rectTransform, -50, -50, -50, -50);
+            Image border = BuilderUi.Img(hl, "Border", BuilderArt.Border, new Color(1f, 0.9f, 0.4f, 1f), true);
+            BuilderUi.Stretch(border.rectTransform, -8, -8, -8, -8);
+            border.pixelsPerUnitMultiplier = 1.5f;
+            hl.gameObject.SetActive(false);
+
+            // вікно рамки: x 21..179, y 23..200 зверху (рамка 400x520 -> 200x262)
+            RectTransform mask = BuilderUi.Rect("IconMask", root);
+            BuilderUi.At(mask, new Vector2(0.5f, 1f), new Vector2(0, -23), new Vector2(158, 178));
+            mask.gameObject.AddComponent<RectMask2D>();
+            Image icon = BuilderUi.Img(mask, "Icon", null, Color.white);
+            BuilderUi.Center(icon.rectTransform, new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(178, 178));
+            Image dim = BuilderUi.Img(mask, "DimOverlay", BuilderArt.WhiteSquare, new Color(0, 0, 0, 0.55f));
+            BuilderUi.Stretch(dim.rectTransform);
+            Image prog = BuilderUi.Img(mask, "EnergyProgress", BuilderArt.WhiteSquare, new Color(1f, 1f, 1f, 0.16f));
+            BuilderUi.Stretch(prog.rectTransform);
+            prog.type = Image.Type.Filled; prog.fillMethod = Image.FillMethod.Vertical; prog.fillOrigin = 0; prog.fillAmount = 0.5f;
+
+            Image frame = BuilderUi.Img(root, "Frame", BuilderArt.CardFrame, Color.white, false, true);
+            BuilderUi.Stretch(frame.rectTransform);
+
+            Image badge = BuilderUi.Img(root, "CostBadge", BuilderArt.EnergyIcon, Color.white);
+            BuilderUi.At(badge.rectTransform, new Vector2(0, 1), new Vector2(-10, 10), new Vector2(62, 62));
+            Text cost = BuilderUi.Txt(badge.transform, "CostText", "3", 36, Color.white);
+            BuilderUi.Stretch(cost.rectTransform, 0, 4, 0, 0);
+
+            // Назва: темна підкладка на нижньому краї вікна й текст на два рядки (best-fit від 16 до 30 пт).
+            Image nameBack = BuilderUi.Img(root, "NameBack", BuilderArt.WhiteSquare, new Color(0.03f, 0.02f, 0.08f, 0.62f));
+            BuilderUi.Center(nameBack.rectTransform, new Vector2(0.5f, 0f), new Vector2(0, 44), new Vector2(160, 56));
+            Text nameText = BuilderUi.Txt(root, "NameText", "Назва", 30, Color.white, TextAnchor.MiddleCenter, true, false);   // без контуру: фон і так темний
+            nameText.resizeTextMinSize = 16;
+            nameText.fontStyle = FontStyle.Normal;   // справжнє накреслення, а не штучний "жирний" — чіткіше на малих розмірах
+            BuilderUi.Center(nameText.rectTransform, new Vector2(0.5f, 0f), new Vector2(0, 44), new Vector2(158, 56));
+
+            CardView cv = root.gameObject.AddComponent<CardView>();
+            BuilderCore.SetRef(cv, "icon", icon);
+            BuilderCore.SetRef(cv, "frame", frame);
+            BuilderCore.SetRef(cv, "costText", cost);
+            BuilderCore.SetRef(cv, "nameText", nameText);
+            BuilderCore.SetRef(cv, "dimOverlay", dim);
+            BuilderCore.SetRef(cv, "energyProgress", prog);
+            BuilderCore.SetRef(cv, "selectedHighlight", hl.gameObject);
+            return cv;
+        }
+    }
+}
