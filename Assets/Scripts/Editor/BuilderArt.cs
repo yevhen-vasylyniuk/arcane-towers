@@ -31,6 +31,8 @@ namespace ArcaneTowers.EditorTools
         // FX
         public static Sprite Arrow, Boulder, Fireball, OrbBlue, OrbRed, Meteor, Explosion, HealCircle, FreezeCircle, IceBlock, Slash, SpawnCircle, Smoke, Spark;
         public static Sprite EnergyDrop, EnergySplash, CrystalFlash;
+        // «жива» арена (необов'язкові: немає файлу — шар просто не створюється)
+        public static Sprite RiverMask, WaterFlowA, WaterFlowB, CloudShadow, ButterflyBlue, ButterflyYellow;
         // матеріал шлейфу снарядів (простий спрайтовий шейдер)
         public static Material TrailMaterial;
         // допоміжні (завжди генеруються)
@@ -62,6 +64,12 @@ namespace ArcaneTowers.EditorTools
             ArenaBg = BuilderCore.Slot(A + "Arena/arena_bg.png", "arena_bg", PlaceholderArt.ArenaBackground);
             MenuBg = BuilderCore.Slot(A + "Arena/menu_bg.png", "menu_bg", PlaceholderArt.MenuBackground);
             Logo = System.IO.File.Exists(A + "Arena/logo.png") ? BuilderCore.LoadSprite(A + "Arena/logo.png") : null;
+            RiverMask = BuilderCore.LoadSprite(A + "Arena/arena_river_mask.png");
+            WaterFlowA = BuilderCore.LoadSprite(A + "Arena/arena_water_flow_a.png");
+            WaterFlowB = BuilderCore.LoadSprite(A + "Arena/arena_water_flow_b.png");
+            CloudShadow = BuilderCore.LoadSprite(A + "FX/fx_cloud_shadow.png");
+            ButterflyBlue = BuilderCore.LoadSprite(A + "FX/fx_butterfly_blue.png");
+            ButterflyYellow = BuilderCore.LoadSprite(A + "FX/fx_butterfly_yellow.png");
 
             // споруди
             TowerBlue = BuilderCore.Slot(A + "Buildings/tower_blue.png", "tower_blue", () => PlaceholderArt.Tower(true));

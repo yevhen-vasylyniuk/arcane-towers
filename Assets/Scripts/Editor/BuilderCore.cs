@@ -56,6 +56,16 @@ namespace ArcaneTowers.EditorTools
             so.ApplyModifiedPropertiesWithoutUndo();
         }
 
+        public static void SetFloatArray(UnityEngine.Object target, string field, IList<float> values)
+        {
+            SerializedObject so = new SerializedObject(target);
+            SerializedProperty p = Find(so, field);
+            if (p == null) return;
+            p.arraySize = values.Count;
+            for (int i = 0; i < values.Count; i++) p.GetArrayElementAtIndex(i).floatValue = values[i];
+            so.ApplyModifiedPropertiesWithoutUndo();
+        }
+
         public static void SetInt(UnityEngine.Object target, string field, int value)
         {
             SerializedObject so = new SerializedObject(target);

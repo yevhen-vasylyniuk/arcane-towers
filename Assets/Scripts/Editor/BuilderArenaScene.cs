@@ -233,6 +233,140 @@ namespace ArcaneTowers.EditorTools
             return result;
         }
 
+        // ------------------------------------------------------------------ «жива» арена
+
+        // Вимикачі окремих шарів (декор, на гру не впливає).
+        private const bool AmbienceRiver = true;
+        private const bool AmbienceButterflies = true;
+        private const bool AmbienceClouds = true;
+        private const bool AmbienceCrystalGlow = true;
+
+        private const float RiverCenterY = 0.8f;   // смуга 770..990 px фону → y від -0.3 до 1.9
+
+        // Центри кристалів-маркерів на краях фону (друкує Tools/generate_ambience.py).
+        private static readonly Vector3[] CrystalGlows =
+        {
+            new Vector3(-4.98f, 7.59f, 0), new Vector3(4.97f, 7.59f, 0), new Vector3(-5.03f, 2.83f, 0), new Vector3(5.01f, 2.83f, 0),
+            new Vector3(-5.01f, -0.83f, 1), new Vector3(5.03f, -0.83f, 1), new Vector3(-4.97f, -5.51f, 1), new Vector3(4.99f, -5.51f, 1),
+        };   // z: 0 — червоний, 1 — синій
+
+        private static void BuildAmbience()
+        {
+            GameObject root = new GameObject("ArenaAmbience");
+            ArenaAmbience amb = root.AddComponent<ArenaAmbience>();
+
+            // Річка: маска видимої води + два шари відблисків, що пливуть праворуч.
+            if (AmbienceRiver && BuilderArt.RiverMask != null && BuilderArt.WaterFlowA != null && BuilderArt.WaterFlowB != null)
+            {
+                GameObject maskGo = new GameObject("RiverMask");
+                maskGo.transform.SetParent(root.transform, false);
+                maskGo.transform.position = new Vector3(0f, RiverCenterY, 0f);
+                SpriteMask mask = maskGo.AddComponent<SpriteMask>();
+                mask.sprite = BuilderArt.RiverMask;
+                mask.alphaCutoff = 0.5f;
+
+                Sprite[] sprites = { BuilderArt.WaterFlowB, BuilderArt.WaterFlowA };
+                float[] speeds = { 0.16f, 0.42f };
+                float[] alphas = { 1f, 0.85f };
+                var layers = new List<Object>();
+                var renderers = new List<Object>();
+                for (int l = 0; l < sprites.Length; l++)
+                {
+                    GameObject layer = new GameObject("WaterFlow" + l);
+                    layer.transform.SetParent(root.transform, false);
+                    layer.transform.position = new Vector3(Random.Range(0f, 10.8f), RiverCenterY, 0f);
+                    for (int k = 0; k < 2; k++)
+                    {
+                        GameObject copy = new GameObject("Copy" + k);
+                        copy.transform.SetParent(layer.transform, false);
+                        copy.transform.localPosition = new Vector3(-10.8f * k, 0f, 0f);
+                        SpriteRenderer sr = copy.AddComponent<SpriteRenderer>();
+                        sr.sprite = sprites[l];
+                        sr.color = new Color(1f, 1f, 1f, alphas[l]);
+                        sr.sortingOrder = -29000 + l;
+                        sr.maskInteraction = SpriteMaskInteraction.VisibleInsideMask;
+                        renderers.Add(sr);
+                    }
+                    layers.Add(layer.transform);
+                }
+                BuilderCore.SetRefArray(amb, "flowLayers", layers);
+                BuilderCore.SetRefArray(amb, "flowRenderers", renderers);
+                BuilderCore.SetFloatArray(amb, "flowSpeeds", speeds);
+                BuilderCore.SetFloatArray(amb, "flowAlpha", alphas);
+            }
+
+            // Тіні хмар: великі м'які плями, повільно пливуть навскіс; під юнітами й будівлями.
+            if (AmbienceClouds && BuilderArt.CloudShadow != null)
+            {
+                var clouds = new List<Object>();
+                Vector3[] start = { new Vector3(-2.5f, 6.5f, 0), new Vector3(3.5f, 0.5f, 0), new Vector3(-1f, -5.5f, 0) };
+                float[] scale = { 1.5f, 1.25f, 1.7f };
+                for (int i = 0; i < start.Length; i++)
+                {
+                    GameObject c = new GameObject("CloudShadow" + i);
+                    c.transform.SetParent(root.transform, false);
+                    c.transform.position = start[i];
+                    c.transform.localScale = new Vector3(scale[i], scale[i] * 0.8f, 1f);
+                    SpriteRenderer sr = c.AddComponent<SpriteRenderer>();
+                    sr.sprite = BuilderArt.CloudShadow;
+                    sr.color = new Color(1f, 1f, 1f, 0.2f);
+                    sr.sortingOrder = -1600;
+                    clouds.Add(c.transform);
+                }
+                BuilderCore.SetRefArray(amb, "cloudShadows", clouds);
+            }
+
+            // Кристали-маркери на краях повільно «дихають» світлом.
+            if (AmbienceCrystalGlow && BuilderArt.SoftGlow != null)
+            {
+                var glows = new List<Object>();
+                for (int i = 0; i < CrystalGlows.Length; i++)
+                {
+                    Vector3 p = CrystalGlows[i];
+                    GameObject g = new GameObject("CrystalGlow" + i);
+                    g.transform.SetParent(root.transform, false);
+                    g.transform.position = new Vector3(p.x, p.y, 0f);
+                    SpriteRenderer sr = g.AddComponent<SpriteRenderer>();
+                    sr.sprite = BuilderArt.SoftGlow;
+                    sr.color = p.z < 0.5f ? new Color(1f, 0.42f, 0.22f, 0.7f) : new Color(0.35f, 0.8f, 1f, 0.7f);
+                    sr.sortingOrder = -1700;
+                    glows.Add(sr);
+                }
+                BuilderCore.SetRefArray(amb, "crystalGlows", glows);
+            }
+
+            // Метелики: по три сині й жовті, літають над усім полем; тінь — на землі під юнітами.
+            if (AmbienceButterflies && BuilderArt.ButterflyBlue != null && BuilderArt.ButterflyYellow != null)
+            {
+                var flies = new List<Object>();
+                var shadows = new List<Object>();
+                for (int i = 0; i < 6; i++)
+                {
+                    Sprite s = i % 2 == 0 ? BuilderArt.ButterflyBlue : BuilderArt.ButterflyYellow;
+                    float size = i < 4 ? 0.19f : 0.16f;   // 128 px = 1.28 од. → ~0.2–0.24 од. на арені
+
+                    GameObject b = new GameObject("Butterfly" + i);
+                    b.transform.SetParent(root.transform, false);
+                    b.transform.localScale = new Vector3(size, size, 1f);
+                    SpriteRenderer sr = b.AddComponent<SpriteRenderer>();
+                    sr.sprite = s;
+                    sr.sortingOrder = 9000;
+                    flies.Add(b.transform);
+
+                    GameObject sh = new GameObject("ButterflyShadow" + i);
+                    sh.transform.SetParent(root.transform, false);
+                    sh.transform.localScale = new Vector3(size, size, 1f);
+                    SpriteRenderer ssr = sh.AddComponent<SpriteRenderer>();
+                    ssr.sprite = s;
+                    ssr.color = new Color(0f, 0.05f, 0f, 0.28f);
+                    ssr.sortingOrder = -1500;
+                    shadows.Add(sh.transform);
+                }
+                BuilderCore.SetRefArray(amb, "butterflies", flies);
+                BuilderCore.SetRefArray(amb, "butterflyShadows", shadows);
+            }
+        }
+
         private static SpriteRenderer MakeHelperSprite(Transform parent, string name, Sprite sprite, Color color, int order)
         {
             GameObject go = new GameObject(name);
@@ -274,6 +408,7 @@ namespace ArcaneTowers.EditorTools
             bgSr.sortingOrder = -30000;
             Vector2 bs = BuilderArt.ArenaBg.bounds.size;
             bg.transform.localScale = new Vector3(10.8f / bs.x, 19.2f / bs.y, 1f);
+            BuildAmbience();
 
             // Арена і споруди
             GameObject arenaGo = new GameObject("Arena");
