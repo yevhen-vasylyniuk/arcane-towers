@@ -32,7 +32,8 @@ namespace ArcaneTowers
     public enum SfxId
     {
         Click, Error, CardPlay, Spawn, MeleeHit, ArrowShot, TowerShot, FireShot, Explosion, Heal, Freeze,
-        UnitDeath, TowerDestroyed, Victory, Defeat, Draw, LastMinute, Countdown
+        UnitDeath, TowerDestroyed, Victory, Defeat, Draw, LastMinute, Countdown,
+        MetalHit, StoneHit   // удар лицаря (метал об камінь) і голема (камінь об камінь)
     }
 
     /// <summary>Ідентифікатори візуальних ефектів.</summary>

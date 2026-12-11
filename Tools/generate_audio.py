@@ -502,6 +502,65 @@ def sfx_melee_hit():
     return layers([(thud, 1.0, 0), (nz, 2.0, 0), (tick, 0.16, 0)], n)
 
 
+def grains(n, rng, t0, t1, count, fc_lo, fc_hi, tau=0.003):
+    """Розсип дрібних тріщин/камінців: короткі сплески шуму між t0 і t1 (с), густіші на початку."""
+    out = [0.0] * n
+    for _ in range(count):
+        t = t0 + (t1 - t0) * rng.random() ** 1.8
+        st = int(t * S)
+        m = nsamp(tau * 6)
+        g = noise(m, rng)
+        g = hp1(lp1(g, rng.uniform(fc_lo, fc_hi), S), fc_lo * 0.5, S)
+        amp = rng.uniform(0.3, 1.0) * (1.0 - 0.7 * (t - t0) / max(1e-6, t1 - t0))
+        for i, v in enumerate(g):
+            if st + i < n:
+                out[st + i] += v * amp * exp(-i / (tau * S))
+    return out
+
+
+def sfx_metal_hit(variant=0):
+    """Меч лицаря б'є по каменю: дзвінкий удар металу, скол і дрібна кам'яна крихта."""
+    rng = R(40 + variant)
+    k = (1.0, 0.94, 1.07)[variant % 3]          # кожен варіант трохи іншої висоти
+    n = nsamp(0.42)
+    # неоднорідні обертони, як у сталевої смуги; високі згасають швидше
+    ring = [0.0] * n
+    for f, a, tau in ((1180, 1.0, 0.16), (1840, 0.8, 0.12), (2630, 0.65, 0.09),
+                      (3470, 0.5, 0.07), (4920, 0.35, 0.05), (6300, 0.2, 0.035)):
+        f *= k * rng.uniform(0.985, 1.015)
+        ph = rng.random() * 2 * pi
+        for i in range(n):
+            ring[i] += a * sin(2 * pi * f * i / S + ph) * exp(-i / (tau * S))
+    # клацання в момент удару
+    click = hp1(noise(nsamp(0.03), rng), 2500, S)
+    click = [v * exp(-i / (0.0025 * S)) for i, v in enumerate(click)]
+    # глухий поштовх каменю
+    thud = osc_f(SINE, [70 + 110 * exp(-i / (0.015 * S)) for i in range(n)], S)
+    thud = [v * exp(-i / (0.035 * S)) for i, v in enumerate(thud)]
+    # скол: крихта, що сиплеться
+    chips = grains(n, rng, 0.01, 0.2, 14, 1800, 5000, 0.0025)
+    return layers([(ring, 0.42, 0), (click, 1.3, 0), (thud, 0.75, 0), (chips, 0.55, nsamp(0.004))], n)
+
+
+def sfx_stone_hit(variant=0):
+    """Кулак голема б'є по каменю: важкий глухий удар, тріск і уламки, що осипаються."""
+    rng = R(50 + variant)
+    k = (1.0, 0.9, 1.1)[variant % 3]
+    n = nsamp(0.6)
+    # важкий удар: синус, що падає зі 140 до 42 Гц
+    boom = osc_f(SINE, [42 * k + 100 * k * exp(-i / (0.025 * S)) for i in range(n)], S)
+    boom = [v * exp(-i / (0.11 * S)) * min(1.0, i / 30) for i, v in enumerate(boom)]
+    # тріск каменю в момент удару
+    crack = lp1(noise(nsamp(0.08), rng), 2600 * k, S)
+    crack = [v * exp(-i / (0.009 * S)) for i, v in enumerate(crack)]
+    # низький гул пилу й каміння
+    rumble = lp1(lp1(noise(n, rng), 260, S), 260, S)
+    rumble = [v * exp(-i / (0.09 * S)) for i, v in enumerate(rumble)]
+    # уламки, що падають і стукають
+    debris = grains(n, rng, 0.03, 0.38, 16, 600, 2400, 0.006)
+    return layers([(boom, 1.0, 0), (crack, 1.5, 0), (rumble, 2.2, 0), (debris, 0.7, nsamp(0.02))], n)
+
+
 def ks_pluck(f, n, sr, rng, damp=0.997):
     L = int(sr / f)
     buf = lp1([rng.uniform(-1, 1) for _ in range(L)], 4000, sr)
@@ -762,6 +821,13 @@ SFX = {
     "sfx_draw": (sfx_draw, {"fo": 0.25}),
     "sfx_last_minute": (sfx_last_minute, {"fo": 0.1}),
     "sfx_countdown": (sfx_countdown, {"fo": 0.02}),
+    # удари лицаря (метал об камінь) і голема (камінь об камінь), по 3 варіанти
+    "sfx_metal_hit": (lambda: sfx_metal_hit(0), {"fo": 0.05}),
+    "sfx_metal_hit_1": (lambda: sfx_metal_hit(1), {"fo": 0.05}),
+    "sfx_metal_hit_2": (lambda: sfx_metal_hit(2), {"fo": 0.05}),
+    "sfx_stone_hit": (lambda: sfx_stone_hit(0), {"fo": 0.08}),
+    "sfx_stone_hit_1": (lambda: sfx_stone_hit(1), {"fo": 0.08}),
+    "sfx_stone_hit_2": (lambda: sfx_stone_hit(2), {"fo": 0.08}),
 }
 
 

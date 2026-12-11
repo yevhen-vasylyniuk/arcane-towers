@@ -179,6 +179,14 @@ namespace ArcaneTowers.EditorTools
 
         private static void LinkUnit(UnitData u, string id)
         {
+            // Звук удару і висота спрайта — оформлення, а не баланс, тож беремо їх з ApplyUnit
+            // при кожній збірці (решта характеристик змінюється лише при ResetBalance).
+            UnitData defaults = ScriptableObject.CreateInstance<UnitData>();
+            ApplyUnit(defaults, id);
+            u.attackSfx = defaults.attackSfx;
+            u.visualHeight = defaults.visualHeight;
+            Object.DestroyImmediate(defaults);
+
             u.spritePlayer = BuilderArt.UnitSprites[id + "_blue"];
             u.spriteEnemy = BuilderArt.UnitSprites[id + "_red"];
             u.walkFramesPlayer = BuilderArt.UnitFrames[id + "_blue_walk"];
@@ -218,11 +226,11 @@ namespace ArcaneTowers.EditorTools
             switch (id)
             {
                 case "knight":
-                    Set(u, "Рунний лицар", 650, 75, 1.1f, 0.35f, 3.0f, 0.9f, 0.30f, false, gb, false, SfxId.MeleeHit, 1.50f); break;
+                    Set(u, "Рунний лицар", 650, 75, 1.1f, 0.35f, 3.0f, 0.9f, 0.30f, false, gb, false, SfxId.MetalHit, 1.50f); break;
                 case "archer":
                     Set(u, "Чарострілець", 260, 55, 1.0f, 2.6f, 3.4f, 1.0f, 0.25f, false, all, true, SfxId.ArrowShot, 1.60f); break;   // фігура займає 350 із 512 px полотна (лук угору зі спини)
                 case "golem":
-                    Set(u, "Кристальний голем", 1900, 130, 1.6f, 0.4f, 4.0f, 0.5f, 0.45f, false, TargetMask.Building, false, SfxId.MeleeHit, 2.20f); break;
+                    Set(u, "Кристальний голем", 1900, 130, 1.6f, 0.4f, 4.0f, 0.5f, 0.45f, false, TargetMask.Building, false, SfxId.StoneHit, 2.20f); break;
                 case "drake":
                     Set(u, "Фенікс", 280, 80, 1.2f, 1.8f, 3.4f, 1.3f, 0.30f, true, all, true, SfxId.FireShot, 1.43f);
                     u.hasRebirth = true;

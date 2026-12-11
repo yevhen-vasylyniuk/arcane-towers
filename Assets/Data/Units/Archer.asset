@@ -73,7 +73,7 @@ MonoBehaviour:
   - {fileID: 21300000, guid: 4b0d70df2294845c8abe1290d4120efc, type: 3}
   - {fileID: 21300000, guid: 60b3a3adc46494cfda3018252313c1a7, type: 3}
   - {fileID: 21300000, guid: 0c62116dcb6884dceabb194e88a5f45a, type: 3}
-  visualHeight: 1.36
+  visualHeight: 1.6
   hasRebirth: 0
   rebirthDeathDamage: 50
   rebirthDeathRadius: 1

@@ -28,7 +28,7 @@ MonoBehaviour:
   projectileSprite: {fileID: 0}
   projectileTrailColor: {r: 0.4, g: 1, b: 1, a: 1}
   projectileSpeed: 8
-  attackSfx: 4
+  attackSfx: 19
   spritePlayer: {fileID: 21300000, guid: 6a2b99a030ac44df594d4f35f9b35d6e, type: 3}
   spriteEnemy: {fileID: 21300000, guid: c2d58951db07c47159a60cd44e6c15e0, type: 3}
   walkFramesPlayer:

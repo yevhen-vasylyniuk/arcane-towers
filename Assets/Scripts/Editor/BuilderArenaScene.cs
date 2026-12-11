@@ -19,7 +19,8 @@ namespace ArcaneTowers.EditorTools
         private static readonly string[] SfxNames =
         {
             "click", "error", "card_play", "spawn", "melee_hit", "arrow", "tower_shot", "fire_shot", "explosion",
-            "heal", "freeze", "unit_death", "tower_destroyed", "victory", "defeat", "draw", "last_minute", "countdown"
+            "heal", "freeze", "unit_death", "tower_destroyed", "victory", "defeat", "draw", "last_minute", "countdown",
+            "metal_hit", "stone_hit"
         };
 
         // ------------------------------------------------------------------ спільні допоміжні
