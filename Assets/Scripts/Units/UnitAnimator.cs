@@ -29,6 +29,11 @@ namespace ArcaneTowers
         private Sprite idleSprite;
         private Sprite[] walkFrames;
         private Sprite[] attackFrames;
+        // вигляд зі спини (коли юніт рухається або б'є «вгору» по екрану)
+        private Sprite idleBackSprite;
+        private Sprite[] walkBackFrames;
+        private Sprite[] attackBackFrames;
+        private bool facingAway;          // true — юніт повернутий спиною до гравця
 
         private float baseScale = 1f;
         private float halfHeight = 0.6f;
@@ -66,6 +71,16 @@ namespace ArcaneTowers
             attackFrames = data.GetAttackFrames(owner.Team);
             if (idleSprite != null) body.sprite = idleSprite;
             else idleSprite = body.sprite;
+
+            // Вигляд зі спини: якщо якогось набору немає, використовується звичайний.
+            idleBackSprite = data.GetBackSprite(owner.Team);
+            if (idleBackSprite == null) idleBackSprite = idleSprite;
+            walkBackFrames = data.GetWalkBackFrames(owner.Team);
+            if (walkBackFrames == null || walkBackFrames.Length < 2) walkBackFrames = walkFrames;
+            attackBackFrames = data.GetAttackBackFrames(owner.Team);
+            if (attackBackFrames == null || attackBackFrames.Length < 2) attackBackFrames = attackFrames;
+            // Гравець бачить свої юніти знизу: на старті вони йдуть угору, спиною до нього.
+            facingAway = owner.Team == Team.Player;
 
             hitFlash = gameObject.GetComponent<HitFlash>();
             if (hitFlash == null) hitFlash = gameObject.AddComponent<HitFlash>();
@@ -133,6 +148,21 @@ namespace ArcaneTowers
         public void FaceX(float dx)
         {
             if (body != null && Mathf.Abs(dx) > 0.02f) body.flipX = dx < 0f;
+        }
+
+        /// <summary>
+        /// Поворот за напрямком руху чи удару: вліво/вправо — віддзеркалення,
+        /// вгору — вигляд зі спини, вниз — спереду. Біля горизонталі зберігається попередній вигляд,
+        /// щоб юніт не «мерехтів», ідучи майже вбік.
+        /// </summary>
+        public void Face(Vector2 dir)
+        {
+            FaceX(dir.x);
+            float len = dir.magnitude;
+            if (len < 0.0001f) return;
+            float up = dir.y / len;
+            if (up > 0.3f) facingAway = true;
+            else if (up < -0.3f) facingAway = false;
         }
 
         /// <summary>Виставляє порядок малювання за "земним" значенням; літуни отримують +3000, тінь лишається на землі.</summary>
@@ -276,6 +306,9 @@ namespace ArcaneTowers
         private void ApplySprite()
         {
             if (frozen) return;
+            Sprite[] attackFrames = facingAway ? attackBackFrames : this.attackFrames;
+            Sprite[] walkFrames = facingAway ? walkBackFrames : this.walkFrames;
+            Sprite idleSprite = facingAway ? idleBackSprite : this.idleSprite;
             if (attackTimer >= 0f && attackFrames != null && attackFrames.Length >= 2)
             {
                 int n = attackFrames.Length;

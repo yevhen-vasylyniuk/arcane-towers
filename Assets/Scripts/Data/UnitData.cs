@@ -30,6 +30,13 @@ namespace ArcaneTowers
         public Sprite[] walkFramesEnemy;
         public Sprite[] attackFramesPlayer;
         public Sprite[] attackFramesEnemy;
+        // Вигляд зі спини: коли юніт іде або б'є «вгору» по екрану. Порожньо — береться звичайний вигляд.
+        public Sprite spriteBackPlayer;
+        public Sprite spriteBackEnemy;
+        public Sprite[] walkBackFramesPlayer;
+        public Sprite[] walkBackFramesEnemy;
+        public Sprite[] attackBackFramesPlayer;
+        public Sprite[] attackBackFramesEnemy;
         public float visualHeight = 1.2f;
 
         // Механіка відродження (Фенікс: вибух при смерті + яйце, з якого вилуплюється новий Фенікс)
@@ -57,5 +64,14 @@ namespace ArcaneTowers
 
         /// <summary>Кадри атаки для команди.</summary>
         public Sprite[] GetAttackFrames(Team team) { return team == Team.Player ? attackFramesPlayer : attackFramesEnemy; }
+
+        /// <summary>Спрайт зі спини для команди (може бути null).</summary>
+        public Sprite GetBackSprite(Team team) { return team == Team.Player ? spriteBackPlayer : spriteBackEnemy; }
+
+        /// <summary>Кадри ходьби зі спини для команди (можуть бути порожні).</summary>
+        public Sprite[] GetWalkBackFrames(Team team) { return team == Team.Player ? walkBackFramesPlayer : walkBackFramesEnemy; }
+
+        /// <summary>Кадри атаки зі спини для команди (можуть бути порожні).</summary>
+        public Sprite[] GetAttackBackFrames(Team team) { return team == Team.Player ? attackBackFramesPlayer : attackBackFramesEnemy; }
     }
 }

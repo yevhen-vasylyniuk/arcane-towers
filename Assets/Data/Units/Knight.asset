@@ -51,6 +51,28 @@ MonoBehaviour:
   - {fileID: 21300000, guid: d0848627185434c9cbe801e571138b0d, type: 3}
   - {fileID: 21300000, guid: be413a60954b64dc283595f6c87ef87e, type: 3}
   - {fileID: 21300000, guid: 56b970c33e7d14ee5bee6e312bc18a78, type: 3}
+  spriteBackPlayer: {fileID: 21300000, guid: a2d22b010955c47f79a2ce49e55f5b18, type: 3}
+  spriteBackEnemy: {fileID: 21300000, guid: c0c1c110902ec4857a5ebce534aa99ef, type: 3}
+  walkBackFramesPlayer:
+  - {fileID: 21300000, guid: 0342eee97b2ca48908e6a1a6686adba9, type: 3}
+  - {fileID: 21300000, guid: c1513ad54970f4c4284dce41ada988ba, type: 3}
+  - {fileID: 21300000, guid: 896e43aafc44746b7844d317eef20f69, type: 3}
+  - {fileID: 21300000, guid: 6d73492cf7b454e36869914da9ad70ca, type: 3}
+  walkBackFramesEnemy:
+  - {fileID: 21300000, guid: eba99d75ac02b426f8430bafc8199ced, type: 3}
+  - {fileID: 21300000, guid: dfa73488c6bbb432797a7720e34613f7, type: 3}
+  - {fileID: 21300000, guid: 330e6854b0adf4c64aa04c24eeac83c7, type: 3}
+  - {fileID: 21300000, guid: 3d3c8bf819249454984339d5c727be9d, type: 3}
+  attackBackFramesPlayer:
+  - {fileID: 21300000, guid: 731ff797d363e486db01f3772572dae7, type: 3}
+  - {fileID: 21300000, guid: 28cc3c8467af54ca098a75bcbc5da67e, type: 3}
+  - {fileID: 21300000, guid: 7514aa3a2bf594778ba1f2f9706f6e57, type: 3}
+  - {fileID: 21300000, guid: 5d5936a4504ed4695bd5d497c28ca27c, type: 3}
+  attackBackFramesEnemy:
+  - {fileID: 21300000, guid: 44fa47e6f49b74600badddc5c8a54178, type: 3}
+  - {fileID: 21300000, guid: 743f9b08cd67b408493484b891e145ce, type: 3}
+  - {fileID: 21300000, guid: ed51e7a35fe0c44be97f6414920c0f2b, type: 3}
+  - {fileID: 21300000, guid: 2cc80ad94a00a4438975f73a2cd1ec82, type: 3}
   visualHeight: 1.5
   hasRebirth: 0
   rebirthDeathDamage: 50

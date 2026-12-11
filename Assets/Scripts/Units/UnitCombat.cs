@@ -80,7 +80,7 @@ namespace ArcaneTowers
             lastTryTime = now;
 
             Vector2 dir = target.Position - (Vector2)transform.position;
-            anim.FaceX(dir.x);
+            anim.Face(dir);
 
             if (!windUpActive)
             {

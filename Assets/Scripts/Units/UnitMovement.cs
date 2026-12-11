@@ -116,7 +116,7 @@ namespace ArcaneTowers
             transform.position = new Vector3(pos.x, pos.y, 0f);
             LastDirection = dir;
             movedThisFrame = true;
-            anim.FaceX(dir.x);
+            anim.Face(dir);
         }
 
         /// <summary>Після всіх рухів кадру: розштовхування, обмеження арени, сортування, стан анімації.</summary>

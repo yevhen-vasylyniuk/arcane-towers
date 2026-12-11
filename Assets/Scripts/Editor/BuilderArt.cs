@@ -128,6 +128,11 @@ namespace ArcaneTowers.EditorTools
                 {
                     UnitFrames[u + "_" + team + "_walk"] = LoadFrames("Units/Anim/", u + "_" + team + "_walk", MaxFrames);
                     UnitFrames[u + "_" + team + "_attack"] = LoadFrames("Units/Anim/", u + "_" + team + "_attack", MaxFrames);
+                    // вигляд зі спини — необов'язковий, заглушки для нього немає
+                    string backPath = A + "Units/" + u + "_" + team + "_back.png";
+                    UnitSprites[u + "_" + team + "_back"] = System.IO.File.Exists(backPath) ? BuilderCore.LoadSprite(backPath) : null;
+                    UnitFrames[u + "_" + team + "_back_walk"] = LoadFrames("Units/Anim/", u + "_" + team + "_back_walk", MaxFrames);
+                    UnitFrames[u + "_" + team + "_back_attack"] = LoadFrames("Units/Anim/", u + "_" + team + "_back_attack", MaxFrames);
                 }
             }
             for (int i = 0; i < CardIds.Length; i++)
