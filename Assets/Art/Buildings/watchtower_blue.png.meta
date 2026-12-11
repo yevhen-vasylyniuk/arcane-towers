@@ -1,10 +1,10 @@
 fileFormatVersion: 2
-guid: d496d021110254b28b2382d03262a3c5
+guid: 88e81c8e47f3f438f9cbf138d684cfdc
 TextureImporter:
   internalIDToNameTable:
   - first:
-      213: -3883835308024058632
-    second: card_watchtower_0
+      213: 456512801385572021
+    second: watchtower_blue_0
   externalObjects: {}
   serializedVersion: 13
   mipmaps:
@@ -115,13 +115,13 @@ TextureImporter:
     serializedVersion: 2
     sprites:
     - serializedVersion: 2
-      name: card_watchtower_0
+      name: watchtower_blue_0
       rect:
         serializedVersion: 2
         x: 0
         y: 0
-        width: 256
-        height: 256
+        width: 512
+        height: 512
       alignment: 0
       pivot: {x: 0, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
@@ -130,8 +130,8 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: -1
       bones: []
-      spriteID: 8fc2b136d58d91ac0800000000000000
-      internalID: -3883835308024058632
+      spriteID: 5b6610269fbd55600800000000000000
+      internalID: 456512801385572021
       vertices: []
       indices: 
       edges: []

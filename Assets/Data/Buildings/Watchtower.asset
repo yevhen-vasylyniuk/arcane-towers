@@ -32,9 +32,17 @@ MonoBehaviour:
   footprintTiles: 2
   visualHeight: 1.9
   muzzleFraction: 0.85
-  spritePlayer: {fileID: 21300000, guid: 2dcb40ecb1a7c4b39bef9c2cde0964a0, type: 3}
-  spriteEnemy: {fileID: 21300000, guid: 4a67e3d88549f4a0fa6c042213a58338, type: 3}
-  attackFramesPlayer: []
-  attackFramesEnemy: []
+  spritePlayer: {fileID: 21300000, guid: 88e81c8e47f3f438f9cbf138d684cfdc, type: 3}
+  spriteEnemy: {fileID: 21300000, guid: 851f5023e28cc4acfb8fa03d063538b4, type: 3}
+  attackFramesPlayer:
+  - {fileID: 21300000, guid: 8671e8c8bc2dc40ee9efd86078c776e0, type: 3}
+  - {fileID: 21300000, guid: baee6076f47ba4213b7b4874e3d2c1de, type: 3}
+  - {fileID: 21300000, guid: 65c7f93b50ee64a7797fef678a56e2d6, type: 3}
+  - {fileID: 21300000, guid: 1928a40cccc954ca697d7c15504cc48a, type: 3}
+  attackFramesEnemy:
+  - {fileID: 21300000, guid: 49fb7db6adf684936b4a564035c9b940, type: 3}
+  - {fileID: 21300000, guid: b82c52559b8824af2994b1d93c6b6977, type: 3}
+  - {fileID: 21300000, guid: 471653d2fb6854209aa0219ce03767ee, type: 3}
+  - {fileID: 21300000, guid: 97e6ce29ad3b04e6a86a4143d3f3109d, type: 3}
   releaseFrame: 2
-  rubbleSprite: {fileID: 21300000, guid: aadf124a6ee3b48ed90fd4c14dd0af9f, type: 3}
+  rubbleSprite: {fileID: 21300000, guid: dd825e35e25424cb495ea3188596255f, type: 3}

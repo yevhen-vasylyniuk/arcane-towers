@@ -1,0 +1,34 @@
+ART V2 PHASE D — COMPLETE (ALL 28 PHASE D FILES GENERATED & VERIFIED)
+
+Date: 2026-12-11
+
+All Phase D building sprites, animation frames, rubble, projectile FX, and card illustrations were generated as hand-painted dark heroic fantasy art (matching Assets/Art/Units/knight_blue.png and Assets/Art/Buildings/tower_blue.png), cleanly chroma-key matted with shared bottom-center base anchors across all animation frames, and visually inspected on checkerboard contact sheets.
+
+## Files Created (28 files — 100% of Phase D)
+
+### 1. Облогова катапульта (Siege Catapult)
+- Assets/Art/Buildings/siege_blue.png (512x512, transparent PNG, bottom-anchored)
+- Assets/Art/Buildings/siege_red.png (512x512, transparent PNG, bottom-anchored, crimson/ember faction palette)
+- Assets/Art/Buildings/Anim/siege_blue_attack_0.png .. siege_blue_attack_5.png (6 frames, 512x512: 0 rest, 1-2 wind-up, 3 crossbar release burst, 4-5 rebound/settle)
+- Assets/Art/Buildings/Anim/siege_red_attack_0.png .. siege_red_attack_5.png (6 frames, 512x512, identical anchor & scale)
+- Assets/Art/FX/fx_boulder.png (256x256, transparent PNG, round burning rune boulder, no tail)
+- Assets/Art/Cards/card_siege.png (512x512, full-bleed painted hero card illustration)
+
+### 2. Сторожова вежа (Watchtower with Two Archers)
+- Assets/Art/Buildings/watchtower_blue.png (512x512, transparent PNG, bottom-anchored, two blue-cloaked hooded archers on platform)
+- Assets/Art/Buildings/watchtower_red.png (512x512, transparent PNG, bottom-anchored, crimson/ember faction palette)
+- Assets/Art/Buildings/Anim/watchtower_blue_attack_0.png .. watchtower_blue_attack_3.png (4 frames, 512x512: 0 idle, 1 both draw bows, 2 cyan arrow release, 3 recover/reload)
+- Assets/Art/Buildings/Anim/watchtower_red_attack_0.png .. watchtower_red_attack_3.png (4 frames, 512x512, identical anchor & scale, ember-orange arrow release)
+- Assets/Art/Cards/card_watchtower.png (512x512, full-bleed painted hero card illustration)
+
+### 3. Building Rubble
+- Assets/Art/Buildings/building_rubble.png (512x512, transparent PNG, bottom-anchored neutral pile of broken timber, slate stone, iron, and brass)
+
+## Constraints Respected
+- Zero files created, edited, or deleted in Assets/Art/Units/**
+- Zero unit cards touched (card_archer, card_drake, card_imps, card_knight, card_golem untouched)
+- Zero .cs files edited, Unity not run, no git commit made
+- Zero code-drawn shapes used
+
+## Anything Not Made in Phase D
+- None — all Phase D deliverables are complete.

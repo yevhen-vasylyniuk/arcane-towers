@@ -1,10 +1,10 @@
 fileFormatVersion: 2
-guid: 6ba9a6d4fa8084169a62b8bb3f4d2e08
+guid: 471653d2fb6854209aa0219ce03767ee
 TextureImporter:
   internalIDToNameTable:
   - first:
-      213: -7654933761842754060
-    second: fx_boulder_0
+      213: -2323926859220720113
+    second: watchtower_red_attack_2_0
   externalObjects: {}
   serializedVersion: 13
   mipmaps:
@@ -115,13 +115,13 @@ TextureImporter:
     serializedVersion: 2
     sprites:
     - serializedVersion: 2
-      name: fx_boulder_0
+      name: watchtower_red_attack_2_0
       rect:
         serializedVersion: 2
         x: 0
         y: 0
-        width: 128
-        height: 128
+        width: 512
+        height: 512
       alignment: 0
       pivot: {x: 0, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
@@ -130,8 +130,8 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: -1
       bones: []
-      spriteID: 4fdc73a1d4634c590800000000000000
-      internalID: -7654933761842754060
+      spriteID: f06e82095d0cfbfd0800000000000000
+      internalID: -2323926859220720113
       vertices: []
       indices: 
       edges: []

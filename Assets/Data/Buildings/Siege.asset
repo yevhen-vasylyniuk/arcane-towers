@@ -24,7 +24,7 @@ MonoBehaviour:
   shotsPerVolley: 1
   volleySpreadX: 0
   splashRadius: 0.6
-  projectileSprite: {fileID: 21300000, guid: 6ba9a6d4fa8084169a62b8bb3f4d2e08, type: 3}
+  projectileSprite: {fileID: 21300000, guid: 90770e28550aa428fa7030dc920c6502, type: 3}
   projectileSpeed: 6
   arcHeight: 2.5
   attackSfx: 7
@@ -32,9 +32,21 @@ MonoBehaviour:
   footprintTiles: 2
   visualHeight: 1.6
   muzzleFraction: 0.7
-  spritePlayer: {fileID: 21300000, guid: 4eb7c7dfa74804cb8b29c55f15936d7f, type: 3}
-  spriteEnemy: {fileID: 21300000, guid: a9a72f0edacb64e1782ee928ff325c85, type: 3}
-  attackFramesPlayer: []
-  attackFramesEnemy: []
+  spritePlayer: {fileID: 21300000, guid: 095071a17a4134170834b2fe9ddcfcb3, type: 3}
+  spriteEnemy: {fileID: 21300000, guid: 8fdf7659255d54522a43d1a38a94db48, type: 3}
+  attackFramesPlayer:
+  - {fileID: 21300000, guid: c899e288dd4cf4930844884ee4eaa145, type: 3}
+  - {fileID: 21300000, guid: 81e3bcf3907684703a062832df899672, type: 3}
+  - {fileID: 21300000, guid: f58e19f6052254308b4e50185f0981cd, type: 3}
+  - {fileID: 21300000, guid: 585f4807b0eba458bac973fc83ec32cb, type: 3}
+  - {fileID: 21300000, guid: 389d3963b7dd74bf6a585909b1695f9e, type: 3}
+  - {fileID: 21300000, guid: a8ce56c8ab30346a388a451fd25695e1, type: 3}
+  attackFramesEnemy:
+  - {fileID: 21300000, guid: 2f1324411382a485da3db5fc8d2d48a8, type: 3}
+  - {fileID: 21300000, guid: 5c8bbb48f190e4d37a2b11023001bd11, type: 3}
+  - {fileID: 21300000, guid: 7f3b324ab52734f42b4e6c87ed8304e0, type: 3}
+  - {fileID: 21300000, guid: e54b587c6b04f4ede835a9d492515019, type: 3}
+  - {fileID: 21300000, guid: 012ade35a8f04471981dda98d4cd824d, type: 3}
+  - {fileID: 21300000, guid: 46368c0ef1c674ee0bfee772e990b28e, type: 3}
   releaseFrame: 3
-  rubbleSprite: {fileID: 21300000, guid: aadf124a6ee3b48ed90fd4c14dd0af9f, type: 3}
+  rubbleSprite: {fileID: 21300000, guid: dd825e35e25424cb495ea3188596255f, type: 3}

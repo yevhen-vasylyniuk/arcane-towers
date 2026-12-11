@@ -1,10 +1,10 @@
 fileFormatVersion: 2
-guid: 4eb7c7dfa74804cb8b29c55f15936d7f
+guid: dec7eb6e94e5e47cda9f0cbb88b8149d
 TextureImporter:
   internalIDToNameTable:
   - first:
-      213: 4076354597867588644
-    second: siege_blue_0
+      213: 4556434125961575318
+    second: card_siege_0
   externalObjects: {}
   serializedVersion: 13
   mipmaps:
@@ -115,13 +115,13 @@ TextureImporter:
     serializedVersion: 2
     sprites:
     - serializedVersion: 2
-      name: siege_blue_0
+      name: card_siege_0
       rect:
         serializedVersion: 2
         x: 0
         y: 0
-        width: 256
-        height: 256
+        width: 512
+        height: 512
       alignment: 0
       pivot: {x: 0, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
@@ -130,8 +130,8 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: -1
       bones: []
-      spriteID: 42c8d68c8ee129830800000000000000
-      internalID: 4076354597867588644
+      spriteID: 69b386052b4bb3f30800000000000000
+      internalID: 4556434125961575318
       vertices: []
       indices: 
       edges: []

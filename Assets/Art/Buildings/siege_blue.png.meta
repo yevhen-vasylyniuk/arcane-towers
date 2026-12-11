@@ -1,10 +1,10 @@
 fileFormatVersion: 2
-guid: 2dcb40ecb1a7c4b39bef9c2cde0964a0
+guid: 095071a17a4134170834b2fe9ddcfcb3
 TextureImporter:
   internalIDToNameTable:
   - first:
-      213: 456512801385572021
-    second: watchtower_blue_0
+      213: 4076354597867588644
+    second: siege_blue_0
   externalObjects: {}
   serializedVersion: 13
   mipmaps:
@@ -115,13 +115,13 @@ TextureImporter:
     serializedVersion: 2
     sprites:
     - serializedVersion: 2
-      name: watchtower_blue_0
+      name: siege_blue_0
       rect:
         serializedVersion: 2
         x: 0
         y: 0
-        width: 256
-        height: 256
+        width: 512
+        height: 512
       alignment: 0
       pivot: {x: 0, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
@@ -130,8 +130,8 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: -1
       bones: []
-      spriteID: 5b6610269fbd55600800000000000000
-      internalID: 456512801385572021
+      spriteID: 42c8d68c8ee129830800000000000000
+      internalID: 4076354597867588644
       vertices: []
       indices: 
       edges: []

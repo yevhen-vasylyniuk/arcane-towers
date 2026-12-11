@@ -1,10 +1,10 @@
 fileFormatVersion: 2
-guid: aadf124a6ee3b48ed90fd4c14dd0af9f
+guid: 46368c0ef1c674ee0bfee772e990b28e
 TextureImporter:
   internalIDToNameTable:
   - first:
-      213: 104620667210908156
-    second: building_rubble_0
+      213: 3240859727250898994
+    second: siege_red_attack_5_0
   externalObjects: {}
   serializedVersion: 13
   mipmaps:
@@ -115,13 +115,13 @@ TextureImporter:
     serializedVersion: 2
     sprites:
     - serializedVersion: 2
-      name: building_rubble_0
+      name: siege_red_attack_5_0
       rect:
         serializedVersion: 2
         x: 0
         y: 0
-        width: 256
-        height: 256
+        width: 512
+        height: 512
       alignment: 0
       pivot: {x: 0, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
@@ -130,8 +130,8 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: -1
       bones: []
-      spriteID: cf1454941ffa37100800000000000000
-      internalID: 104620667210908156
+      spriteID: 230c8a940c8d9fc20800000000000000
+      internalID: 3240859727250898994
       vertices: []
       indices: 
       edges: []

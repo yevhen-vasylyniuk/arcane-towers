@@ -1,0 +1,55 @@
+ART V2 PHASE B FIX / PHASE C / UI ICONS — PARTIAL (STOPPED ON IMAGE-GENERATOR HTTP 429 QUOTA)
+
+Date: 2026-12-11 19:35 (+0200)
+
+Per the updated scope note at the top of Docs/TASK_ART_V2.md (18:25, 11.12), all unit sprites/animations (Assets/Art/Units/**) and the 5 unit cards (card_archer, card_drake, card_imps, card_knight, card_golem) belong to the lead dev and were NOT touched.
+
+Per instructions ("Never fall back to code-drawn shapes: if image generation fails, stop and say so in the marker"), image generation stopped cleanly when `generate_image` hit `HTTP 429 RESOURCE_EXHAUSTED` ("You have exhausted your capacity on this model. Your quota will reset after 4h33m11s", ~00:06 local time). No code-drawn shapes were used as fallbacks.
+
+## Files Made in This Session (29 generated painterly PNGs total)
+
+### Phase D (100% complete — also listed in Docs/_ART_D_DONE.txt)
+- Assets/Art/Buildings/siege_blue.png (512x512)
+- Assets/Art/Buildings/siege_red.png (512x512)
+- Assets/Art/Buildings/Anim/siege_blue_attack_0.png .. siege_blue_attack_5.png (6 files, 512x512)
+- Assets/Art/Buildings/Anim/siege_red_attack_0.png .. siege_red_attack_5.png (6 files, 512x512)
+- Assets/Art/Buildings/watchtower_blue.png (512x512)
+- Assets/Art/Buildings/watchtower_red.png (512x512)
+- Assets/Art/Buildings/Anim/watchtower_blue_attack_0.png .. watchtower_blue_attack_3.png (4 files, 512x512)
+- Assets/Art/Buildings/Anim/watchtower_red_attack_0.png .. watchtower_red_attack_3.png (4 files, 512x512)
+- Assets/Art/Buildings/building_rubble.png (512x512)
+- Assets/Art/FX/fx_boulder.png (256x256)
+- Assets/Art/Cards/card_siege.png (512x512)
+- Assets/Art/Cards/card_watchtower.png (512x512)
+
+### Phase B Fix / Phase C Spell Card
+- Assets/Art/Cards/card_meteor.png (512x512, full-bleed dark heroic fantasy painting matching card_knight.png)
+
+## Files NOT Made Yet (Blocked by HTTP 429 Image-Generator Quota — Reset ~00:06 Local Time)
+Left untouched rather than falling back to code-drawn shapes:
+1. Spell cards (2):
+   - Assets/Art/Cards/card_heal.png
+   - Assets/Art/Cards/card_freeze.png
+2. Meteor / Explosion / Smoke FX (3):
+   - Assets/Art/FX/fx_meteor.png (burning rock at bottom, flame tail pointing up)
+   - Assets/Art/FX/fx_explosion.png
+   - Assets/Art/FX/fx_smoke.png
+3. Backgrounds (2):
+   - Assets/Art/Arena/arena_bg.png (painterly edge shrubs/rocks replacing flat star bushes)
+   - Assets/Art/Arena/menu_bg.png (painterly dusk cliffs/ruins backdrop)
+4. Profile / Stats / Result UI Icons (8):
+   - Assets/Art/UI/ui_icon_pencil.png
+   - Assets/Art/UI/ui_star_on.png
+   - Assets/Art/UI/ui_star_off.png
+   - Assets/Art/UI/ui_icon_lock.png
+   - Assets/Art/UI/ui_stat_cards.png
+   - Assets/Art/UI/ui_stat_wins.png
+   - Assets/Art/UI/ui_stat_stars.png
+   - Assets/Art/UI/ui_stat_streak.png
+
+## Constraints Respected
+- Zero files created, edited, or deleted in Assets/Art/Units/**
+- Zero unit cards touched (card_archer, card_drake, card_imps, card_knight, card_golem untouched)
+- Zero .cs files edited
+- Unity was NOT run (owner will build and verify)
+- Nothing committed
