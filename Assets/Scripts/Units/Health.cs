@@ -41,6 +41,8 @@ namespace ArcaneTowers
         public float Max { get; private set; }
         public float Current => current;
         public bool IsDead { get; private set; }
+        /// <summary>Якщо true — об'єкт не отримує шкоди (використовується для будівель гравця в навчанні).</summary>
+        public bool Invulnerable { get; set; }
         public Vector2 Position => transform.position;
         public float Normalized => Max > 0f ? Mathf.Clamp01(current / Max) : 0f;
         public bool IsFrozen => Time.time < frozenUntil;
@@ -65,12 +67,19 @@ namespace ArcaneTowers
         /// <summary>Завдає шкоди; при нулі здоров'я викликає смерть.</summary>
         public void TakeDamage(float amount, Health source = null)
         {
-            if (IsDead || amount <= 0f) return;
+            if (IsDead || Invulnerable || amount <= 0f) return;
             float dealt = Mathf.Min(amount, current);
             current -= dealt;
             Damaged?.Invoke(this, dealt);
             AnyDamaged?.Invoke(this, dealt, source);
             if (current <= 0.0001f) Die();
+        }
+
+        /// <summary>Виставляє поточне здоров'я напряму (без спалаху й обліку шкоди; для сценарію навчання).</summary>
+        public void SetCurrent(float value)
+        {
+            if (IsDead) return;
+            current = Mathf.Clamp(value, 1f, Max);
         }
 
         /// <summary>Лікує, не перевищуючи максимум.</summary>

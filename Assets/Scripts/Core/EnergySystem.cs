@@ -29,6 +29,22 @@ namespace ArcaneTowers
             Changed?.Invoke();
         }
 
+        /// <summary>Заповнює енергію до максимуму (використовується на старті навчання).</summary>
+        public void FillToMax()
+        {
+            current = Max;
+            Changed?.Invoke();
+        }
+
+        /// <summary>Піднімає поточну енергію щонайменше до minValue (для плавного перебігу навчання).</summary>
+        public void EnsureAtLeast(float minValue)
+        {
+            float target = Mathf.Min(Max, minValue);
+            if (current >= target) return;
+            current = target;
+            Changed?.Invoke();
+        }
+
         /// <summary>Чи вистачає енергії на карту з вартістю cost.</summary>
         public bool CanAfford(int cost)
         {

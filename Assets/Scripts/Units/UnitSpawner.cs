@@ -27,10 +27,16 @@ namespace ArcaneTowers
         /// <summary>Створює spawnCount юнітів навколо позиції (радіус 0.35 при count &gt; 1).</summary>
         public List<Unit> Spawn(CardData card, Vector2 position, Team team)
         {
-            List<Unit> result = new List<Unit>();
-            if (card == null || card.unit == null || unitPrefab == null) return result;
+            if (card == null || card.unit == null) return new List<Unit>();
+            return SpawnUnits(card.unit, Mathf.Max(1, card.spawnCount), position, team);
+        }
 
-            int count = Mathf.Max(1, card.spawnCount);
+        /// <summary>Створює вказану кількість юнітів UnitData навколо позиції (використовується також у навчанні).</summary>
+        public List<Unit> SpawnUnits(UnitData unitData, int count, Vector2 position, Team team)
+        {
+            List<Unit> result = new List<Unit>();
+            if (unitData == null || unitPrefab == null || count <= 0) return result;
+
             ArenaLayout arena = ArenaLayout.Instance;
 
             for (int i = 0; i < count; i++)
@@ -41,18 +47,18 @@ namespace ArcaneTowers
                     float angle = Mathf.PI * 0.5f + i * (Mathf.PI * 2f / count);
                     p += new Vector2(Mathf.Cos(angle), Mathf.Sin(angle)) * 0.35f;
                 }
-                if (arena != null && !card.unit.isFlying) p = arena.ClampToArena(p);
+                if (arena != null && !unitData.isFlying) p = arena.ClampToArena(p);
 
                 Lane lane = arena != null ? arena.LaneOf(p) : (p.x < 0f ? Lane.Left : Lane.Right);
                 Unit u = Instantiate(unitPrefab, new Vector3(p.x, p.y, 0f), Quaternion.identity);
-                u.Init(card.unit, team, lane);
+                u.Init(unitData, team, lane);
                 result.Add(u);
 
                 // Коло появи під кожним юнітом триває стільки ж, скільки поява.
                 float deploy = GameManager.Instance != null && GameManager.Instance.Config != null ? GameManager.Instance.Config.unitDeployTime : 0f;
                 if (deploy > 0f)
                 {
-                    float ring = Mathf.Max(1.0f, card.unit.bodyRadius * 4f);
+                    float ring = Mathf.Max(1.0f, unitData.bodyRadius * 4f);
                     VfxManager.Spawn(VfxId.SpawnCircle, p, ring, team == Team.Player ? PlayerTint : EnemyTint, deploy);
                 }
             }

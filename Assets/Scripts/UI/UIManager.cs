@@ -12,6 +12,7 @@ namespace ArcaneTowers
     public class UIManager : MonoBehaviour
     {
         [Header("Таймер і енергія")]
+        [SerializeField] private GameObject timerPill;
         [SerializeField] private Text timerText;
         [SerializeField] private Image energyFill;
         [SerializeField] private Text energyText;
@@ -31,6 +32,10 @@ namespace ArcaneTowers
         [SerializeField] private GameObject resultPanel;
         [SerializeField] private Text resultTitle;
         [SerializeField] private Text resultSubtitle;
+        [SerializeField] private Image[] resultStars;
+        [SerializeField] private Sprite starOnSprite;
+        [SerializeField] private Sprite starOffSprite;
+        [SerializeField] private Text resultUnlockText;
         [SerializeField] private Text resultStats;
         [SerializeField] private Button restartButton;
         [SerializeField] private Button menuButton;
@@ -80,6 +85,7 @@ namespace ArcaneTowers
             }
 
             if (timerText != null) timerBaseColor = timerText.color;
+            if (timerPill != null && MatchSettings.IsTutorial) timerPill.SetActive(false);
             if (resultPanel != null) resultPanel.SetActive(false);
             if (lastMinuteBanner != null) lastMinuteBanner.SetActive(false);
             if (countdownText != null) countdownText.gameObject.SetActive(false);
@@ -127,6 +133,7 @@ namespace ArcaneTowers
         public void OnCardClicked(int slot)
         {
             if (InputBlocked || deployInput == null) return;
+            if (!IsSlotAllowedByTutorial(slot)) { RejectLockedSlot(slot); return; }
             AudioManager.Play(SfxId.Click);
             if (deployInput.SelectedSlot == slot) deployInput.Deselect();
             else deployInput.Select(slot);
@@ -136,8 +143,22 @@ namespace ArcaneTowers
         public void OnCardDragBegin(int slot, Vector2 screenPos)
         {
             if (InputBlocked || deployInput == null) return;
+            if (!IsSlotAllowedByTutorial(slot)) { RejectLockedSlot(slot); return; }
             deployInput.Select(slot);
             deployInput.UpdatePointer(screenPos);
+        }
+
+        private bool IsSlotAllowedByTutorial(int slot)
+        {
+            if (gm == null || gm.PlayerSide == null || gm.PlayerSide.PlaySlotFilter == null) return true;
+            return gm.PlayerSide.PlaySlotFilter(slot);
+        }
+
+        private void RejectLockedSlot(int slot)
+        {
+            AudioManager.Play(SfxId.Error);
+            ShowMessage("Виконай поточну підказку");
+            ShakeCard(slot);
         }
 
         /// <summary>Рух під час перетягування: превʼю слідує за пальцем/мишею.</summary>
@@ -274,8 +295,9 @@ namespace ArcaneTowers
                 }
                 if (card != null)
                 {
-                    float progress = card.cost <= 0 ? 1f : Mathf.Clamp01(side.Energy.Current / card.cost);
-                    cardViews[i].SetAffordable(side.Energy.CanAfford(card.cost), progress);
+                    bool allowed = side.PlaySlotFilter == null || side.PlaySlotFilter(i);
+                    float progress = !allowed ? 0f : (card.cost <= 0 ? 1f : Mathf.Clamp01(side.Energy.Current / card.cost));
+                    cardViews[i].SetAffordable(allowed && side.Energy.CanAfford(card.cost), progress);
                 }
                 else cardViews[i].SetAffordable(true, 0f);
             }
@@ -355,10 +377,10 @@ namespace ArcaneTowers
             SetAlpha(messageText, Mathf.Clamp01(messageTimer / 0.5f));
         }
 
-        /// <summary>Показує панель результату зі статистикою (один раз).</summary>
+        /// <summary>Показує панель результату зі статистикою та зірками (один раз; у навчанні не показується).</summary>
         private void ShowResult(MatchResult result)
         {
-            if (resultShown) return;
+            if (resultShown || MatchSettings.IsTutorial) return;
             resultShown = true;
             resultT = 0f;
 
@@ -379,6 +401,8 @@ namespace ArcaneTowers
             }
             if (resultTitle != null) { resultTitle.text = title; resultTitle.color = color; }
             if (resultSubtitle != null) resultSubtitle.text = subtitle;
+            UpdateResultStars(gm != null ? gm.PlayerStars : 0);
+            UpdateResultUnlockText();
             if (resultStats != null) resultStats.text = BuildStatsText();
 
             if (resultPanel != null)
@@ -389,6 +413,37 @@ namespace ArcaneTowers
                 resultPanel.transform.localScale = Vector3.one * 0.8f;
                 resultPanel.SetActive(true);
             }
+        }
+
+        /// <summary>Підсвічує зароблені зірки гравця (0–3) на панелі результату.</summary>
+        private void UpdateResultStars(int earned)
+        {
+            if (resultStars == null) return;
+            for (int i = 0; i < resultStars.Length; i++)
+            {
+                if (resultStars[i] == null) continue;
+                bool lit = i < earned;
+                if (starOnSprite != null && starOffSprite != null)
+                    resultStars[i].sprite = lit ? starOnSprite : starOffSprite;
+                resultStars[i].color = lit ? Color.white : new Color(0.55f, 0.58f, 0.68f, 0.85f);
+            }
+        }
+
+        /// <summary>Показує рядок про щойно відкриту карту («Нова карта: Кістяки!»), якщо така є.</summary>
+        private void UpdateResultUnlockText()
+        {
+            if (resultUnlockText == null) return;
+            var unlocked = gm != null ? gm.NewlyUnlockedCards : null;
+            if (unlocked == null || unlocked.Count == 0)
+            {
+                resultUnlockText.gameObject.SetActive(false);
+                return;
+            }
+            string[] names = new string[unlocked.Count];
+            for (int i = 0; i < unlocked.Count; i++) names[i] = unlocked[i].displayName;
+            string prefix = unlocked.Count == 1 ? "Нова карта: " : "Нові карти: ";
+            resultUnlockText.text = prefix + string.Join(", ", names) + "!";
+            resultUnlockText.gameObject.SetActive(true);
         }
 
         /// <summary>Складає текст статистики обох сторін.</summary>
@@ -429,10 +484,10 @@ namespace ArcaneTowers
             }
             if (deployInput == null) return;
 
-            if (kb.digit1Key.wasPressedThisFrame) deployInput.Select(0);
-            else if (kb.digit2Key.wasPressedThisFrame) deployInput.Select(1);
-            else if (kb.digit3Key.wasPressedThisFrame) deployInput.Select(2);
-            else if (kb.digit4Key.wasPressedThisFrame) deployInput.Select(3);
+            if (kb.digit1Key.wasPressedThisFrame) OnCardClicked(0);
+            else if (kb.digit2Key.wasPressedThisFrame) OnCardClicked(1);
+            else if (kb.digit3Key.wasPressedThisFrame) OnCardClicked(2);
+            else if (kb.digit4Key.wasPressedThisFrame) OnCardClicked(3);
             else if (kb.escapeKey.wasPressedThisFrame) deployInput.Deselect();
         }
 

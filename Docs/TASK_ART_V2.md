@@ -119,3 +119,20 @@ All 5 Phase B verification steps, plus:
 - check `Docs/Screenshots/arena.png` for the new timer position and enemy HP labels above buildings.
 
 Marker: `Docs/_ART_V2_C_DONE.txt` with the list of changes and verification results (you may write `_ART_V2_FIX_DONE.txt` too if you finished the fix first).
+
+## Phase D — art for two new building cards (ART ONLY, no code)
+
+Claude writes all code for these cards (grid placement, building cards, aggro). You only paint, in the same painterly dark heroic fantasy style, in your image session. Do **not** edit any `.cs` file for Phase D; just put the files at these paths (the code will pick them up by name).
+
+1. **Облогова катапульта** (siege engine, shoots at enemy buildings from near the bridge)
+   - `Assets/Art/Buildings/siege_blue.png`, `siege_red.png` — 512×512, transparent, 3/4 top-down, base at the bottom. Heavy dark-wood and iron catapult/trebuchet with rune-carved arm, a glowing rune boulder in the sling, team-coloured banners and glow.
+   - Attack frames `Assets/Art/Buildings/Anim/siege_{blue,red}_attack_0..5.png` — 0 rest, 1–2 arm pulled back (wind-up), 3 release (arm up), 4–5 settle back. Same size and anchor as the base sprite.
+   - Projectile `Assets/Art/FX/fx_boulder.png` — 256×256, burning rune boulder, round, no tail.
+   - Card `Assets/Art/Cards/card_siege.png` — 512×512 painted illustration.
+2. **Сторожова вежа** (wooden-and-stone watchtower with **two archers** on top, defensive)
+   - `Assets/Art/Buildings/watchtower_blue.png`, `watchtower_red.png` — 512×512, transparent, 3/4 view, base at the bottom; the two archers clearly visible on the platform, team colours on cloaks and banner.
+   - Attack frames `Assets/Art/Buildings/Anim/watchtower_{blue,red}_attack_0..3.png` — 0 idle, 1 both draw bows, 2 release, 3 recover. Same size/anchor.
+   - Card `Assets/Art/Cards/card_watchtower.png` — 512×512.
+3. `Assets/Art/Buildings/building_rubble.png` — 512×512 small pile of broken wood, stone and iron (left when a building card is destroyed or expires).
+
+Write `Docs/_ART_D_DONE.txt` listing the files (can be in the same evening session as Phase B fix / C; write `_ART_V2_C_DONE.txt` as well when that part is done).

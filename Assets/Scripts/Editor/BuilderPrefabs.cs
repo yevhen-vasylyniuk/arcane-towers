@@ -152,12 +152,27 @@ namespace ArcaneTowers.EditorTools
             BuilderUi.Stretch(tagText.rectTransform, 6, 2, 6, 2);
             mark.gameObject.SetActive(false);
 
+            // Оверлей заблокованої карти: затемнення портрета із замком та вимога відкриття замість опису (назва лишається видимою).
+            RectTransform lockOverlay = BuilderUi.Rect("LockedOverlay", root);
+            BuilderUi.Stretch(lockOverlay);
+            Image lockIconDim = BuilderUi.Img(lockOverlay, "IconDim", BuilderArt.WhiteSquare, new Color(0.05f, 0.05f, 0.1f, 0.58f));
+            BuilderUi.At(lockIconDim.rectTransform, new Vector2(0.5f, 1f), new Vector2(0, -18), new Vector2(196, 196));
+            Image lockIcon = BuilderUi.Img(lockIconDim.transform, "LockIcon", BuilderArt.IconLock, Color.white);
+            lockIcon.preserveAspect = true;
+            BuilderUi.Center(lockIcon.rectTransform, new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(106, 106));
+            Text lockText = BuilderUi.Txt(lockOverlay, "LockedText", "Відкриється після 1 перемоги", 24, new Color(1f, 0.88f, 0.56f), TextAnchor.MiddleCenter, true, false);
+            lockText.resizeTextMinSize = 15;
+            BuilderUi.At(lockText.rectTransform, new Vector2(0.5f, 1f), new Vector2(0, -278), new Vector2(204, 110));
+            lockOverlay.gameObject.SetActive(false);
+
             DeckCardToggle t = temp.AddComponent<DeckCardToggle>();
             BuilderCore.SetRef(t, "icon", icon);
             BuilderCore.SetRef(t, "nameText", name);
             BuilderCore.SetRef(t, "costText", cost);
             BuilderCore.SetRef(t, "descriptionText", desc);
             BuilderCore.SetRef(t, "selectedMark", mark.gameObject);
+            BuilderCore.SetRef(t, "lockedOverlay", lockOverlay.gameObject);
+            BuilderCore.SetRef(t, "lockedText", lockText);
             BuilderCore.SetRef(t, "button", button);
 
             GameObject saved = PrefabUtility.SaveAsPrefabAsset(temp, TogglePath);

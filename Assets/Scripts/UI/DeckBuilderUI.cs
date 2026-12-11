@@ -35,31 +35,72 @@ namespace ArcaneTowers
         private void Awake()
         {
             if (confirmButton != null) confirmButton.onClick.AddListener(OnConfirm);
+            PlayerStats.Changed += OnStatsChanged;
         }
 
         private void OnEnable()
         {
             // При першому відкритті заповнюємо сітку зі збереженої колоди; при повторному перемиканні
-            // вкладок зберігаємо незавершений вибір гравця, щоб він не скидався.
+            // вкладок оновлюємо замки й перевіряємо, щоб серед обраних не було заблокованих карт.
             if (!built) Refresh();
-            else UpdateStatus();
+            else
+            {
+                ApplyLocks(false);
+                UpdateStatus();
+            }
         }
 
         private void OnDestroy()
         {
             if (confirmButton != null) confirmButton.onClick.RemoveListener(OnConfirm);
+            PlayerStats.Changed -= OnStatsChanged;
         }
 
-        /// <summary>Будує сітку (один раз) і виставляє вибір із поточної колоди гравця.</summary>
+        private void OnStatsChanged()
+        {
+            if (!built) return;
+            ApplyLocks(true);
+            UpdateStatus();
+        }
+
+        /// <summary>Будує сітку (один раз), оновлює замки і виставляє вибір із поточної колоди гравця.</summary>
         public void Refresh()
         {
             if (config == null || gridRoot == null || cardTogglePrefab == null) return;
             if (!built) Build();
 
+            if (MatchSettings.PlayerDeck != null && !CardUnlocks.IsDeckUnlocked(MatchSettings.PlayerDeck))
+                MatchSettings.PlayerDeck = new List<CardData>(config.defaultDeck);
+
             IList<CardData> source = MatchSettings.PlayerDeck != null ? (IList<CardData>)MatchSettings.PlayerDeck : config.defaultDeck;
             for (int i = 0; i < toggles.Count; i++)
-                toggles[i].Selected = source != null && Contains(source, toggles[i].Card);
+            {
+                CardData card = toggles[i].Card;
+                bool unlocked = CardUnlocks.IsUnlocked(card);
+                toggles[i].SetLocked(!unlocked, CardUnlocks.FormatRequirement(card.winsToUnlock));
+                toggles[i].Selected = unlocked && source != null && Contains(source, card);
+            }
             UpdateStatus();
+        }
+
+        /// <summary>Оновлює замки на картках; якщо обрана колода втратила валідність — скидає на стандартну.</summary>
+        private void ApplyLocks(bool fallbackIfLockedSelected)
+        {
+            bool hadLockedSelected = false;
+            for (int i = 0; i < toggles.Count; i++)
+            {
+                CardData card = toggles[i].Card;
+                bool unlocked = CardUnlocks.IsUnlocked(card);
+                if (!unlocked && toggles[i].Selected) hadLockedSelected = true;
+                toggles[i].SetLocked(!unlocked, CardUnlocks.FormatRequirement(card.winsToUnlock));
+            }
+            if ((hadLockedSelected || (MatchSettings.PlayerDeck != null && !CardUnlocks.IsDeckUnlocked(MatchSettings.PlayerDeck)))
+                && fallbackIfLockedSelected)
+            {
+                MatchSettings.PlayerDeck = new List<CardData>(config.defaultDeck);
+                for (int i = 0; i < toggles.Count; i++)
+                    toggles[i].Selected = !toggles[i].Locked && Contains(config.defaultDeck, toggles[i].Card);
+            }
         }
 
         /// <summary>Створює по одному елементу на кожну карту з config.allCards.</summary>
@@ -77,9 +118,10 @@ namespace ArcaneTowers
             }
         }
 
-        /// <summary>Клік по картці: додати/прибрати з колоди (не більше deckSize).</summary>
+        /// <summary>Клік по картці: додати/прибрати з колоди (не більше deckSize; заблоковані недоступні).</summary>
         private void OnToggleClicked(DeckCardToggle t)
         {
+            if (t.Locked) return;
             if (!t.Selected && CountSelected() >= config.deckSize)
             {
                 SetStatus("Колода повна (" + config.deckSize + "/" + config.deckSize + "). Спершу приберіть карту.", true);

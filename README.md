@@ -5,9 +5,9 @@
 ## Як запустити
 1. Відкрий проєкт у Unity Hub, стартова сцена `Assets/Scenes/Loading.unity` (або головне меню `Assets/Scenes/MainMenu.unity` — меню **Arcane Towers → Open Main Menu Scene**). При запуску білду гра відкривається з екрана завантаження (`Loading`), далі переходить у лобі (`MainMenu`).
 2. Натисни Play. Гра портретна (9:16) і сама вписується у вікно Game; перший клік у вікні Game лише дає йому фокус.
-3. У лобі внизу дві вкладки: **«БІЙ»** (кнопка старту матчу й поточна складність) та **«КАРТИ»** (повноекранний редактор колоди 6 із 8 з автозбереженням). Зверху ліворуч — плашка профілю гравця з аватаром і нікнеймом, праворуч — кнопка шестерні.
-4. Керування в бою: клік по карті, потім клік по арені (або перетягни карту на арену); клавіші `1`–`4` — вибір карти, `Esc` — скасувати, `R` — рестарт після матчу.
-5. Вікно **Налаштування** (шестерня справа вгорі в лобі): нікнейм гравця (`PlayerProfile`, 3–14 символів, показується в лобі та статистиці після матчу), складність (Легко / Нормально / Важко), гучність («Музика» та «Ефекти», `SoundSettings`), правила (**«ЯК ГРАТИ»**) і **«ВИХІД З ГРИ»**. У матчі шестерня справа вгорі відкриває повзунки гучності без паузи.
+3. У лобі внизу дві вкладки: **«БІЙ»** (кнопка старту матчу й поточна складність; на першому запуску стартує 6-кроковий навчальний бій) та **«КАРТИ»** (повноекранний редактор колоди 6 із 8 з автозбереженням; Кістяки відкриваються після 1 перемоги, Крижаний шторм — після 3 перемог). Зверху ліворуч — клікабельна плашка профілю (відкриває вікно **Профілю** з редагуванням нікнейму олівцем і блоком **ARCANE STATS**), праворуч — кнопка шестерні.
+4. Керування в бою: клік по карті, потім клік по арені (або перетягни карту на арену); клавіші `1`–`4` — вибір карти, `Esc` — скасувати, `R` — рестарт після матчу. Після матчу екран результату показує 0–3 зірки та повідомлення про щойно відкриті карти.
+5. Вікно **Налаштування** (шестерня справа вгорі в лобі): складність (Легко / Нормально / Важко), гучність («Музика» та «Ефекти», `SoundSettings`), правила (**«ЯК ГРАТИ»**), повторний запуск навчання (**«НАВЧАННЯ»**) і **«ВИХІД З ГРИ»**. У матчі шестерня справа вгорі відкриває повзунки гучності без паузи.
 
 ### Без Unity (macOS)
 Готова гра — `Builds/macOS/Arcane Towers.app`, запускається подвійним кліком (Apple Silicon). Перезібрати: меню **Arcane Towers → Build macOS App**.
@@ -16,13 +16,13 @@
 ## Структура
 | Папка | Що там |
 |---|---|
-| `Assets/Scripts/Core` | `GameManager` (стан матчу, час, перемога), `EnergySystem`, `PlayerSide` (єдиний спосіб зіграти карту — і для гравця, і для ШІ), `ArenaLayout` (дороги, мости, зони), `PlayerProfile` (нікнейм у `PlayerPrefs`), `SceneLoader` (переходи через екран завантаження) |
+| `Assets/Scripts/Core` | `GameManager` (стан матчу, час, зірки 0–3, перемога), `EnergySystem`, `PlayerSide`, `ArenaLayout`, `PlayerProfile` (нікнейм у `PlayerPrefs`), `PlayerStats` (постійна статистика боїв), `CardUnlocks` (відкриття карт за перемогами), `SceneLoader` |
 | `Assets/Scripts/Cards` | `CardSystem` — колода, рука з 4 карт, черга |
-| `Assets/Scripts/Units` | `Unit` (мозок юніта: 5 кроків із завдання), `UnitMovement`, `UnitCombat`, `UnitAnimator`, `Health`, `Targeting`, `Projectile`, `UnitSpawner` |
+| `Assets/Scripts/Units` | `Unit` (мозок юніта: 5 кроків із завдання), `PhoenixEgg`, `UnitMovement`, `UnitCombat`, `UnitAnimator`, `Health`, `Targeting`, `Projectile`, `UnitSpawner` |
 | `Assets/Scripts/Buildings` | `Tower` — вежі та фортеця |
 | `Assets/Scripts/Spells` | `SpellCaster` — метеор, зцілення, заморозка |
 | `Assets/Scripts/AI` | `AIController` — простий ШІ (Легко) та оцінювальний (Нормально / Важко) |
-| `Assets/Scripts/UI` | `LoadingScreen`, `UIManager`, `CardView`, `DeployInput`, `MainMenu`, `DeckBuilderUI`, `DeckCardToggle`, `VolumeSettingsUI`, `HealthBar` |
+| `Assets/Scripts/UI` | `LoadingScreen`, `UIManager`, `TutorialDirector`, `CardView`, `DeployInput`, `MainMenu`, `ProfilePopupUI`, `DeckBuilderUI`, `DeckCardToggle`, `VolumeSettingsUI`, `HealthBar` |
 | `Assets/Scripts/FX`, `Audio` | ефекти, тряска камери, `AudioManager` |
 | `Assets/Scripts/Editor` | інструменти редактора (див. нижче) |
 | `Assets/Data` | ScriptableObject-и: юніти, карти, споруди, `GameConfig` — увесь баланс редагується тут в Inspector |

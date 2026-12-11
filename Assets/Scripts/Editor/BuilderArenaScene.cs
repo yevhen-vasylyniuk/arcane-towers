@@ -496,26 +496,45 @@ namespace ArcaneTowers.EditorTools
             countdown.horizontalOverflow = HorizontalWrapMode.Overflow;
             BuilderUi.Center(countdown.rectTransform, new Vector2(0.5f, 0.5f), new Vector2(0, 60), new Vector2(800, 420));
 
-            // 5. Результат
+            // 5. Результат (зірки 0–3, повідомлення про нову карту, статистика бою)
             Image resultRoot = BuilderUi.Img(root, "ResultPanel", null, new Color(0.02f, 0.01f, 0.06f, 0.78f), false, true);
             BuilderUi.Stretch(resultRoot.rectTransform);
             Image rp = BuilderUi.Img(resultRoot.transform, "Panel", BuilderArt.Panel, Color.white, true);
             rp.pixelsPerUnitMultiplier = 1.2f;
-            BuilderUi.Center(rp.rectTransform, new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(880, 1000));
-            Text title = BuilderUi.Txt(rp.transform, "ResultTitle", "VICTORY", 130, BuilderUi.Gold, TextAnchor.MiddleCenter, true);
-            BuilderUi.Center(title.rectTransform, new Vector2(0.5f, 0.5f), new Vector2(0, 370), new Vector2(780, 160));
-            Text subtitle = BuilderUi.Txt(rp.transform, "ResultSubtitle", "Перемога!", 64, Color.white, TextAnchor.MiddleCenter, true);
-            BuilderUi.Center(subtitle.rectTransform, new Vector2(0.5f, 0.5f), new Vector2(0, 245), new Vector2(780, 90));
-            Text stats = BuilderUi.Txt(rp.transform, "ResultStats", "Ти  —  Ворог\n\nЗнищено веж:  0  —  0", 40, new Color(0.9f, 0.93f, 1f), TextAnchor.MiddleCenter, true);
-            BuilderUi.Center(stats.rectTransform, new Vector2(0.5f, 0.5f), new Vector2(0, 20), new Vector2(780, 440));
+            BuilderUi.Center(rp.rectTransform, new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(880, 1140));
+            Text title = BuilderUi.Txt(rp.transform, "ResultTitle", "VICTORY", 122, BuilderUi.Gold, TextAnchor.MiddleCenter, true);
+            BuilderUi.Center(title.rectTransform, new Vector2(0.5f, 0.5f), new Vector2(0, 448), new Vector2(780, 146));
+            Text subtitle = BuilderUi.Txt(rp.transform, "ResultSubtitle", "Перемога!", 58, Color.white, TextAnchor.MiddleCenter, true);
+            BuilderUi.Center(subtitle.rectTransform, new Vector2(0.5f, 0.5f), new Vector2(0, 342), new Vector2(780, 76));
+
+            // 3 зірки результату (середня трохи більша й вища)
+            List<Object> starIcons = new List<Object>();
+            Vector2[] starPos = { new Vector2(-152, 224), new Vector2(0, 244), new Vector2(152, 224) };
+            float[] starSize = { 126f, 148f, 126f };
+            for (int i = 0; i < 3; i++)
+            {
+                Image star = BuilderUi.Img(rp.transform, "ResultStar" + (i + 1), BuilderArt.StarOff, Color.white);
+                star.preserveAspect = true;
+                BuilderUi.Center(star.rectTransform, new Vector2(0.5f, 0.5f), starPos[i], new Vector2(starSize[i], starSize[i]));
+                starIcons.Add(star);
+            }
+
+            Text unlockText = BuilderUi.Txt(rp.transform, "ResultUnlockText", "Нова карта: Кістяки!", 42, BuilderUi.Gold, TextAnchor.MiddleCenter, true);
+            unlockText.resizeTextMinSize = 24;
+            BuilderUi.Center(unlockText.rectTransform, new Vector2(0.5f, 0.5f), new Vector2(0, 110), new Vector2(780, 66));
+            unlockText.gameObject.SetActive(false);
+
+            Text stats = BuilderUi.Txt(rp.transform, "ResultStats", "Ти  —  Ворог\n\nЗнищено веж:  0  —  0", 38, new Color(0.9f, 0.93f, 1f), TextAnchor.MiddleCenter, true);
+            BuilderUi.Center(stats.rectTransform, new Vector2(0.5f, 0.5f), new Vector2(0, -110), new Vector2(780, 370));
             Button restart = BuilderUi.MakeButton(rp.transform, "RestartButton", "ЩЕ РАЗ", 52, new Vector2(360, 110));
-            BuilderUi.Center((RectTransform)restart.transform, new Vector2(0.5f, 0.5f), new Vector2(-200, -380), new Vector2(360, 110));
+            BuilderUi.Center((RectTransform)restart.transform, new Vector2(0.5f, 0.5f), new Vector2(-200, -455), new Vector2(360, 110));
             Button menu = BuilderUi.MakeButton(rp.transform, "MenuButton", "МЕНЮ", 52, new Vector2(360, 110));
-            BuilderUi.Center((RectTransform)menu.transform, new Vector2(0.5f, 0.5f), new Vector2(200, -380), new Vector2(360, 110));
+            BuilderUi.Center((RectTransform)menu.transform, new Vector2(0.5f, 0.5f), new Vector2(200, -455), new Vector2(360, 110));
             resultRoot.gameObject.SetActive(false);
 
             // UIManager
             UIManager ui = canvas.gameObject.AddComponent<UIManager>();
+            BuilderCore.SetRef(ui, "timerPill", pill.gameObject);
             BuilderCore.SetRef(ui, "timerText", timer);
             BuilderCore.SetRef(ui, "energyFill", eFill);
             BuilderCore.SetRef(ui, "energyText", eText);
@@ -530,6 +549,10 @@ namespace ArcaneTowers.EditorTools
             BuilderCore.SetRef(ui, "resultPanel", resultRoot.gameObject);
             BuilderCore.SetRef(ui, "resultTitle", title);
             BuilderCore.SetRef(ui, "resultSubtitle", subtitle);
+            BuilderCore.SetRefArray(ui, "resultStars", starIcons);
+            BuilderCore.SetRef(ui, "starOnSprite", BuilderArt.StarOn);
+            BuilderCore.SetRef(ui, "starOffSprite", BuilderArt.StarOff);
+            BuilderCore.SetRef(ui, "resultUnlockText", unlockText);
             BuilderCore.SetRef(ui, "resultStats", stats);
             BuilderCore.SetRef(ui, "restartButton", restart);
             BuilderCore.SetRef(ui, "menuButton", menu);
@@ -537,6 +560,101 @@ namespace ArcaneTowers.EditorTools
             BuilderCore.SetRef(ui, "settingsButton", gearButton);
             BuilderCore.SetRef(ui, "settingsPanel", volPanel.gameObject);
             BuilderCore.SetRef(ui, "exitToMenuButton", exitToMenu);
+
+            // 6. Оверлей навчального бою (вимкнений у звичайних матчах)
+            BuildTutorialOverlay(canvas);
+        }
+
+        /// <summary>Будує інтерфейс навчання: 4 смуги затемнення, золоту рамку, стрілку, підказку, «Пропустити» і фінальне вікно.</summary>
+        private static void BuildTutorialOverlay(Canvas canvas)
+        {
+            Transform root = canvas.transform;
+            RectTransform overlay = BuilderUi.Rect("TutorialOverlay", root);
+            BuilderUi.Stretch(overlay);
+
+            Image dimTop = BuilderUi.Img(overlay, "DimTop", BuilderArt.WhiteSquare, new Color(0.02f, 0.01f, 0.06f, 0.6f), false, false);
+            Image dimBottom = BuilderUi.Img(overlay, "DimBottom", BuilderArt.WhiteSquare, new Color(0.02f, 0.01f, 0.06f, 0.6f), false, false);
+            Image dimLeft = BuilderUi.Img(overlay, "DimLeft", BuilderArt.WhiteSquare, new Color(0.02f, 0.01f, 0.06f, 0.6f), false, false);
+            Image dimRight = BuilderUi.Img(overlay, "DimRight", BuilderArt.WhiteSquare, new Color(0.02f, 0.01f, 0.06f, 0.6f), false, false);
+
+            Image ring = BuilderUi.Img(overlay, "ArenaTargetRing", BuilderArt.Ring, new Color(1f, 0.88f, 0.35f, 0.95f), false, false);
+            ring.gameObject.SetActive(false);
+
+            Image hl = BuilderUi.Img(overlay, "HighlightFrame", BuilderArt.Border, new Color(1f, 0.9f, 0.35f, 1f), true, false);
+            hl.pixelsPerUnitMultiplier = 1.4f;
+            hl.gameObject.SetActive(false);
+
+            Image arrow = BuilderUi.Img(overlay, "PointerArrow", BuilderArt.PointerArrow, Color.white, false, false);
+            arrow.preserveAspect = true;
+            arrow.rectTransform.sizeDelta = new Vector2(96, 96);
+            arrow.gameObject.SetActive(false);
+
+            // Панель підказки (якір знизу по центру, висота задається динамічно в TutorialDirector)
+            Image hintBg = BuilderUi.Img(overlay, "TutorialHintPanel", BuilderArt.Panel, Color.white, true, true);
+            hintBg.pixelsPerUnitMultiplier = 1.6f;
+            BuilderUi.Center(hintBg.rectTransform, new Vector2(0.5f, 0f), new Vector2(0, 620), new Vector2(960, 210));
+            Text hintText = BuilderUi.Txt(hintBg.transform, "HintText", "", 36, Color.white, TextAnchor.MiddleCenter, true);
+            hintText.resizeTextMinSize = 22;
+            BuilderUi.Stretch(hintText.rectTransform, 44, 26, 44, 26);
+
+            Button nextBtn = BuilderUi.MakeButton(hintBg.transform, "TutorialNextButton", "ДАЛІ", 40, new Vector2(300, 78));
+            BuilderUi.Center((RectTransform)nextBtn.transform, new Vector2(0.5f, 0f), new Vector2(0, 54), new Vector2(300, 78));
+            nextBtn.gameObject.SetActive(false);
+
+            // Кнопка «Пропустити навчання» — завжди видима у лівому верхньому куті (на місці схованого таймера)
+            Button skipBtn = BuilderUi.MakeButton(overlay, "TutorialSkipButton", "ПРОПУСТИТИ НАВЧАННЯ", 26, new Vector2(436, 78));
+            BuilderUi.At((RectTransform)skipBtn.transform, new Vector2(0f, 1f), new Vector2(14, -10), new Vector2(436, 78));
+            Text skipLbl = skipBtn.GetComponentInChildren<Text>();
+            if (skipLbl != null)
+            {
+                skipLbl.resizeTextMinSize = 16;
+                BuilderUi.Stretch(skipLbl.rectTransform, 36, 8, 36, 8);
+            }
+
+            // Фінальний попап «Навчання пройдено!»
+            Image completeRoot = BuilderUi.Img(overlay, "TutorialCompletePanel", null, new Color(0.02f, 0.01f, 0.06f, 0.82f), false, true);
+            BuilderUi.Stretch(completeRoot.rectTransform);
+            Image cp = BuilderUi.Img(completeRoot.transform, "Panel", BuilderArt.Panel, Color.white, true, true);
+            cp.pixelsPerUnitMultiplier = 1.2f;
+            BuilderUi.Center(cp.rectTransform, new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(860, 760));
+
+            Vector2[] cStarPos = { new Vector2(-148, 218), new Vector2(0, 240), new Vector2(148, 218) };
+            float[] cStarSize = { 122f, 144f, 122f };
+            for (int i = 0; i < 3; i++)
+            {
+                Image st = BuilderUi.Img(cp.transform, "Star" + (i + 1), BuilderArt.StarOn, Color.white);
+                st.preserveAspect = true;
+                BuilderUi.Center(st.rectTransform, new Vector2(0.5f, 0.5f), cStarPos[i], new Vector2(cStarSize[i], cStarSize[i]));
+            }
+
+            Text cTitle = BuilderUi.Txt(cp.transform, "Title", "НАВЧАННЯ ПРОЙДЕНО!", 64, BuilderUi.Gold, TextAnchor.MiddleCenter, true);
+            cTitle.resizeTextMinSize = 34;
+            BuilderUi.Center(cTitle.rectTransform, new Vector2(0.5f, 0.5f), new Vector2(0, 72), new Vector2(760, 110));
+
+            Text cSub = BuilderUi.Txt(cp.transform, "Subtitle", "Тепер ти знаєш основи бою та готовий до справжніх поєдинків!", 36, new Color(0.9f, 0.93f, 1f), TextAnchor.MiddleCenter, true, false);
+            cSub.resizeTextMinSize = 22;
+            BuilderUi.Center(cSub.rectTransform, new Vector2(0.5f, 0.5f), new Vector2(0, -64), new Vector2(740, 120));
+
+            Button cMenuBtn = BuilderUi.MakeButton(cp.transform, "TutorialCompleteMenuButton", "В МЕНЮ", 52, new Vector2(440, 114));
+            BuilderUi.Center((RectTransform)cMenuBtn.transform, new Vector2(0.5f, 0.5f), new Vector2(0, -254), new Vector2(440, 114));
+            completeRoot.gameObject.SetActive(false);
+            overlay.gameObject.SetActive(false);
+
+            TutorialDirector director = canvas.gameObject.AddComponent<TutorialDirector>();
+            BuilderCore.SetRef(director, "overlayRoot", overlay.gameObject);
+            BuilderCore.SetRef(director, "dimTop", dimTop);
+            BuilderCore.SetRef(director, "dimBottom", dimBottom);
+            BuilderCore.SetRef(director, "dimLeft", dimLeft);
+            BuilderCore.SetRef(director, "dimRight", dimRight);
+            BuilderCore.SetRef(director, "highlightFrame", hl.rectTransform);
+            BuilderCore.SetRef(director, "pointerArrow", arrow.rectTransform);
+            BuilderCore.SetRef(director, "arenaTargetRing", ring.rectTransform);
+            BuilderCore.SetRef(director, "hintPanel", hintBg.rectTransform);
+            BuilderCore.SetRef(director, "hintText", hintText);
+            BuilderCore.SetRef(director, "nextButton", nextBtn);
+            BuilderCore.SetRef(director, "skipButton", skipBtn);
+            BuilderCore.SetRef(director, "completePanel", completeRoot.gameObject);
+            BuilderCore.SetRef(director, "completeMenuButton", cMenuBtn);
         }
 
         /// <summary>Слот картки 200x262: підсвітка, іконка у вікні, рамка, вартість, назва.</summary>

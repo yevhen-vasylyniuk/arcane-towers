@@ -117,7 +117,7 @@ namespace ArcaneTowers.EditorTools
             BuilderCore.SetRef(deckBuilder, "confirmButton", null);
             cardsPage.gameObject.SetActive(false);
 
-            // 3. Верхня панель (обидві вкладки): зліва профіль гравця, справа шестерня налаштувань
+            // 3. Верхня панель (обидві вкладки): зліва клікабельна плашка профілю, справа шестерня налаштувань
             RectTransform topBar = BuilderUi.Rect("TopBar", root);
             topBar.anchorMin = new Vector2(0, 1);
             topBar.anchorMax = new Vector2(1, 1);
@@ -125,9 +125,16 @@ namespace ArcaneTowers.EditorTools
             topBar.anchoredPosition = Vector2.zero;
             topBar.sizeDelta = new Vector2(0, 152);
 
-            Image profilePlate = BuilderUi.Img(topBar, "ProfilePlate", BuilderArt.Panel, Color.white, true);
+            Image profilePlate = BuilderUi.Img(topBar, "ProfilePlate", BuilderArt.Panel, Color.white, true, true);
             profilePlate.pixelsPerUnitMultiplier = 2.4f;
             BuilderUi.At(profilePlate.rectTransform, new Vector2(0, 1), new Vector2(24, -18), new Vector2(580, 118));
+            Button profileBtn = profilePlate.gameObject.AddComponent<Button>();
+            profileBtn.targetGraphic = profilePlate;
+            ColorBlock pcb = profileBtn.colors;
+            pcb.highlightedColor = new Color(1.06f, 1.06f, 1.12f, 1f);
+            pcb.pressedColor = new Color(0.82f, 0.82f, 0.9f, 1f);
+            profileBtn.colors = pcb;
+            DisableNav(profileBtn);
 
             RectTransform avatarBox = BuilderUi.Rect("Avatar", profilePlate.transform);
             BuilderUi.At(avatarBox, new Vector2(0, 0.5f), new Vector2(16, 0), new Vector2(92, 92));
@@ -166,59 +173,59 @@ namespace ArcaneTowers.EditorTools
             Button battleTab = MakeTabButton(tabBarRt, "TabBattleButton", "БІЙ", BuilderArt.IconBattle, 266f,
                 out battleSel, out battleContent, out battleLbl);
 
-            // 5. Панель налаштувань (попап): нікнейм, складність, гучність, "Як грати", "Вихід з гри", "Готово"
+            // 5. Вікно профілю (попап): аватар, нікнейм із олівцем, редагування та «ARCANE STATS» 2×2
+            ProfilePopupUI profilePopup = BuildProfilePopup(root);
+
+            // 6. Панель налаштувань (попап): складність, гучність, "Як грати", "Навчання", "Вихід з гри", "Готово"
             Image setRoot = BuilderUi.Img(root, "SettingsPanel", null, new Color(0.02f, 0.01f, 0.06f, 0.86f), false, true);
             BuilderUi.Stretch(setRoot.rectTransform);
             Image sp = BuilderUi.Img(setRoot.transform, "Panel", BuilderArt.Panel, Color.white, true, true);
             sp.pixelsPerUnitMultiplier = 1.2f;
-            BuilderUi.Center(sp.rectTransform, new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(960, 1460));
+            BuilderUi.Center(sp.rectTransform, new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(960, 1340));
 
             Text sTitle = BuilderUi.Txt(sp.transform, "Title", "НАЛАШТУВАННЯ", 68, BuilderUi.Gold);
             BuilderUi.Center(sTitle.rectTransform, top, new Vector2(0, -88), new Vector2(820, 92));
 
-            // Нікнейм
-            Text sNick = BuilderUi.Txt(sp.transform, "NicknameTitle", "Нікнейм", 44, Color.white);
-            BuilderUi.Center(sNick.rectTransform, top, new Vector2(0, -196), new Vector2(800, 58));
-            InputField nickInput = MakeInputField(sp.transform, "NicknameInput", "Введи нікнейм (3–14 символів)", new Vector2(780, 96));
-            BuilderUi.Center((RectTransform)nickInput.transform, top, new Vector2(0, -282), new Vector2(780, 96));
-
             // Складність
             Text sDiff = BuilderUi.Txt(sp.transform, "DifficultyTitle", "Складність", 44, Color.white);
-            BuilderUi.Center(sDiff.rectTransform, top, new Vector2(0, -406), new Vector2(800, 58));
+            BuilderUi.Center(sDiff.rectTransform, top, new Vector2(0, -196), new Vector2(800, 58));
             string[] names = { "Легко", "Нормально", "Важко" };
             List<Object> diffButtons = new List<Object>();
             for (int i = 0; i < 3; i++)
             {
                 Button b = BuilderUi.MakeButton(sp.transform, "Difficulty" + names[i], names[i], 34, new Vector2(276, 98));
-                BuilderUi.Center((RectTransform)b.transform, top, new Vector2((i - 1) * 284, -496), new Vector2(276, 98));
+                BuilderUi.Center((RectTransform)b.transform, top, new Vector2((i - 1) * 284, -284), new Vector2(276, 98));
                 diffButtons.Add(b);
             }
 
             // Гучність
             Text sVol = BuilderUi.Txt(sp.transform, "VolumeTitle", "Гучність", 44, Color.white);
-            BuilderUi.Center(sVol.rectTransform, top, new Vector2(0, -622), new Vector2(800, 58));
+            BuilderUi.Center(sVol.rectTransform, top, new Vector2(0, -408), new Vector2(800, 58));
             Slider musicSlider, sfxSlider;
             Text musicValue, sfxValue;
-            BuilderUi.MakeVolumeRow(sp.transform, "Music", "Музика", -710, 390, out musicSlider, out musicValue);
-            BuilderUi.MakeVolumeRow(sp.transform, "Sfx", "Ефекти", -800, 390, out sfxSlider, out sfxValue);
+            BuilderUi.MakeVolumeRow(sp.transform, "Music", "Музика", -496, 390, out musicSlider, out musicValue);
+            BuilderUi.MakeVolumeRow(sp.transform, "Sfx", "Ефекти", -586, 390, out sfxSlider, out sfxValue);
             VolumeSettingsUI volumeUi = setRoot.gameObject.AddComponent<VolumeSettingsUI>();
             BuilderCore.SetRef(volumeUi, "musicSlider", musicSlider);
             BuilderCore.SetRef(volumeUi, "sfxSlider", sfxSlider);
             BuilderCore.SetRef(volumeUi, "musicValueText", musicValue);
             BuilderCore.SetRef(volumeUi, "sfxValueText", sfxValue);
 
-            // Кнопки "Як грати" і "Вихід з гри" всередині налаштувань
-            Button howToBtn = BuilderUi.MakeButton(sp.transform, "HowToButton", "ЯК ГРАТИ", 48, new Vector2(680, 106));
-            BuilderUi.Center((RectTransform)howToBtn.transform, top, new Vector2(0, -952), new Vector2(680, 106));
+            // Кнопки "Як грати", "Навчання" і "Вихід з гри" всередині налаштувань
+            Button howToBtn = BuilderUi.MakeButton(sp.transform, "HowToButton", "ЯК ГРАТИ", 46, new Vector2(680, 102));
+            BuilderUi.Center((RectTransform)howToBtn.transform, top, new Vector2(0, -736), new Vector2(680, 102));
 
-            Button quitBtn = BuilderUi.MakeButton(sp.transform, "QuitButton", "ВИХІД З ГРИ", 48, new Vector2(680, 106));
-            BuilderUi.Center((RectTransform)quitBtn.transform, top, new Vector2(0, -1082), new Vector2(680, 106));
+            Button tutorialBtn = BuilderUi.MakeButton(sp.transform, "TutorialButton", "НАВЧАННЯ", 46, new Vector2(680, 102));
+            BuilderUi.Center((RectTransform)tutorialBtn.transform, top, new Vector2(0, -860), new Vector2(680, 102));
+
+            Button quitBtn = BuilderUi.MakeButton(sp.transform, "QuitButton", "ВИХІД З ГРИ", 46, new Vector2(680, 102));
+            BuilderUi.Center((RectTransform)quitBtn.transform, top, new Vector2(0, -984), new Vector2(680, 102));
             Image quitImg = quitBtn.GetComponent<Image>();
             if (quitImg != null) quitImg.color = new Color(1f, 0.72f, 0.72f, 1f);
 
             // Кнопка "Готово"
-            Button setClose = BuilderUi.MakeButton(sp.transform, "SettingsCloseButton", "ГОТОВО", 54, new Vector2(460, 114));
-            BuilderUi.Center((RectTransform)setClose.transform, bottom, new Vector2(0, 118), new Vector2(460, 114));
+            Button setClose = BuilderUi.MakeButton(sp.transform, "SettingsCloseButton", "ГОТОВО", 54, new Vector2(460, 112));
+            BuilderUi.Center((RectTransform)setClose.transform, bottom, new Vector2(0, 114), new Vector2(460, 112));
             setRoot.gameObject.SetActive(false);
 
             // 6. Панель "Як грати" (поверх налаштувань)
@@ -254,18 +261,164 @@ namespace ArcaneTowers.EditorTools
             BuilderCore.SetRef(menu, "playHintText", playHint);
             BuilderCore.SetRef(menu, "difficultyLabel", diffLabel);
             BuilderCore.SetRef(menu, "deckBuilder", deckBuilder);
+            BuilderCore.SetRef(menu, "profileButton", profileBtn);
             BuilderCore.SetRef(menu, "profileNameText", profileName);
             BuilderCore.SetRef(menu, "settingsButton", settingsBtn);
+            BuilderCore.SetRef(menu, "profilePopup", profilePopup);
             BuilderCore.SetRef(menu, "settingsPanel", setRoot.gameObject);
-            BuilderCore.SetRef(menu, "nicknameInput", nickInput);
             BuilderCore.SetRefArray(menu, "difficultyButtons", diffButtons);
             BuilderCore.SetRef(menu, "howToButton", howToBtn);
+            BuilderCore.SetRef(menu, "tutorialButton", tutorialBtn);
             BuilderCore.SetRef(menu, "quitButton", quitBtn);
             BuilderCore.SetRef(menu, "settingsCloseButton", setClose);
             BuilderCore.SetRef(menu, "howToPanel", howRoot.gameObject);
             BuilderCore.SetRef(menu, "howToCloseButton", howClose);
 
             EditorSceneManager.SaveScene(scene, ScenePath);
+        }
+
+        /// <summary>Будує модальне вікно профілю: аватар, нікнейм + олівець/редагування та сітка «ARCANE STATS» 2×2.</summary>
+        private static ProfilePopupUI BuildProfilePopup(Transform root)
+        {
+            Vector2 top = new Vector2(0.5f, 1f);
+            Vector2 bottom = new Vector2(0.5f, 0f);
+
+            Image popRoot = BuilderUi.Img(root, "ProfilePopup", null, new Color(0.02f, 0.01f, 0.06f, 0.86f), false, true);
+            BuilderUi.Stretch(popRoot.rectTransform);
+            Image panel = BuilderUi.Img(popRoot.transform, "Panel", BuilderArt.Panel, Color.white, true, true);
+            panel.pixelsPerUnitMultiplier = 1.2f;
+            BuilderUi.Center(panel.rectTransform, new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(960, 1420));
+
+            Text title = BuilderUi.Txt(panel.transform, "Title", "ПРОФІЛЬ", 68, BuilderUi.Gold);
+            BuilderUi.Center(title.rectTransform, top, new Vector2(0, -84), new Vector2(820, 90));
+
+            // Аватар зліва
+            RectTransform avatarBox = BuilderUi.Rect("ProfileAvatar", panel.transform);
+            BuilderUi.Center(avatarBox, top, new Vector2(-320, -252), new Vector2(168, 168));
+            Image avatarImg = BuilderUi.Img(avatarBox, "AvatarImage", BuilderArt.AvatarDefault, Color.white);
+            BuilderUi.Stretch(avatarImg.rectTransform, 10, 10, 10, 10);
+            Image avatarFrame = BuilderUi.Img(avatarBox, "AvatarFrame", BuilderArt.AvatarFrame, Color.white);
+            BuilderUi.Stretch(avatarFrame.rectTransform);
+
+            // Режим перегляду: нікнейм + кнопка-олівець
+            RectTransform viewRow = BuilderUi.Rect("NicknameViewRow", panel.transform);
+            BuilderUi.Center(viewRow, top, new Vector2(102, -252), new Vector2(620, 112));
+
+            Text nickText = BuilderUi.Txt(viewRow, "ProfilePopupNickname", PlayerProfile.DefaultNickname, 54, Color.white, TextAnchor.MiddleLeft, true);
+            nickText.resizeTextMinSize = 28;
+            BuilderUi.At(nickText.rectTransform, new Vector2(0, 0.5f), new Vector2(8, 0), new Vector2(488, 92));
+
+            Image editBg = BuilderUi.Img(viewRow, "EditNicknameButton", BuilderArt.Panel, Color.white, true, true);
+            editBg.pixelsPerUnitMultiplier = 2.4f;
+            BuilderUi.At(editBg.rectTransform, new Vector2(1, 0.5f), new Vector2(-8, 0), new Vector2(98, 98));
+            Image pencilImg = BuilderUi.Img(editBg.transform, "Icon", BuilderArt.IconPencil, Color.white);
+            pencilImg.preserveAspect = true;
+            BuilderUi.Stretch(pencilImg.rectTransform, 20, 20, 20, 20);
+            Button editBtn = editBg.gameObject.AddComponent<Button>();
+            editBtn.targetGraphic = editBg;
+            DisableNav(editBtn);
+
+            // Режим редагування: InputField + кнопка «ЗБЕРЕГТИ» + помилка знизу
+            RectTransform editRow = BuilderUi.Rect("NicknameEditRow", panel.transform);
+            BuilderUi.Center(editRow, top, new Vector2(102, -252), new Vector2(620, 168));
+
+            InputField nickInput = MakeInputField(editRow, "NicknameEditInput", "3–14 символів", new Vector2(360, 92));
+            BuilderUi.At((RectTransform)nickInput.transform, new Vector2(0, 1), new Vector2(0, -14), new Vector2(360, 92));
+
+            Button saveBtn = BuilderUi.MakeButton(editRow, "SaveNicknameButton", "ЗБЕРЕГТИ", 32, new Vector2(248, 92));
+            BuilderUi.At((RectTransform)saveBtn.transform, new Vector2(1, 1), new Vector2(0, -14), new Vector2(248, 92));
+            Text saveLbl = saveBtn.GetComponentInChildren<Text>();
+            if (saveLbl != null)
+            {
+                saveLbl.resizeTextMinSize = 18;
+                BuilderUi.Stretch(saveLbl.rectTransform, 34, 8, 34, 8);
+            }
+            DisableNav(saveBtn);
+
+            Text errText = BuilderUi.Txt(editRow, "NicknameErrorText", "", 28, new Color(1f, 0.5f, 0.45f), TextAnchor.MiddleLeft, true, false);
+            errText.resizeTextMinSize = 18;
+            BuilderUi.At(errText.rectTransform, new Vector2(0, 0), new Vector2(6, 6), new Vector2(608, 48));
+            errText.gameObject.SetActive(false);
+            editRow.gameObject.SetActive(false);
+
+            // Роздільник + заголовок ARCANE STATS
+            Image div = BuilderUi.Img(panel.transform, "StatsDivider", BuilderArt.WhiteSquare, new Color(1f, 0.85f, 0.3f, 0.35f));
+            BuilderUi.Center(div.rectTransform, top, new Vector2(0, -392), new Vector2(840, 3));
+
+            Text statsHeader = BuilderUi.Txt(panel.transform, "StatsHeader", "ARCANE STATS", 54, BuilderUi.Gold);
+            BuilderUi.Center(statsHeader.rectTransform, top, new Vector2(0, -456), new Vector2(820, 74));
+
+            // Сітка 2×2 плиток статистики
+            RectTransform grid = BuilderUi.Rect("StatsGrid", panel.transform);
+            BuilderUi.Center(grid, top, new Vector2(0, -836), new Vector2(860, 616));
+            GridLayoutGroup glg = grid.gameObject.AddComponent<GridLayoutGroup>();
+            glg.cellSize = new Vector2(412, 292);
+            glg.spacing = new Vector2(36, 32);
+            glg.constraint = GridLayoutGroup.Constraint.FixedColumnCount;
+            glg.constraintCount = 2;
+            glg.childAlignment = TextAnchor.UpperCenter;
+
+            Text cardsVal, winsVal, battlesSub, starsVal, streakVal;
+            Text ignoredSub;
+            MakeStatTile(grid, "StatTileCards", BuilderArt.StatCards, "6 / 8", null, "Відкрито карт", BuilderUi.Gold, out cardsVal, out ignoredSub);
+            MakeStatTile(grid, "StatTileWins", BuilderArt.StatWins, "0", "з 0 боїв", "Перемог у боях", Color.white, out winsVal, out battlesSub);
+            MakeStatTile(grid, "StatTileStars", BuilderArt.StatStars, "0", null, "Перемог на 3 зірки", BuilderUi.Gold, out starsVal, out ignoredSub);
+            MakeStatTile(grid, "StatTileStreak", BuilderArt.StatStreak, "0", null, "Найдовша серія перемог", new Color(1f, 0.72f, 0.32f), out streakVal, out ignoredSub);
+
+            Button closeBtn = BuilderUi.MakeButton(panel.transform, "ProfileCloseButton", "ЗАКРИТИ", 52, new Vector2(440, 112));
+            BuilderUi.Center((RectTransform)closeBtn.transform, bottom, new Vector2(0, 108), new Vector2(440, 112));
+            DisableNav(closeBtn);
+
+            ProfilePopupUI popup = popRoot.gameObject.AddComponent<ProfilePopupUI>();
+            BuilderCore.SetRef(popup, "config", BuilderData.Config);
+            BuilderCore.SetRef(popup, "rootPanel", popRoot.gameObject);
+            BuilderCore.SetRef(popup, "viewRow", viewRow.gameObject);
+            BuilderCore.SetRef(popup, "nicknameText", nickText);
+            BuilderCore.SetRef(popup, "editButton", editBtn);
+            BuilderCore.SetRef(popup, "editRow", editRow.gameObject);
+            BuilderCore.SetRef(popup, "nicknameInput", nickInput);
+            BuilderCore.SetRef(popup, "saveButton", saveBtn);
+            BuilderCore.SetRef(popup, "errorText", errText);
+            BuilderCore.SetRef(popup, "closeButton", closeBtn);
+            BuilderCore.SetRef(popup, "cardsValueText", cardsVal);
+            BuilderCore.SetRef(popup, "winsValueText", winsVal);
+            BuilderCore.SetRef(popup, "battlesSubText", battlesSub);
+            BuilderCore.SetRef(popup, "threeStarValueText", starsVal);
+            BuilderCore.SetRef(popup, "streakValueText", streakVal);
+
+            popRoot.gameObject.SetActive(false);
+            return popup;
+        }
+
+        /// <summary>Одна плитка статистики (412×292): іконка, велике число, опційний підрядок і підпис.</summary>
+        private static void MakeStatTile(Transform parent, string name, Sprite iconSprite, string initialValue, string initialSub,
+            string caption, Color valueColor, out Text valueText, out Text subText)
+        {
+            Vector2 top = new Vector2(0.5f, 1f);
+            Image bg = BuilderUi.Img(parent, name, BuilderArt.Panel, new Color(0.84f, 0.86f, 0.96f, 1f), true);
+            bg.pixelsPerUnitMultiplier = 2.4f;
+
+            Image icon = BuilderUi.Img(bg.transform, "Icon", iconSprite, Color.white);
+            icon.preserveAspect = true;
+            BuilderUi.Center(icon.rectTransform, top, new Vector2(0, -56), new Vector2(84, 84));
+
+            float valueY = initialSub != null ? -136f : -148f;
+            valueText = BuilderUi.Txt(bg.transform, "Value", initialValue, 62, valueColor, TextAnchor.MiddleCenter, true);
+            valueText.resizeTextMinSize = 32;
+            BuilderUi.Center(valueText.rectTransform, top, new Vector2(0, valueY), new Vector2(360, 68));
+
+            subText = null;
+            if (initialSub != null)
+            {
+                subText = BuilderUi.Txt(bg.transform, "Subtext", initialSub, 26, new Color(0.76f, 0.8f, 0.94f), TextAnchor.MiddleCenter, true, false);
+                subText.fontStyle = FontStyle.Normal;
+                subText.resizeTextMinSize = 18;
+                BuilderUi.Center(subText.rectTransform, top, new Vector2(0, -190), new Vector2(360, 36));
+            }
+
+            Text cap = BuilderUi.Txt(bg.transform, "Caption", caption, 30, new Color(0.9f, 0.92f, 1f), TextAnchor.MiddleCenter, true, false);
+            cap.resizeTextMinSize = 18;
+            BuilderUi.Center(cap.rectTransform, top, new Vector2(0, -242), new Vector2(376, 62));
         }
 
         /// <summary>Створює одну кнопку нижньої панелі вкладок (підсвітка, іконка, підпис).</summary>

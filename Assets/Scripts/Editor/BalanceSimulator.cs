@@ -48,6 +48,7 @@ namespace ArcaneTowers.EditorTools
         private static GameManager previousManager;
         private static GameManager currentManager;
         private static double startedAt;
+        private static PlayerStats.Snapshot statsBefore;
         private static readonly List<MatchRecord> records = new List<MatchRecord>();
         private static readonly Dictionary<CardData, CardStat> cardStats = new Dictionary<CardData, CardStat>();
         private static readonly List<string> errors = new List<string>();
@@ -116,6 +117,9 @@ namespace ArcaneTowers.EditorTools
         {
             if (GameManager.Instance == null) return;
             startedAt = EditorApplication.timeSinceStartup;
+            statsBefore = PlayerStats.CaptureSnapshot();
+            MatchSettings.IsSimulator = true;
+            MatchSettings.IsTutorial = false;
             records.Clear();
             cardStats.Clear();
             errors.Clear();
@@ -189,6 +193,22 @@ namespace ArcaneTowers.EditorTools
         {
             Application.logMessageReceived -= OnLog;
             Time.captureDeltaTime = 0f;
+            MatchSettings.IsSimulator = false;
+
+            PlayerStats.Snapshot after = PlayerStats.CaptureSnapshot();
+            if (after.battlesPlayed != statsBefore.battlesPlayed
+                || after.wins != statsBefore.wins
+                || after.threeStarWins != statsBefore.threeStarWins
+                || after.currentStreak != statsBefore.currentStreak
+                || after.bestStreak != statsBefore.bestStreak)
+            {
+                errors.Add("PlayerStats змінився під час симуляції балансу!");
+            }
+            else
+            {
+                Debug.Log("[Sim] PlayerStats unchanged OK (battles=" + after.battlesPlayed + ", wins=" + after.wins + ")");
+            }
+
             WriteReport();
             phase = Phase.Done;
             EditorApplication.ExitPlaymode();

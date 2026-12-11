@@ -14,5 +14,11 @@ namespace ArcaneTowers
 
         /// <summary>Колода гравця. Якщо null — береться GameConfig.defaultDeck.</summary>
         public static List<CardData> PlayerDeck;
+
+        /// <summary>Чи запускати наступну сцену Arena в режимі навчання.</summary>
+        public static bool IsTutorial;
+
+        /// <summary>Прапорець редакторної симуляції балансу (щоб не записувати статистику гравця).</summary>
+        public static bool IsSimulator;
     }
 }

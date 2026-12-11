@@ -27,6 +27,12 @@ namespace ArcaneTowers
         /// <summary>Чи триває остання хвилина (енергія x2).</summary>
         public bool IsLastMinute { get; private set; }
         public MatchResult Result { get; private set; } = MatchResult.None;
+        /// <summary>Зірки гравця (0–3): по 1 за знищену ворожу вежу, усі 3 за фортецю.</summary>
+        public int PlayerStars { get; private set; }
+        /// <summary>Карти, що щойно відкрились після завершення цього матчу.</summary>
+        public IReadOnlyList<CardData> NewlyUnlockedCards { get; private set; } = Array.Empty<CardData>();
+        /// <summary>Чи йде зараз навчальний бій.</summary>
+        public bool IsTutorial => MatchSettings.IsTutorial;
         public MatchStats Stats { get; private set; }
         /// <summary>Скільки секунд залишилось до початку бою.</summary>
         public float CountdownLeft { get; private set; }
@@ -66,6 +72,21 @@ namespace ArcaneTowers
             SubscribeTowers(Team.Player);
             SubscribeTowers(Team.Enemy);
 
+            if (MatchSettings.IsTutorial)
+            {
+                if (ai != null) ai.enabled = false;
+                if (arena != null)
+                {
+                    Tower[] playerBuildings = arena.GetBuildings(Team.Player);
+                    for (int i = 0; i < playerBuildings.Length; i++)
+                        if (playerBuildings[i] != null && playerBuildings[i].Health != null)
+                            playerBuildings[i].Health.Invulnerable = true;
+                }
+                CountdownLeft = 0f;
+                SetState(MatchState.Playing);
+                return;
+            }
+
             lastCountdownTick = Mathf.CeilToInt(CountdownLeft);
             if (lastCountdownTick > 0) AudioManager.Play(SfxId.Countdown, 0f);
             SetState(MatchState.Countdown);
@@ -81,13 +102,33 @@ namespace ArcaneTowers
             if (Instance == this) Instance = null;
         }
 
-        /// <summary>Готує колоди: гравець — з MatchSettings, суперник — за складністю.</summary>
+        /// <summary>Готує колоди: гравець — з MatchSettings (з урахуванням відкритих карт), суперник — за складністю.</summary>
         private void InitSides()
         {
-            List<CardData> playerDeck = MatchSettings.PlayerDeck;
-            string reason;
-            if (playerDeck == null || !config.IsDeckValid(playerDeck, out reason))
-                playerDeck = new List<CardData>(config.defaultDeck);
+            if (MatchSettings.IsTutorial)
+            {
+                List<CardData> tutorialDeck = BuildTutorialDeck();
+                if (playerSide != null)
+                {
+                    playerSide.Init(config, tutorialDeck, false);
+                    if (playerSide.Energy != null) playerSide.Energy.FillToMax();
+                }
+                if (enemySide != null) enemySide.Init(config, config.defaultDeck, false);
+                return;
+            }
+
+            List<CardData> playerDeck;
+            if (MatchSettings.IsSimulator)
+            {
+                string reason;
+                playerDeck = MatchSettings.PlayerDeck;
+                if (playerDeck == null || !config.IsDeckValid(playerDeck, out reason))
+                    playerDeck = new List<CardData>(config.defaultDeck);
+            }
+            else
+            {
+                playerDeck = CardUnlocks.GetValidUnlockedDeck(config, MatchSettings.PlayerDeck);
+            }
 
             List<CardData> enemyDeck;
             if (MatchSettings.Difficulty == Difficulty.Easy) enemyDeck = new List<CardData>(config.defaultDeck);
@@ -95,6 +136,28 @@ namespace ArcaneTowers
 
             if (playerSide != null) playerSide.Init(config, playerDeck, true);
             if (enemySide != null) enemySide.Init(config, enemyDeck, true);
+        }
+
+        /// <summary>Фіксована рука для навчання: Лицар, Чарострілець, Метеор, Фенікс (+ запас у черзі).</summary>
+        private List<CardData> BuildTutorialDeck()
+        {
+            string[] order = { "knight", "archer", "meteor", "drake", "knight", "archer" };
+            List<CardData> deck = new List<CardData>();
+            for (int i = 0; i < order.Length; i++)
+            {
+                CardData c = FindCard(order[i]);
+                if (c != null) deck.Add(c);
+            }
+            if (deck.Count < config.handSize) return new List<CardData>(config.defaultDeck);
+            return deck;
+        }
+
+        private CardData FindCard(string id)
+        {
+            if (config == null || config.allCards == null) return null;
+            for (int i = 0; i < config.allCards.Length; i++)
+                if (config.allCards[i] != null && config.allCards[i].id == id) return config.allCards[i];
+            return null;
         }
 
         /// <summary>Випадкова коректна колода з усіх карт; якщо не вийшло — стандартна.</summary>
@@ -156,6 +219,7 @@ namespace ArcaneTowers
         /// <summary>Таймер бою, вхід в останню хвилину та завершення за часом.</summary>
         private void UpdatePlaying()
         {
+            if (MatchSettings.IsTutorial) return;
             TimeLeft -= Time.deltaTime;
 
             if (!IsLastMinute && TimeLeft <= config.lastMinuteDuration)
@@ -232,11 +296,40 @@ namespace ArcaneTowers
             return sum;
         }
 
-        /// <summary>Завершує матч: стан Finished, звук результату, подія MatchEnded.</summary>
+        /// <summary>Рахує зірки (0–3) для команди: 3 за знищену ворожу фортецю, інакше кількість знищених ворожих веж.</summary>
+        public int CalculateStars(Team scorer)
+        {
+            if (arena == null) return 0;
+            Team target = scorer.Opponent();
+            Tower fortress = arena.GetFortress(target);
+            if (fortress != null && fortress.IsDestroyed) return 3;
+
+            int stars = 0;
+            Tower left = arena.GetLaneTower(target, Lane.Left);
+            Tower right = arena.GetLaneTower(target, Lane.Right);
+            if (left != null && left.IsDestroyed) stars++;
+            if (right != null && right.IsDestroyed) stars++;
+            return stars;
+        }
+
+        /// <summary>Завершує матч: стан Finished, зірки, статистика гравця, звук результату, подія MatchEnded.</summary>
         private void FinishMatch(MatchResult result)
         {
             if (State == MatchState.Finished) return;
             Result = result;
+            PlayerStars = CalculateStars(Team.Player);
+
+            if (!MatchSettings.IsTutorial && !MatchSettings.IsSimulator)
+            {
+                int winsBefore = PlayerStats.Wins;
+                PlayerStats.RecordMatch(result, PlayerStars);
+                NewlyUnlockedCards = CardUnlocks.GetNewlyUnlocked(config, winsBefore, PlayerStats.Wins);
+            }
+            else
+            {
+                NewlyUnlockedCards = Array.Empty<CardData>();
+            }
+
             SetState(MatchState.Finished);
 
             if (AudioManager.Instance != null) AudioManager.Instance.SetIntense(false);

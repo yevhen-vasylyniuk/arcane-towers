@@ -7,10 +7,12 @@ using UnityEngine.UI;
 namespace ArcaneTowers.EditorTools
 {
     /// <summary>
-    /// Знімки екрана через режим гри: сцена відкривається, редактор входить у Play Mode (потрібно, бо Awake веж,
-    /// UI і юнітів працює лише в Play), камера рендериться в RenderTexture 1080x1920 і зберігається PNG
-    /// у Docs/Screenshots. Стан між перезавантаженнями доменів тримається в SessionState.
-    /// Знімки: loading, menu, menu_cards, menu_settings, menu_howto, arena, arena_volume, arena_result.
+    /// Знімки екрана та автоматична перевірка сцен і навчання в Play Mode (1080×1920):
+    /// 0: Loading (знімок loading + переходи Loading -> MainMenu OK і MainMenu -> Arena OK),
+    /// 1: MainMenu (menu, menu_cards_locked, menu_cards, menu_profile, menu_profile_edit, menu_settings, menu_howto),
+    /// 2: Arena звичайний матч (arena, arena_phoenix, arena_volume, arena_result із зірками та розблокуванням),
+    /// 3: Arena навчальний бій від кроку 1 до «Навчання пройдено!» (tutorial_step2, tutorial_step4, лог TUTORIAL OK).
+    /// Після завершення відновлює початкові значення PlayerStats і tutorial_done.
     /// </summary>
     [InitializeOnLoad]
     public static class BuilderScreenshots
@@ -20,20 +22,49 @@ namespace ArcaneTowers.EditorTools
         private const string KSub = "ArcaneCap.sub";
         private const string KT0 = "ArcaneCap.t0";
         private const string KStart = "ArcaneCap.start";
+        private const string KSavedB = "ArcaneCap.sb";
+        private const string KSavedW = "ArcaneCap.sw";
+        private const string KSavedS = "ArcaneCap.ss";
+        private const string KSavedC = "ArcaneCap.sc";
+        private const string KSavedBest = "ArcaneCap.sbest";
+        private const string KSavedTut = "ArcaneCap.stut";
+        private const string KTutWait = "ArcaneCap.tw";
         private const string OutDir = "Docs/Screenshots";
-        private const double Watchdog = 420.0;
+        private const double Watchdog = 480.0;
+
+        private static PlayerStats.Snapshot tutorialStatsBefore;
 
         static BuilderScreenshots()
         {
             EditorApplication.update += Tick;
         }
 
-        /// <summary>Запускає серію знімків (завантаження, меню, потім арена).</summary>
+        /// <summary>Виставляє статичні прапорці MatchSettings одразу після перезавантаження домену перед Awake сцени.</summary>
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.BeforeSceneLoad)]
+        private static void ApplyJobFlagsBeforeSceneLoad()
+        {
+            int job = SessionState.GetInt(KJob, -1);
+            if (job < 0) return;
+            MatchSettings.IsSimulator = false;
+            MatchSettings.IsTutorial = (job == 3);
+        }
+
+        /// <summary>Запускає серію знімків і перевірку навчання.</summary>
         public static void Start()
         {
             if (!File.Exists(BuilderLoadingScene.ScenePath) || !File.Exists(BuilderMenuScene.ScenePath) || !File.Exists(BuilderArenaScene.ScenePath))
                 ArcaneTowersBuilder.BuildAll();
             Directory.CreateDirectory(OutDir);
+
+            // Зберігаємо реальну статистику й прапорець навчання, щоб повернути їх після знімків.
+            PlayerStats.Snapshot snap = PlayerStats.CaptureSnapshot();
+            SessionState.SetInt(KSavedB, snap.battlesPlayed);
+            SessionState.SetInt(KSavedW, snap.wins);
+            SessionState.SetInt(KSavedS, snap.threeStarWins);
+            SessionState.SetInt(KSavedC, snap.currentStreak);
+            SessionState.SetInt(KSavedBest, snap.bestStreak);
+            SessionState.SetInt(KSavedTut, TutorialDirector.IsTutorialDone ? 1 : 0);
+
             SessionState.SetInt(KJob, 0);
             SessionState.SetInt(KStep, 0);
             SessionState.SetInt(KSub, 0);
@@ -43,6 +74,21 @@ namespace ArcaneTowers.EditorTools
 
         private static float Now() { return (float)EditorApplication.timeSinceStartup; }
 
+        private static void RestorePlayerPrefs()
+        {
+            PlayerStats.ApplySnapshot(new PlayerStats.Snapshot
+            {
+                battlesPlayed = SessionState.GetInt(KSavedB, 0),
+                wins = SessionState.GetInt(KSavedW, 0),
+                threeStarWins = SessionState.GetInt(KSavedS, 0),
+                currentStreak = SessionState.GetInt(KSavedC, 0),
+                bestStreak = SessionState.GetInt(KSavedBest, 0)
+            });
+            TutorialDirector.SetTutorialDone(SessionState.GetInt(KSavedTut, 0) != 0);
+            MatchSettings.IsTutorial = false;
+            MatchSettings.IsSimulator = false;
+        }
+
         private static void Tick()
         {
             int job = SessionState.GetInt(KJob, -1);
@@ -51,6 +97,7 @@ namespace ArcaneTowers.EditorTools
             if (Now() - SessionState.GetFloat(KStart, 0f) > Watchdog)
             {
                 Debug.LogError("[Capture] перевищено ліміт часу");
+                RestorePlayerPrefs();
                 SessionState.SetInt(KJob, -1);
                 EditorApplication.Exit(2);
                 return;
@@ -65,6 +112,34 @@ namespace ArcaneTowers.EditorTools
                     string path = job == 0 ? BuilderLoadingScene.ScenePath
                                 : job == 1 ? BuilderMenuScene.ScenePath
                                            : BuilderArenaScene.ScenePath;
+
+                    // Налаштування перед входом у Play Mode для кожної сцени.
+                    if (job == 0)
+                    {
+                        MatchSettings.IsTutorial = false;
+                        MatchSettings.IsSimulator = false;
+                    }
+                    else if (job == 1)
+                    {
+                        MatchSettings.IsTutorial = false;
+                        MatchSettings.IsSimulator = false;
+                        PlayerStats.ApplySnapshot(new PlayerStats.Snapshot());
+                        TutorialDirector.SetTutorialDone(true);
+                    }
+                    else if (job == 2)
+                    {
+                        MatchSettings.IsTutorial = false;
+                        MatchSettings.IsSimulator = false;
+                        // 0 перемог на старті арени, щоб перемога в 3 зірки ще й показала «Нова карта: Кістяки!».
+                        PlayerStats.ApplySnapshot(new PlayerStats.Snapshot());
+                    }
+                    else if (job == 3)
+                    {
+                        MatchSettings.IsTutorial = true;
+                        MatchSettings.IsSimulator = false;
+                        TutorialDirector.SetTutorialDone(false);
+                    }
+
                     EditorSceneManager.OpenScene(path, OpenSceneMode.Single);
                     SessionState.SetInt(KStep, 1);
                     SessionState.SetInt(KSub, 0);
@@ -74,8 +149,9 @@ namespace ArcaneTowers.EditorTools
                 {
                     job++;
                     SessionState.SetInt(KStep, 0);
-                    if (job >= 3)
+                    if (job >= 4)
                     {
+                        RestorePlayerPrefs();
                         SessionState.SetInt(KJob, -1);
                         Debug.Log("[Capture] готово");
                         EditorApplication.Exit(0);
@@ -88,8 +164,10 @@ namespace ArcaneTowers.EditorTools
             // Play Mode.
             if (step == 1)
             {
+                if (job == 3) tutorialStatsBefore = PlayerStats.CaptureSnapshot();
                 SessionState.SetInt(KStep, 2);
                 SessionState.SetFloat(KT0, Now());
+                SessionState.SetFloat(KTutWait, Now());
                 FixCanvasScale();
                 return;
             }
@@ -99,7 +177,8 @@ namespace ArcaneTowers.EditorTools
             int sub = SessionState.GetInt(KSub, 0);
             bool done = job == 0 ? LoadingScript(e, ref sub)
                       : job == 1 ? MenuScript(e, ref sub)
-                                 : ArenaScript(e, ref sub);
+                      : job == 2 ? ArenaScript(e, ref sub)
+                                 : TutorialScript(e, ref sub);
             SessionState.SetInt(KSub, sub);
             if (done)
             {
@@ -126,6 +205,7 @@ namespace ArcaneTowers.EditorTools
                     if (active == "MainMenu")
                     {
                         Debug.Log("[Capture] перехід Loading -> MainMenu OK за " + e.ToString("0.0") + " с");
+                        MatchSettings.IsTutorial = false;
                         SceneLoader.Load("Arena");
                         sub = 2;
                     }
@@ -148,7 +228,7 @@ namespace ArcaneTowers.EditorTools
             switch (sub)
             {
                 case 0:
-                    if (e > 1.5f)
+                    if (e > 1.2f)
                     {
                         Shot("menu");
                         Click("TabCardsButton");
@@ -156,26 +236,60 @@ namespace ArcaneTowers.EditorTools
                     }
                     break;
                 case 1:
-                    if (e > 2.5f)
+                    if (e > 2.0f)
                     {
-                        Shot("menu_cards");
-                        Click("TabBattleButton");
-                        Click("SettingsButton");
-                        Click("DifficultyВажко");
+                        // 0 перемог: Кістяки та Крижаний шторм заблоковані.
+                        Shot("menu_cards_locked");
+                        PlayerStats.ApplySnapshot(new PlayerStats.Snapshot
+                        {
+                            battlesPlayed = 12,
+                            wins = 7,
+                            threeStarWins = 4,
+                            currentStreak = 3,
+                            bestStreak = 5
+                        });
                         sub = 2;
                     }
                     break;
                 case 2:
-                    if (e > 3.5f)
+                    if (e > 2.6f)
                     {
-                        Shot("menu_settings");
-                        Click("DifficultyНормально");
-                        Click("HowToButton");
+                        // 7 перемог: усі 8 карт відкриті.
+                        Shot("menu_cards");
+                        Click("TabBattleButton");
+                        Click("ProfilePlate");
                         sub = 3;
                     }
                     break;
                 case 3:
-                    if (e > 4.5f)
+                    if (e > 3.3f)
+                    {
+                        Shot("menu_profile");
+                        Click("EditNicknameButton");
+                        sub = 4;
+                    }
+                    break;
+                case 4:
+                    if (e > 3.9f)
+                    {
+                        Shot("menu_profile_edit");
+                        Click("ProfileCloseButton");
+                        Click("SettingsButton");
+                        Click("DifficultyВажко");
+                        sub = 5;
+                    }
+                    break;
+                case 5:
+                    if (e > 4.6f)
+                    {
+                        Shot("menu_settings");
+                        Click("DifficultyНормально");
+                        Click("HowToButton");
+                        sub = 6;
+                    }
+                    break;
+                case 6:
+                    if (e > 5.3f)
                     {
                         Shot("menu_howto");
                         Click("HowToCloseButton");
@@ -237,6 +351,149 @@ namespace ArcaneTowers.EditorTools
                     break;
             }
             return false;
+        }
+
+        /// <summary>
+        /// Повний скриптовий прогін навчального бою від кроку 1 до вікна «Навчання пройдено!»,
+        /// знімки tutorial_step2.png і tutorial_step4.png, перевірка tutorial_done і незмінності PlayerStats.
+        /// </summary>
+        private static bool TutorialScript(float e, ref int sub)
+        {
+            TutorialDirector tut = TutorialDirector.Instance;
+            GameManager gm = GameManager.Instance;
+            if (tut == null || gm == null)
+            {
+                if (e > 5f) { Debug.LogError("[TutorialTest] TutorialDirector або GameManager відсутній"); return true; }
+                return false;
+            }
+
+            float waitElapsed = Now() - SessionState.GetFloat(KTutWait, Now());
+            switch (sub)
+            {
+                case 0: // Крок 1 (енергія): чекаємо 0.5 с і тиснемо «ДАЛІ»
+                    if (e > 0.6f && tut.CurrentStep == TutorialStep.EnergyIntro)
+                    {
+                        Click("TutorialNextButton");
+                        SessionState.SetFloat(KTutWait, Now());
+                        sub = 1;
+                    }
+                    break;
+
+                case 1: // Крок 2 (Лицар): робимо знімок tutorial_step2, граємо Лицаря на ліву лінію
+                    if (waitElapsed > 0.5f && tut.CurrentStep == TutorialStep.PlayKnight)
+                    {
+                        Shot("tutorial_step2");
+                        int slot = FindCardSlot(gm, "knight");
+                        if (!gm.PlayerSide.TryPlayCard(slot, new Vector2(-3f, -1.8f)))
+                            Debug.LogError("[TutorialTest] Не вдалося зіграти Рунного лицаря на кроці 2");
+                        SessionState.SetFloat(KTutWait, Now());
+                        sub = 2;
+                    }
+                    break;
+
+                case 2: // Крок 3 (Чарострілець): граємо позаду лицаря
+                    if (waitElapsed > 0.6f && tut.CurrentStep == TutorialStep.PlayArcher)
+                    {
+                        int slot = FindCardSlot(gm, "archer");
+                        if (!gm.PlayerSide.TryPlayCard(slot, new Vector2(-3f, -2.5f)))
+                            Debug.LogError("[TutorialTest] Не вдалося зіграти Чарострільця на кроці 3");
+                        SessionState.SetFloat(KTutWait, Now());
+                        sub = 3;
+                    }
+                    break;
+
+                case 3: // Крок 4 (Метеор): знімок tutorial_step4, кидаємо Метеор на групу ворогів
+                    if (waitElapsed > 0.6f && tut.CurrentStep == TutorialStep.CastMeteor)
+                    {
+                        Shot("tutorial_step4");
+                        int slot = FindCardSlot(gm, "meteor");
+                        if (!gm.PlayerSide.TryPlayCard(slot, tut.MeteorTargetWorld))
+                            Debug.LogError("[TutorialTest] Не вдалося кинути Метеор на кроці 4");
+                        SessionState.SetFloat(KTutWait, Now());
+                        sub = 4;
+                    }
+                    break;
+
+                case 4: // Крок 5 (Фенікс): запускаємо Фенікса в бік ворожої вежі
+                    if (waitElapsed > 0.6f && tut.CurrentStep == TutorialStep.PlayPhoenix)
+                    {
+                        int slot = FindCardSlot(gm, "drake");
+                        if (!gm.PlayerSide.TryPlayCard(slot, new Vector2(-3f, 0.2f)))
+                            Debug.LogError("[TutorialTest] Не вдалося зіграти Фенікса на кроці 5");
+                        SessionState.SetFloat(KTutWait, Now());
+                        sub = 5;
+                    }
+                    break;
+
+                case 5: // Чекаємо знищення ворожої вежі й появу повідомлення про 1 зірку
+                    if (tut.CurrentStep == TutorialStep.TowerDestroyed)
+                    {
+                        Click("TutorialNextButton");
+                        SessionState.SetFloat(KTutWait, Now());
+                        sub = 6;
+                    }
+                    else if (waitElapsed > 35f)
+                    {
+                        Debug.LogError("[TutorialTest] Таймаут очікування знищення ворожої вежі на кроці 5");
+                        return true;
+                    }
+                    break;
+
+                case 6: // Крок 6 (Фортеця): добиваємо ворожу фортецю військами й закляттями
+                    if (tut.CurrentStep == TutorialStep.DestroyFortress && waitElapsed > 0.5f)
+                    {
+                        Tower ef = ArenaLayout.Instance != null ? ArenaLayout.Instance.GetFortress(Team.Enemy) : null;
+                        if (ef != null && !ef.IsDestroyed)
+                        {
+                            int meteor = FindCardSlot(gm, "meteor");
+                            if (meteor >= 0) gm.PlayerSide.TryPlayCard(meteor, ef.transform.position);
+                            int phoenix = FindCardSlot(gm, "drake");
+                            if (phoenix >= 0) gm.PlayerSide.TryPlayCard(phoenix, new Vector2(-1.2f, 0.2f));
+                            int knight = FindCardSlot(gm, "knight");
+                            if (knight >= 0) gm.PlayerSide.TryPlayCard(knight, new Vector2(-2.2f, 0.1f));
+                            int archer = FindCardSlot(gm, "archer");
+                            if (archer >= 0) gm.PlayerSide.TryPlayCard(archer, new Vector2(-2.2f, -0.4f));
+                        }
+                        SessionState.SetFloat(KTutWait, Now());
+                        sub = 7;
+                    }
+                    break;
+
+                case 7: // Чекаємо фінальний попап «Навчання пройдено!»
+                    if (tut.CurrentStep == TutorialStep.Completed && tut.IsCompletePanelVisible)
+                    {
+                        PlayerStats.Snapshot after = PlayerStats.CaptureSnapshot();
+                        bool statsSame = after.battlesPlayed == tutorialStatsBefore.battlesPlayed
+                            && after.wins == tutorialStatsBefore.wins
+                            && after.threeStarWins == tutorialStatsBefore.threeStarWins
+                            && after.currentStreak == tutorialStatsBefore.currentStreak
+                            && after.bestStreak == tutorialStatsBefore.bestStreak;
+
+                        if (!TutorialDirector.IsTutorialDone)
+                            Debug.LogError("[TutorialTest] tutorial_done не встановлено після завершення навчання");
+                        else if (!statsSame)
+                            Debug.LogError("[TutorialTest] PlayerStats змінився під час навчання!");
+                        else
+                            Debug.Log("TUTORIAL OK");
+                        return true;
+                    }
+                    if (waitElapsed > 40f)
+                    {
+                        Debug.LogError("[TutorialTest] Таймаут очікування фінального вікна навчання (крок=" + tut.CurrentStep + ")");
+                        return true;
+                    }
+                    break;
+            }
+            return false;
+        }
+
+        private static int FindCardSlot(GameManager gm, string cardId)
+        {
+            if (gm == null || gm.PlayerSide == null || gm.PlayerSide.Cards == null) return -1;
+            var hand = gm.PlayerSide.Cards.Hand;
+            for (int i = 0; i < hand.Count; i++)
+                if (hand[i] != null && hand[i].id == cardId) return i;
+            return -1;
         }
 
         /// <summary>Створює Фенікса й одразу доводить до першої смерті, щоб на полі з'явилось яйце для знімка.</summary>

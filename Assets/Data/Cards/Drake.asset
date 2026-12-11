@@ -18,6 +18,7 @@ MonoBehaviour:
   icon: {fileID: 21300000, guid: dc04e7ab247264eeba51801b8852be46, type: 3}
   cost: 4
   type: 0
+  winsToUnlock: 0
   unit: {fileID: 11400000, guid: cf230a6e682b94f9cb96ffbf4eff8cd8, type: 2}
   spawnCount: 1
   spellType: 0

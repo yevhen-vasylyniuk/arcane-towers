@@ -83,6 +83,7 @@ namespace ArcaneTowers
         /// <summary>Щокадру (лише під час бою): за таймером викликає прийняття рішення.</summary>
         private void Update()
         {
+            if (MatchSettings.IsTutorial) return;
             GameManager gm = GameManager.Instance;
             if (gm == null || side == null || gm.State != MatchState.Playing) return;
 

@@ -12,6 +12,8 @@ namespace ArcaneTowers
         public Sprite icon;
         public int cost = 3;
         public CardType type;
+        /// <summary>Скільки перемог потрібно, щоб карта відкрилась (0 = доступна від початку).</summary>
+        public int winsToUnlock;
 
         [Header("Troop")]
         public UnitData unit;

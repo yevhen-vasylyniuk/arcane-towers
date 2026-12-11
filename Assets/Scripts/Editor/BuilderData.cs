@@ -187,6 +187,7 @@ namespace ArcaneTowers.EditorTools
             c.id = id;
             c.spawnCount = 1;
             c.type = CardType.Troop;
+            c.winsToUnlock = 0;
             c.radius = 0f; c.amount = 0f; c.duration = 0f; c.tickInterval = 0.5f; c.buildingMultiplier = 1f; c.castDelay = 0f;
             switch (id)
             {
@@ -199,7 +200,7 @@ namespace ArcaneTowers.EditorTools
                 case "drake":
                     c.displayName = "Фенікс"; c.cost = 4; c.description = "Відроджується з яйця, якщо яйце не знищити"; break;
                 case "imps":
-                    c.displayName = "Кістяки"; c.cost = 2; c.spawnCount = 3; c.description = "Трійка швидких кістяних воїнів"; break;
+                    c.displayName = "Кістяки"; c.cost = 2; c.spawnCount = 3; c.winsToUnlock = 1; c.description = "Трійка швидких кістяних воїнів"; break;
                 case "meteor":
                     c.displayName = "Метеор"; c.cost = 4; c.type = CardType.Spell; c.spellType = SpellType.Damage;
                     c.radius = 1.4f; c.amount = 260f; c.castDelay = 0.9f; c.buildingMultiplier = 0.2f;
@@ -210,6 +211,7 @@ namespace ArcaneTowers.EditorTools
                     c.description = "Лікує свої війська в зоні 5 с"; break;
                 default:
                     c.displayName = "Крижаний шторм"; c.cost = 3; c.type = CardType.Spell; c.spellType = SpellType.Freeze;
+                    c.winsToUnlock = 3;
                     c.radius = 1.5f; c.amount = 30f; c.duration = 2.5f; c.buildingMultiplier = 1f;
                     c.description = "Заморожує ворогів і вежі на 2.5 с"; break;
             }

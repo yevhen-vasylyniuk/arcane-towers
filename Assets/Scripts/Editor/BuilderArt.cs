@@ -22,13 +22,14 @@ namespace ArcaneTowers.EditorTools
         public static Sprite CardFrame, Panel, Button, EnergyIcon;
         public static Sprite LoadingBg, ProgressFrame, ProgressFill;
         public static Sprite TabBar, TabSelected, IconCards, IconBattle, AvatarFrame, AvatarDefault, InputField;
+        public static Sprite IconPencil, StarOn, StarOff, IconLock, StatCards, StatWins, StatStars, StatStreak;
         // FX
         public static Sprite Arrow, Fireball, OrbBlue, OrbRed, Meteor, Explosion, HealCircle, FreezeCircle, IceBlock, Slash, SpawnCircle, Smoke, Spark;
         public static Sprite EnergyDrop, EnergySplash, CrystalFlash;
         // матеріал шлейфу снарядів (простий спрайтовий шейдер)
         public static Material TrailMaterial;
         // допоміжні (завжди генеруються)
-        public static Sprite SoftShadow, SoftGlow, WhiteSquare, WhiteCircle, Ring, Border, Gear;
+        public static Sprite SoftShadow, SoftGlow, WhiteSquare, WhiteCircle, Ring, Border, Gear, PointerArrow;
 
         public static readonly Dictionary<string, Sprite> UnitSprites = new Dictionary<string, Sprite>();
         public static readonly Dictionary<string, Sprite[]> UnitFrames = new Dictionary<string, Sprite[]>();
@@ -49,6 +50,7 @@ namespace ArcaneTowers.EditorTools
             SoftGlow = BuilderCore.Placeholder(ph + "Helpers/helper_soft_glow.png", PlaceholderArt.SoftGlow);
             SoftShadow = BuilderCore.Placeholder(ph + "Helpers/helper_soft_shadow.png", PlaceholderArt.SoftShadow);
             Border = BuilderCore.Placeholder(ph + "Helpers/helper_border.png", PlaceholderArt.Border, new Vector4(14, 14, 14, 14));
+            PointerArrow = BuilderCore.Placeholder(ph + "Helpers/helper_pointer_arrow.png", PlaceholderArt.PointerArrow);
 
             // арена
             ArenaBg = BuilderCore.Slot(A + "Arena/arena_bg.png", "arena_bg", PlaceholderArt.ArenaBackground);
@@ -80,6 +82,14 @@ namespace ArcaneTowers.EditorTools
             AvatarFrame = BuilderCore.Slot(A + "UI/ui_avatar_frame.png", "ui_avatar_frame", PlaceholderArt.AvatarFrame);
             AvatarDefault = BuilderCore.Slot(A + "UI/ui_avatar_default.png", "ui_avatar_default", PlaceholderArt.AvatarDefault);
             InputField = BuilderCore.Slot(A + "UI/ui_input_field.png", "ui_input_field", PlaceholderArt.InputField, new Vector4(32, 22, 32, 22));
+            IconPencil = BuilderCore.Slot(A + "UI/ui_icon_pencil.png", "ui_icon_pencil", PlaceholderArt.IconPencil);
+            StarOn = BuilderCore.Slot(A + "UI/ui_star_on.png", "ui_star_on", () => PlaceholderArt.StarIcon(true));
+            StarOff = BuilderCore.Slot(A + "UI/ui_star_off.png", "ui_star_off", () => PlaceholderArt.StarIcon(false));
+            IconLock = BuilderCore.Slot(A + "UI/ui_icon_lock.png", "ui_icon_lock", PlaceholderArt.IconLock);
+            StatCards = BuilderCore.Slot(A + "UI/ui_stat_cards.png", "ui_stat_cards", PlaceholderArt.StatCards);
+            StatWins = BuilderCore.Slot(A + "UI/ui_stat_wins.png", "ui_stat_wins", PlaceholderArt.StatWins);
+            StatStars = BuilderCore.Slot(A + "UI/ui_stat_stars.png", "ui_stat_stars", PlaceholderArt.StatStars);
+            StatStreak = BuilderCore.Slot(A + "UI/ui_stat_streak.png", "ui_stat_streak", PlaceholderArt.StatStreak);
 
             // FX
             Arrow = Fx("fx_arrow"); Fireball = Fx("fx_fireball"); OrbBlue = Fx("fx_orb_blue"); OrbRed = Fx("fx_orb_red");

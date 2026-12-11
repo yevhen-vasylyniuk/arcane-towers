@@ -734,6 +734,102 @@ namespace ArcaneTowers.EditorTools
             return p.ToTexture();
         }
 
+        /// <summary>Тимчасова заглушка олівця для редагування нікнейму (128x128).</summary>
+        public static Texture2D IconPencil()
+        {
+            Pix p = new Pix(128, 128);
+            p.Outlined(Sdf.Seg(32, 32, 92, 92, 14), Gold, Outline, 4);
+            p.Outlined(Sdf.Seg(84, 84, 98, 98, 14), new Color(0.95f, 0.45f, 0.52f), Outline, 4);
+            p.Outlined(Sdf.Poly(18, 18, 28, 46, 46, 28), new Color(0.95f, 0.85f, 0.65f), Outline, 3);
+            p.Fill(Sdf.Poly(18, 18, 22, 30, 30, 22), Outline);
+            return p.ToTexture();
+        }
+
+        /// <summary>Тимчасова заглушка зірки (192x192): lit = золота сяюча, false = темна неактивна.</summary>
+        public static Texture2D StarIcon(bool lit)
+        {
+            Pix p = new Pix(192, 192);
+            float[] pts = new float[20];
+            for (int i = 0; i < 10; i++)
+            {
+                float r = (i % 2 == 0) ? 78f : 34f;
+                float a = Mathf.PI * 0.5f + i * Mathf.PI / 5f;
+                pts[i * 2] = 96f + Mathf.Cos(a) * r;
+                pts[i * 2 + 1] = 96f + Mathf.Sin(a) * r;
+            }
+            if (lit) p.Glow(96, 96, 92, new Color(1f, 0.82f, 0.22f, 0.55f), 1.8f);
+            Color fillTop = lit ? new Color(1f, 0.94f, 0.45f) : new Color(0.32f, 0.34f, 0.44f);
+            Color fillBot = lit ? new Color(0.92f, 0.62f, 0.12f) : new Color(0.18f, 0.19f, 0.27f);
+            p.OutlinedGrad(Sdf.Poly(pts), fillTop, fillBot, 24, 172, Outline, 6);
+            if (lit) p.Glow(96, 114, 42, new Color(1f, 1f, 0.85f, 0.45f), 2.2f);
+            return p.ToTexture();
+        }
+
+        /// <summary>Тимчасова заглушка замка для заблокованої карти (192x192).</summary>
+        public static Texture2D IconLock()
+        {
+            Pix p = new Pix(192, 192);
+            // Дужка замка
+            Func<float, float, float> outerArc = (x, y) => Mathf.Max(Sdf.Circle(96, 118, 44)(x, y), 104f - y);
+            Func<float, float, float> innerArc = Sdf.Circle(96, 118, 25);
+            Func<float, float, float> shackle = (x, y) => Mathf.Max(outerArc(x, y), -innerArc(x, y));
+            p.Outlined(shackle, Steel, Outline, 5);
+            p.Outlined(Sdf.Seg(61, 102, 61, 118, 10), Steel, Outline, 4);
+            p.Outlined(Sdf.Seg(131, 102, 131, 118, 10), Steel, Outline, 4);
+            // Корпус замка
+            p.OutlinedGrad(Sdf.Box(96, 68, 56, 44, 12), Gold, new Color(0.68f, 0.45f, 0.12f), 24, 112, Outline, 6);
+            // Свердловина
+            p.Fill(Sdf.Circle(96, 76, 11), Outline);
+            p.Fill(Sdf.Poly(96, 74, 88, 48, 104, 48), Outline);
+            return p.ToTexture();
+        }
+
+        /// <summary>Тимчасова заглушка іконки статистики: відкриті карти (192x192).</summary>
+        public static Texture2D StatCards()
+        {
+            return IconCards();
+        }
+
+        /// <summary>Тимчасова заглушка іконки статистики: перемоги (192x192, золотий кубок/мечі).</summary>
+        public static Texture2D StatWins()
+        {
+            return IconBattle();
+        }
+
+        /// <summary>Тимчасова заглушка іконки статистики: 3-зіркові перемоги (192x192).</summary>
+        public static Texture2D StatStars()
+        {
+            return StarIcon(true);
+        }
+
+        /// <summary>Тимчасова заглушка іконки статистики: найкраща серія перемог (192x192, полум'я).</summary>
+        public static Texture2D StatStreak()
+        {
+            Pix p = new Pix(192, 192);
+            p.Glow(96, 86, 86, new Color(1f, 0.45f, 0.1f, 0.45f), 1.9f);
+            Func<float, float, float> outer = (x, y) => Mathf.Min(
+                Sdf.Circle(96, 74, 50)(x, y),
+                Sdf.Poly(96, 174, 44, 86, 148, 86)(x, y));
+            p.OutlinedGrad(outer, new Color(1f, 0.85f, 0.25f), new Color(0.95f, 0.25f, 0.08f), 24, 174, Outline, 6);
+            Func<float, float, float> inner = (x, y) => Mathf.Min(
+                Sdf.Circle(96, 66, 26)(x, y),
+                Sdf.Poly(96, 126, 68, 70, 124, 70)(x, y));
+            p.Fill(inner, new Color(1f, 0.97f, 0.72f));
+            return p.ToTexture();
+        }
+
+        /// <summary>Допоміжна стрілка-вказівник для навчання (128x128, вістрям угору).</summary>
+        public static Texture2D PointerArrow()
+        {
+            Pix p = new Pix(128, 128);
+            p.Glow(64, 68, 60, new Color(1f, 0.85f, 0.25f, 0.4f), 1.9f);
+            Func<float, float, float> shape = (x, y) => Mathf.Min(
+                Sdf.Poly(64, 118, 16, 60, 112, 60)(x, y),
+                Sdf.Box(64, 38, 20, 28, 4)(x, y));
+            p.OutlinedGrad(shape, new Color(1f, 0.96f, 0.55f), Gold, 12, 118, Outline, 5);
+            return p.ToTexture();
+        }
+
         // ------------------------------------------------------------------ FX (лише якщо файл відсутній)
 
         public static Texture2D Fx(string name)

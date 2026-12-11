@@ -34,14 +34,16 @@ namespace ArcaneTowers
         [SerializeField] private DeckBuilderUI deckBuilder;
 
         [Header("Верхня панель")]
+        [SerializeField] private Button profileButton;
         [SerializeField] private Text profileNameText;
         [SerializeField] private Button settingsButton;
 
-        [Header("Налаштування та правила")]
+        [Header("Профіль, налаштування та правила")]
+        [SerializeField] private ProfilePopupUI profilePopup;
         [SerializeField] private GameObject settingsPanel;
-        [SerializeField] private InputField nicknameInput;
         [SerializeField] private Button[] difficultyButtons;
         [SerializeField] private Button howToButton;
+        [SerializeField] private Button tutorialButton;
         [SerializeField] private Button quitButton;
         [SerializeField] private Button settingsCloseButton;
         [SerializeField] private GameObject howToPanel;
@@ -67,18 +69,12 @@ namespace ArcaneTowers
             if (quitButton != null) quitButton.onClick.AddListener(OnQuit);
             if (cardsTabButton != null) cardsTabButton.onClick.AddListener(OnCardsTab);
             if (battleTabButton != null) battleTabButton.onClick.AddListener(OnBattleTab);
+            if (profileButton != null) profileButton.onClick.AddListener(OpenProfile);
             if (settingsButton != null) settingsButton.onClick.AddListener(OpenSettings);
             if (settingsCloseButton != null) settingsCloseButton.onClick.AddListener(CloseSettings);
             if (howToButton != null) howToButton.onClick.AddListener(OpenHowTo);
+            if (tutorialButton != null) tutorialButton.onClick.AddListener(OnTutorial);
             if (howToCloseButton != null) howToCloseButton.onClick.AddListener(CloseHowTo);
-
-            if (nicknameInput != null)
-            {
-                nicknameInput.characterLimit = PlayerProfile.MaxLength;
-                nicknameInput.SetTextWithoutNotify(PlayerProfile.Nickname);
-                nicknameInput.onValueChanged.AddListener(OnNicknameValueChanged);
-                nicknameInput.onEndEdit.AddListener(OnNicknameEndEdit);
-            }
 
             if (difficultyButtons != null)
             {
@@ -118,15 +114,12 @@ namespace ArcaneTowers
             if (quitButton != null) quitButton.onClick.RemoveListener(OnQuit);
             if (cardsTabButton != null) cardsTabButton.onClick.RemoveListener(OnCardsTab);
             if (battleTabButton != null) battleTabButton.onClick.RemoveListener(OnBattleTab);
+            if (profileButton != null) profileButton.onClick.RemoveListener(OpenProfile);
             if (settingsButton != null) settingsButton.onClick.RemoveListener(OpenSettings);
             if (settingsCloseButton != null) settingsCloseButton.onClick.RemoveListener(CloseSettings);
             if (howToButton != null) howToButton.onClick.RemoveListener(OpenHowTo);
+            if (tutorialButton != null) tutorialButton.onClick.RemoveListener(OnTutorial);
             if (howToCloseButton != null) howToCloseButton.onClick.RemoveListener(CloseHowTo);
-            if (nicknameInput != null)
-            {
-                nicknameInput.onValueChanged.RemoveListener(OnNicknameValueChanged);
-                nicknameInput.onEndEdit.RemoveListener(OnNicknameEndEdit);
-            }
             if (deckBuilder != null) deckBuilder.ValidityChanged -= OnDeckValidityChanged;
             PlayerProfile.Changed -= RefreshProfile;
 
@@ -182,19 +175,9 @@ namespace ArcaneTowers
             if (profileNameText != null) profileNameText.text = PlayerProfile.Nickname;
         }
 
-        /// <summary>Під час введення одразу оновлює нікнейм, щойно довжина коректна (3–14) або поле очищено.</summary>
-        private void OnNicknameValueChanged(string raw)
+        private void OpenProfile()
         {
-            string trimmed = string.IsNullOrEmpty(raw) ? "" : raw.Trim();
-            if (trimmed.Length >= PlayerProfile.MinLength || trimmed.Length == 0)
-                PlayerProfile.Nickname = trimmed;
-        }
-
-        /// <summary>Після завершення редагування фіксує очищений нікнейм і синхронізує поле.</summary>
-        private void OnNicknameEndEdit(string raw)
-        {
-            PlayerProfile.Nickname = raw;
-            if (nicknameInput != null) nicknameInput.SetTextWithoutNotify(PlayerProfile.Nickname);
+            if (profilePopup != null) profilePopup.Open();
         }
 
         // ------------------------------------------------------------------ колода і бій
@@ -212,12 +195,29 @@ namespace ArcaneTowers
 
         private void OnPlay()
         {
+            if (!TutorialDirector.IsTutorialDone)
+            {
+                AudioManager.Play(SfxId.Click);
+                MatchSettings.IsTutorial = true;
+                GameManager.StartMatchScene();
+                return;
+            }
             if (deckBuilder != null && !deckBuilder.IsCurrentDeckValid)
             {
                 AudioManager.Play(SfxId.Error);
                 return;
             }
             AudioManager.Play(SfxId.Click);
+            MatchSettings.IsTutorial = false;
+            GameManager.StartMatchScene();
+        }
+
+        /// <summary>Повторний запуск навчального бою з вікна налаштувань.</summary>
+        private void OnTutorial()
+        {
+            AudioManager.Play(SfxId.Click);
+            if (settingsPanel != null) settingsPanel.SetActive(false);
+            MatchSettings.IsTutorial = true;
             GameManager.StartMatchScene();
         }
 
@@ -249,7 +249,6 @@ namespace ArcaneTowers
         private void OpenSettings()
         {
             AudioManager.Play(SfxId.Click);
-            if (nicknameInput != null) nicknameInput.SetTextWithoutNotify(PlayerProfile.Nickname);
             RefreshDifficulty();
             if (settingsPanel != null) settingsPanel.SetActive(true);
         }
@@ -257,7 +256,6 @@ namespace ArcaneTowers
         private void CloseSettings()
         {
             AudioManager.Play(SfxId.Click);
-            if (nicknameInput != null) PlayerProfile.Nickname = nicknameInput.text;
             if (settingsPanel != null) settingsPanel.SetActive(false);
         }
 

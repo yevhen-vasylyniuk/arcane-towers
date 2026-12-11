@@ -24,6 +24,12 @@ namespace ArcaneTowers
         /// <summary>Подія: карту зіграно (карта, позиція після обмеження).</summary>
         public event Action<CardData, Vector2> CardPlayed;
 
+        /// <summary>
+        /// Необов'язковий фільтр дозволених слотів руки (null у звичайному матчі;
+        /// у навчанні дозволяє грати лише ту карту, якої вимагає поточний крок).
+        /// </summary>
+        public Func<int, bool> PlaySlotFilter { get; set; }
+
         /// <summary>Ініціалізація сторони (викликає GameManager): енергія та колода.</summary>
         public void Init(GameConfig config, System.Collections.Generic.IList<CardData> deck, bool shuffle)
         {
@@ -44,6 +50,11 @@ namespace ArcaneTowers
             if (cards == null || handIndex < 0 || handIndex >= cards.Hand.Count || cards.Hand[handIndex] == null)
             {
                 reasonUkr = "Немає такої карти";
+                return false;
+            }
+            if (PlaySlotFilter != null && !PlaySlotFilter(handIndex))
+            {
+                reasonUkr = "Виконай поточну підказку";
                 return false;
             }
             if (!energy.CanAfford(cards.Hand[handIndex].cost))

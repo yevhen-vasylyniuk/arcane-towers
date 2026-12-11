@@ -1,0 +1,45 @@
+PROFILE POPUP, STATS, CARD UNLOCKS & TUTORIAL BATTLE — DONE
+
+Date: 2026-12-11
+
+## Files Added
+- Assets/Scripts/Core/PlayerStats.cs — persistent PlayerPrefs stats (BattlesPlayed, Wins, ThreeStarWins, CurrentStreak, BestStreak), RecordMatch(result, playerStars), Changed event, snapshot helpers.
+- Assets/Scripts/Core/CardUnlocks.cs — data-driven card unlock checks using CardData.winsToUnlock, unlocked counter, locked-deck fallback to defaultDeck, newly unlocked detection, Ukrainian unlock requirement labels.
+- Assets/Scripts/UI/ProfilePopupUI.cs — modal profile popup with avatar, nickname view + pencil edit button -> inline InputField + «ЗБЕРЕГТИ» (3–14 char validation, error text, Enter saves, Escape cancels via new Input System), and «ARCANE STATS» 2x2 grid.
+- Assets/Scripts/UI/TutorialDirector.cs — 6-step scripted tutorial battle in Arena (4-panel spotlight dim, pulsing highlight frame, bouncing pointer arrow, arena target ring, hint panel with «Далі», always-visible «Пропустити навчання», completion popup «Навчання пройдено!» with «В МЕНЮ», tutorial_done in PlayerPrefs, never touches PlayerStats).
+
+## Files Modified
+- Assets/Scripts/Core/MatchSettings.cs — added IsTutorial and IsSimulator static flags.
+- Assets/Scripts/Data/CardData.cs — added winsToUnlock threshold field.
+- Assets/Scripts/Units/Health.cs — added Invulnerable property and SetCurrent(float) helper.
+- Assets/Scripts/Core/EnergySystem.cs — added FillToMax() and EnsureAtLeast(float) helpers.
+- Assets/Scripts/Units/UnitSpawner.cs — added SpawnUnits(UnitData, count, position, team).
+- Assets/Scripts/Core/PlayerSide.cs — added optional PlaySlotFilter gate (null in normal matches).
+- Assets/Scripts/AI/AIController.cs — early-out guard when MatchSettings.IsTutorial is true.
+- Assets/Scripts/Core/GameManager.cs — 0–3 star calculation (PlayerStars), NewlyUnlockedCards, PlayerStats.RecordMatch on real matches only (skipped in tutorial and simulator), CardUnlocks deck sanitization, tutorial mode setup (fixed hand, full energy, no countdown, paused timer, AI off, invulnerable player buildings).
+- Assets/Scripts/UI/DeckCardToggle.cs — locked state (greyed portrait, lock overlay, requirement label replacing description, non-interactable).
+- Assets/Scripts/UI/DeckBuilderUI.cs — applies CardUnlocks lock states, refreshes on PlayerStats.Changed, falls back to defaultDeck if saved deck contains a locked card.
+- Assets/Scripts/UI/MainMenu.cs — clickable ProfilePlate opening ProfilePopupUI, removed nickname field from Settings, added «НАВЧАННЯ» button in Settings, first-launch «В БІЙ» starts tutorial when tutorial_done == 0.
+- Assets/Scripts/UI/UIManager.cs — 3 star icons (lit/unlit) + newly unlocked card line («Нова карта: ...!») on ResultPanel, hides TimerPill and normal ResultPanel in tutorial, enforces tutorial slot filter feedback.
+- Assets/Scripts/Editor/PlaceholderArt.cs & BuilderArt.cs — temporary code placeholders and Asset/Art/UI slots for ui_icon_pencil, ui_star_on, ui_star_off, ui_icon_lock, ui_stat_cards, ui_stat_wins, ui_stat_stars, ui_stat_streak, plus helper_pointer_arrow.
+- Assets/Scripts/Editor/BuilderData.cs — winsToUnlock = 1 for Кістяки (imps), 3 for Крижаний шторм (freeze), 0 for the 6 default-deck cards.
+- Assets/Scripts/Editor/BuilderPrefabs.cs — LockedOverlay (icon dim, lock icon, locked requirement text) on DeckCardToggle.prefab.
+- Assets/Scripts/Editor/BuilderMenuScene.cs — interactive ProfilePlate button, ProfilePopup modal with pencil edit & ARCANE STATS 2x2 grid, SettingsPanel updated (removed nickname input, added «НАВЧАННЯ» button).
+- Assets/Scripts/Editor/BuilderArenaScene.cs — 3 star icons & ResultUnlockText on ResultPanel, TutorialOverlay & TutorialCompletePanel wired to TutorialDirector.
+- Assets/Scripts/Editor/BalanceSimulator.cs — sets MatchSettings.IsSimulator = true/false and verifies PlayerStats is unchanged across the simulation.
+- Assets/Scripts/Editor/BuilderScreenshots.cs — captures menu_profile.png, menu_profile_edit.png, menu_cards_locked.png, tutorial_step2.png, tutorial_step4.png, arena_result.png (with stars & unlock notice), plus full scripted tutorial run from Step 1 to «Навчання пройдено!» logging TUTORIAL OK, restoring PlayerPrefs cleanly afterward.
+- Docs/GAME_DESIGN.md, Docs/CODE_CONTRACT.md, README.md — updated for stars, stats, card unlocks, profile popup, and tutorial battle.
+
+## Verification Results
+1. ArcaneTowersBuilder.BuildAllBatch -> exit 0, `ARCANE BUILD OK` (0 errors).
+2. ArcaneTowersBuilder.ResetBalance -> exit 0; verified Imps.asset `winsToUnlock: 1`, Freeze.asset `winsToUnlock: 3`, default cards `0`.
+3. BalanceSimulator.SimulateBatch -simMatches 20 -> exit 0, 20 matches (11 blue / 9 red / 0 draws), 0 errors, `[Sim] PlayerStats unchanged OK (battles=0, wins=0)`.
+4. ArcaneTowersBuilder.CaptureScreenshotsBatch -> exit 0:
+   - `[Capture] перехід Loading -> MainMenu OK за 2.1 с`
+   - `[Capture] перехід MainMenu -> Arena OK за 3.1 с`
+   - Generated: menu_profile.png, menu_profile_edit.png, menu_cards_locked.png, menu_cards.png, menu_settings.png, menu_howto.png, loading.png, menu.png, arena.png, arena_phoenix.png, arena_volume.png, arena_result.png, tutorial_step2.png, tutorial_step4.png.
+5. End-to-end scripted tutorial test (Step 1 -> «Навчання пройдено!», verifying tutorial_done == true and PlayerStats untouched) -> `TUTORIAL OK`.
+6. Visual inspection of every new screenshot -> Ukrainian text fits cleanly with zero overlap after fixing locked card description hiding, pencil button frame, and save/skip button horizontal padding.
+
+## Pending (Scheduled for Evening Image Session ~19:12)
+- The 8 new UI icons (ui_icon_pencil, ui_star_on, ui_star_off, ui_icon_lock, ui_stat_cards, ui_stat_wins, ui_stat_stars, ui_stat_streak) currently use temporary BuilderArt/PlaceholderArt placeholders and are queued to be painted with generated art in the ~19:12 image session alongside the Art V2 Phase B fix + Phase C art.
