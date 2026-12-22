@@ -42,6 +42,9 @@ namespace ArcaneTowers
         public Sprite[] idleFramesEnemy;
         public Sprite[] idleBackFramesPlayer;
         public Sprite[] idleBackFramesEnemy;
+        // Кадри з 3D-моделі: вигляди через 45° (0 — обличчям до гравця … 4 — спиною). Порожньо — лише вид спереду і ззаду.
+        public UnitView[] viewsPlayer;
+        public UnitView[] viewsEnemy;
         public float visualHeight = 1.2f;
 
         // Механіка відродження (Фенікс: вибух при смерті + яйце, з якого вилуплюється новий Фенікс)
@@ -64,6 +67,9 @@ namespace ArcaneTowers
         /// <summary>Спрайт яйця відродження для команди.</summary>
         public Sprite GetRebirthEggSprite(Team team) { return team == Team.Player ? rebirthEggSpritePlayer : rebirthEggSpriteEnemy; }
 
+        /// <summary>Вигляди з п'яти боків для команди (порожні, якщо юніт намальований без 3D-моделі).</summary>
+        public UnitView[] GetViews(Team team) { return team == Team.Player ? viewsPlayer : viewsEnemy; }
+
         /// <summary>Кадри ходьби для команди.</summary>
         public Sprite[] GetWalkFrames(Team team) { return team == Team.Player ? walkFramesPlayer : walkFramesEnemy; }
 
@@ -85,5 +91,14 @@ namespace ArcaneTowers
 
         /// <summary>Кадри атаки зі спини для команди (можуть бути порожні).</summary>
         public Sprite[] GetAttackBackFrames(Team team) { return team == Team.Player ? attackBackFramesPlayer : attackBackFramesEnemy; }
+    }
+
+    /// <summary>Кадри юніта з одного боку: хода, удар і спокій.</summary>
+    [System.Serializable]
+    public class UnitView
+    {
+        public Sprite[] walk;
+        public Sprite[] attack;
+        public Sprite[] idle;
     }
 }

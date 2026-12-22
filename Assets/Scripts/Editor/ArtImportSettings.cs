@@ -45,6 +45,8 @@ namespace ArcaneTowers.EditorTools
             if (assetPath.StartsWith(ArtFolder + "Units/Anim/"))
             {
                 if (width == 480) settings.spritePixelsPerUnit = 62.5f;
+                // Кадри з 3D-моделі: 384 px охоплюють 768 «звичайних» пікселів, тому 50 px на одиницю.
+                if (width == 384) settings.spritePixelsPerUnit = 50f;
                 importer.textureCompression = TextureImporterCompression.CompressedHQ;
             }
             string fileName = System.IO.Path.GetFileNameWithoutExtension(assetPath);

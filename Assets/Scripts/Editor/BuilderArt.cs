@@ -231,6 +231,27 @@ namespace ArcaneTowers.EditorTools
         }
 
         /// <summary>
+        /// Кадри з 3D-моделі, п'ять боків через 45°: назва_d0_walk_0.png … назва_d180_idle_7.png.
+        /// Лівих боків немає: гра віддзеркалює праві. Якщо якогось боку бракує — порожньо.
+        /// </summary>
+        public static UnitView[] UnitViews(string baseName)
+        {
+            UnitView[] views = new UnitView[5];
+            for (int i = 0; i < views.Length; i++)
+            {
+                string name = baseName + "_d" + i * 45 + "_";
+                views[i] = new UnitView
+                {
+                    walk = LoadFrames("Units/Anim/", name + "walk", MaxFrames),
+                    attack = LoadFrames("Units/Anim/", name + "attack", MaxFrames),
+                    idle = LoadFrames("Units/Anim/", name + "idle", MaxFrames)
+                };
+                if (views[i].walk.Length < 2 || views[i].attack.Length < 2 || views[i].idle.Length < 2) return new UnitView[0];
+            }
+            return views;
+        }
+
+        /// <summary>
         /// Кадри анімації: усі файли від _0 підряд (до maxFrames). Скільки є — стільки й береться,
         /// тому набори з 4/8 кадрів ходьби чи 3/6 кадрів атаки підхоплюються самі. Немає _0 — порожній масив.
         /// </summary>

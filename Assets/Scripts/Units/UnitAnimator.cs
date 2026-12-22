@@ -18,6 +18,9 @@ namespace ArcaneTowers
         private const float FlyHeight = 0.7f;
         private const float StrideFactor = 0.6f;     // довжина кроку (за один цикл ходьби) у частках висоти спрайта
         private const float DetailedStride = 0.9f;   // те саме для докладної анімації (крок у кадрах ширший)
+        private const float ModelStride = 0.27f;     // те саме для кадрів із 3D-моделі (видима довжина кроку)
+        private const float ModelHeight = 0.84f;     // яку частину висоти кадру займає 3D-модель (для смужки HP)
+        private const float TurnMargin = 8f;         // запас у градусах, щоб юніт не смикався між двома сусідніми боками
         private const int DetailedFrames = 8;        // від стількох кадрів ходьби рух цілком намальовано
         private const float IdleSweep = 1.6f;        // за скільки секунд кадри спокою проходять в один бік
         private const float FlapHz = 1.5f;           // помахів крил за секунду
@@ -39,6 +42,8 @@ namespace ArcaneTowers
         private Sprite[] attackBackFrames;
         private Sprite[] idleFrames;
         private Sprite[] idleBackFrames;
+        private UnitView[] views;         // п'ять боків із 3D-моделі (порожньо — лише вид спереду і ззаду)
+        private int viewIndex = -1;       // який бік показано: 0 — обличчям до гравця, 4 — спиною
         private float idleTime;           // скільки юніт уже стоїть (0 — перший кадр спокою, продовження атаки)
         private bool detailed;            // кадрів багато: процедурні підстрибування лише ледь допомагають
         private float proc = 1f;          // сила процедурної пози (1 — без кадрів, менше — з докладними кадрами)
@@ -95,6 +100,8 @@ namespace ArcaneTowers
             if (idleBackFrames == null || idleBackFrames.Length < 2) idleBackFrames = idleFrames;
             // Гравець бачить свої юніти знизу: на старті вони йдуть угору, спиною до нього.
             facingAway = owner.Team == Team.Player;
+            views = data.GetViews(owner.Team);
+            if (HasViews) ShowView(facingAway ? views.Length - 1 : 0);
 
             hitFlash = gameObject.GetComponent<HitFlash>();
             if (hitFlash == null) hitFlash = gameObject.AddComponent<HitFlash>();
@@ -119,7 +126,7 @@ namespace ArcaneTowers
 
             // Смужка здоров'я — трохи над головою (для літунів ще й над висотою зависання).
             if (healthBar != null)
-                healthBar.localPosition = new Vector3(0f, data.visualHeight + (data.isFlying ? FlyHeight : 0f) + 0.2f, 0f);
+                healthBar.localPosition = new Vector3(0f, data.visualHeight * (HasViews ? ModelHeight : 1f) + (data.isFlying ? FlyHeight : 0f) + 0.2f, 0f);
 
             // Час удару такий самий, як у UnitCombat (0.35 інтервалу): саме тоді покажеться кадр удару.
             attackWindUp = Mathf.Max(0.1f, data.attackInterval * 0.35f);
@@ -130,6 +137,7 @@ namespace ArcaneTowers
 
             // Швидкість ходьби: один цикл кроків = StrideFactor * висота юніта, тоді ноги не "ковзають" по землі.
             float stride = Mathf.Max(0.2f, data.visualHeight * (detailed ? DetailedStride : StrideFactor));
+            if (HasViews) stride = data.visualHeight * ModelStride;
             cycleHz = Mathf.Clamp(data.moveSpeed / stride, MinCycleHz, MaxCycleHz);
             alwaysFlap = data.isFlying && detailed;
             if (alwaysFlap) cycleHz = FlapHz;
@@ -176,12 +184,43 @@ namespace ArcaneTowers
         /// </summary>
         public void Face(Vector2 dir)
         {
-            FaceX(dir.x);
             float len = dir.magnitude;
             if (len < 0.0001f) return;
+            if (HasViews)
+            {
+                TurnTo(dir);
+                return;
+            }
+            FaceX(dir.x);
             float up = dir.y / len;
             if (up > 0.3f) facingAway = true;
             else if (up < -0.3f) facingAway = false;
+        }
+
+        private bool HasViews => views != null && views.Length > 1;
+
+        /// <summary>
+        /// Вибирає найближчий із боків 3D-моделі: 0° — униз по екрану (до гравця), 90° — убік, 180° — угору.
+        /// Ліві боки — це віддзеркалені праві. Бік міняється лише тоді, коли напрямок впевнено перейшов межу.
+        /// </summary>
+        private void TurnTo(Vector2 dir)
+        {
+            float step = 180f / (views.Length - 1);
+            float angle = Vector2.Angle(Vector2.down, dir);
+            if (Mathf.Abs(angle - viewIndex * step) > step * 0.5f + TurnMargin) ShowView(Mathf.RoundToInt(angle / step));
+            // Спереду і ззаду модель симетрична: там віддзеркалення не потрібне.
+            if (viewIndex == 0 || viewIndex == views.Length - 1) body.flipX = false;
+            else FaceX(dir.x);
+        }
+
+        /// <summary>Бере кадри потрібного боку; фаза кроку при цьому не збивається.</summary>
+        private void ShowView(int index)
+        {
+            viewIndex = index;
+            facingAway = false;            // спина вже є серед боків, окремий набір не потрібен
+            walkFrames = views[index].walk;
+            attackFrames = views[index].attack;
+            idleFrames = views[index].idle;
         }
 
         /// <summary>Виставляє порядок малювання за "земним" значенням; літуни отримують +3000, тінь лишається на землі.</summary>
@@ -236,6 +275,7 @@ namespace ArcaneTowers
         {
             float sx = 1f, sy = 1f, offX = 0f, offY = 0f, tilt = 0f;
             float facing = body.flipX ? -1f : 1f;
+            if (HasViews) facing = 0f;     // нахил тіла вже є в самій моделі
             float h = data.visualHeight;
             float dt = Time.deltaTime;
 

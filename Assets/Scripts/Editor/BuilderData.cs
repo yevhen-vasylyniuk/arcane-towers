@@ -204,6 +204,8 @@ namespace ArcaneTowers.EditorTools
             u.walkBackFramesEnemy = BuilderArt.UnitFrames[id + "_red_back_walk"];
             u.attackBackFramesPlayer = BuilderArt.UnitFrames[id + "_blue_back_attack"];
             u.attackBackFramesEnemy = BuilderArt.UnitFrames[id + "_red_back_attack"];
+            u.viewsPlayer = BuilderArt.UnitViews(id + "_blue");
+            u.viewsEnemy = BuilderArt.UnitViews(id + "_red");
             if (id == "archer") u.projectileSprite = BuilderArt.Arrow;
             else if (id == "drake") u.projectileSprite = BuilderArt.Fireball;
             else u.projectileSprite = null;

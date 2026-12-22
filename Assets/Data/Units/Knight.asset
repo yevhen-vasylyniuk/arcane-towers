@@ -221,6 +221,8 @@ MonoBehaviour:
   - {fileID: 21300000, guid: b1c1ac39197b54756b83137915cd07c8, type: 3}
   - {fileID: 21300000, guid: eed0da7afd42e4b4c9fd5d5944b9ce13, type: 3}
   - {fileID: 21300000, guid: 2868c7e7c13dc4bee8b73943fac50589, type: 3}
+  viewsPlayer: []
+  viewsEnemy: []
   visualHeight: 1.5
   hasRebirth: 0
   rebirthDeathDamage: 50
