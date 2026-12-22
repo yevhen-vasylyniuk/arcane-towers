@@ -645,8 +645,9 @@ namespace ArcaneTowers.EditorTools
             Image banner = BuilderUi.Img(root, "LastMinuteBanner", BuilderArt.Panel, new Color(0.75f, 0.45f, 1f, 1f), true);
             banner.pixelsPerUnitMultiplier = 2f;
             BuilderUi.Center(banner.rectTransform, new Vector2(0.5f, 0.5f), new Vector2(0, 360), new Vector2(780, 160));
-            Text bannerText = BuilderUi.Txt(banner.transform, "Text", "×2 ЕНЕРГІЯ", 88, BuilderUi.Gold, TextAnchor.MiddleCenter, true);
-            BuilderUi.Stretch(bannerText.rectTransform, 24, 10, 24, 10);
+            Image bannerText = BuilderUi.Img(banner.transform, "Text", BuilderArt.EnergyTitle, Color.white);
+            bannerText.preserveAspect = true;
+            BuilderUi.Stretch(bannerText.rectTransform, 24, 6, 24, 6);
             banner.gameObject.SetActive(false);
 
             // Відлік намальовано картинками (Tools/art/make_countdown.py): спалах і цифра поверх нього.
@@ -661,8 +662,9 @@ namespace ArcaneTowers.EditorTools
             Image rp = BuilderUi.Img(resultRoot.transform, "Panel", BuilderArt.Panel, Color.white, true);
             rp.pixelsPerUnitMultiplier = 1.2f;
             BuilderUi.Center(rp.rectTransform, new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(880, 1140));
-            Text title = BuilderUi.Txt(rp.transform, "ResultTitle", "VICTORY", 122, BuilderUi.Gold, TextAnchor.MiddleCenter, true);
-            BuilderUi.Center(title.rectTransform, new Vector2(0.5f, 0.5f), new Vector2(0, 448), new Vector2(780, 146));
+            Image title = BuilderUi.Img(rp.transform, "ResultTitle", BuilderArt.ResultTitles[0], Color.white);
+            title.preserveAspect = true;
+            BuilderUi.Center(title.rectTransform, new Vector2(0.5f, 0.5f), new Vector2(0, 446), new Vector2(790, 184));
             Text subtitle = BuilderUi.Txt(rp.transform, "ResultSubtitle", "Перемога!", 58, Color.white, TextAnchor.MiddleCenter, true);
             BuilderUi.Center(subtitle.rectTransform, new Vector2(0.5f, 0.5f), new Vector2(0, 342), new Vector2(780, 76));
 
@@ -684,6 +686,7 @@ namespace ArcaneTowers.EditorTools
             unlockText.gameObject.SetActive(false);
 
             Text stats = BuilderUi.Txt(rp.transform, "ResultStats", "Ти  —  Ворог\n\nЗнищено веж:  0  —  0", 38, new Color(0.9f, 0.93f, 1f), TextAnchor.MiddleCenter, true);
+            stats.font = BuilderCore.GetTextFont();
             BuilderUi.Center(stats.rectTransform, new Vector2(0.5f, 0.5f), new Vector2(0, -110), new Vector2(780, 370));
             Button restart = BuilderUi.MakeButton(rp.transform, "RestartButton", "ЩЕ РАЗ", 52, new Vector2(360, 110));
             BuilderUi.Center((RectTransform)restart.transform, new Vector2(0.5f, 0.5f), new Vector2(-200, -455), new Vector2(360, 110));
@@ -709,6 +712,7 @@ namespace ArcaneTowers.EditorTools
             BuilderCore.SetRef(ui, "messageText", message);
             BuilderCore.SetRef(ui, "resultPanel", resultRoot.gameObject);
             BuilderCore.SetRef(ui, "resultTitle", title);
+            BuilderCore.SetRefArray(ui, "resultTitleSprites", BuilderArt.ResultTitles);
             BuilderCore.SetRef(ui, "resultSubtitle", subtitle);
             BuilderCore.SetRefArray(ui, "resultStars", starIcons);
             BuilderCore.SetRef(ui, "starOnSprite", BuilderArt.StarOn);
@@ -755,6 +759,7 @@ namespace ArcaneTowers.EditorTools
             hintBg.pixelsPerUnitMultiplier = 1.6f;
             BuilderUi.Center(hintBg.rectTransform, new Vector2(0.5f, 0f), new Vector2(0, 620), new Vector2(960, 210));
             Text hintText = BuilderUi.Txt(hintBg.transform, "HintText", "", 36, Color.white, TextAnchor.MiddleCenter, true);
+            hintText.font = BuilderCore.GetTextFont();
             hintText.resizeTextMinSize = 22;
             BuilderUi.Stretch(hintText.rectTransform, 44, 26, 44, 26);
 

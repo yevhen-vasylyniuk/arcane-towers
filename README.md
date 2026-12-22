@@ -45,4 +45,4 @@
 - **Звук і музика** — синтезовані власним скриптом `Tools/generate_audio.py` (без сторонніх семплів).
 
 ## Шрифт
-[Philosopher Bold](https://fonts.google.com/specimen/Philosopher) (Jovanny Lemonad) за вільною ліцензією SIL Open Font License 1.1, текст — `Assets/Art/Fonts/Philosopher-OFL.txt`.
+Власний, у формі літер логотипа: `ArcaneTowers-Bold.ttf` для заголовків і кнопок, `ArcaneTowers-Text.ttf` для дрібного тексту. Обидва файли збирає скрипт `Tools/art/arcane_font.py`; металеві написи (відлік, VICTORY, DEFEAT, DRAW) — `Tools/art/make_countdown.py`.

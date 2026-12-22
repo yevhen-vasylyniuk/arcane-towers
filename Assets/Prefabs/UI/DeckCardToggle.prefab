@@ -66,7 +66,7 @@ MonoBehaviour:
     m_PersistentCalls:
       m_Calls: []
   m_FontData:
-    m_Font: {fileID: 12800000, guid: b4fa8990f0df84afca095f5fde34b844, type: 3}
+    m_Font: {fileID: 12800000, guid: 1032303ab56194d38bc37feae43946f6, type: 3}
     m_FontSize: 22
     m_FontStyle: 0
     m_BestFit: 1
@@ -391,8 +391,7 @@ GameObject:
   - component: {fileID: 2216898402131335849}
   - component: {fileID: 871323528535230833}
   - component: {fileID: 4915768846079403396}
-  - component: {fileID: 5501328031196905353}
-  - component: {fileID: 8273346904646683767}
+  - component: {fileID: 1355612659339039167}
   m_Layer: 0
   m_Name: CostText
   m_TagString: Untagged
@@ -448,7 +447,7 @@ MonoBehaviour:
     m_PersistentCalls:
       m_Calls: []
   m_FontData:
-    m_Font: {fileID: 12800000, guid: b4fa8990f0df84afca095f5fde34b844, type: 3}
+    m_Font: {fileID: 12800000, guid: fe849d1f29544418d9374e8c06f15000, type: 3}
     m_FontSize: 36
     m_FontStyle: 0
     m_BestFit: 0
@@ -461,7 +460,7 @@ MonoBehaviour:
     m_VerticalOverflow: 1
     m_LineSpacing: 1
   m_Text: 3
---- !u!114 &5501328031196905353
+--- !u!114 &1355612659339039167
 MonoBehaviour:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
@@ -470,27 +469,11 @@ MonoBehaviour:
   m_GameObject: {fileID: 5527127072912238883}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: e19747de3f5aca642ab2be37e372fb86, type: 3}
+  m_Script: {fileID: 11500000, guid: aca283aa541b147169cde1317d140f36, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Outline
-  m_EffectColor: {r: 0.08, g: 0.04, b: 0.14, a: 1}
-  m_EffectDistance: {x: 2, y: -2}
-  m_UseGraphicAlpha: 1
---- !u!114 &8273346904646683767
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 5527127072912238883}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: cfabb0440166ab443bba8876756fdfa9, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Shadow
-  m_EffectColor: {r: 0, g: 0, b: 0, a: 0.5}
-  m_EffectDistance: {x: 1, y: -3.2}
-  m_UseGraphicAlpha: 1
+  m_EditorClassIdentifier: Assembly-CSharp::ArcaneTowers.LetterStyle
+  outline: 1.98
+  depth: 1.98
 --- !u!1 &5720018016783720063
 GameObject:
   m_ObjectHideFlags: 0
@@ -784,7 +767,7 @@ MonoBehaviour:
     m_PersistentCalls:
       m_Calls: []
   m_FontData:
-    m_Font: {fileID: 12800000, guid: b4fa8990f0df84afca095f5fde34b844, type: 3}
+    m_Font: {fileID: 12800000, guid: 1032303ab56194d38bc37feae43946f6, type: 3}
     m_FontSize: 24
     m_FontStyle: 0
     m_BestFit: 1
@@ -863,7 +846,7 @@ MonoBehaviour:
     m_PersistentCalls:
       m_Calls: []
   m_FontData:
-    m_Font: {fileID: 12800000, guid: b4fa8990f0df84afca095f5fde34b844, type: 3}
+    m_Font: {fileID: 12800000, guid: 1032303ab56194d38bc37feae43946f6, type: 3}
     m_FontSize: 24
     m_FontStyle: 0
     m_BestFit: 1
@@ -887,7 +870,7 @@ GameObject:
   - component: {fileID: 7856163729577959978}
   - component: {fileID: 5075005619849698033}
   - component: {fileID: 6666732400929478723}
-  - component: {fileID: 5724354433746694666}
+  - component: {fileID: 68967445480075784}
   m_Layer: 0
   m_Name: NameText
   m_TagString: Untagged
@@ -943,7 +926,7 @@ MonoBehaviour:
     m_PersistentCalls:
       m_Calls: []
   m_FontData:
-    m_Font: {fileID: 12800000, guid: b4fa8990f0df84afca095f5fde34b844, type: 3}
+    m_Font: {fileID: 12800000, guid: fe849d1f29544418d9374e8c06f15000, type: 3}
     m_FontSize: 30
     m_FontStyle: 0
     m_BestFit: 1
@@ -956,7 +939,7 @@ MonoBehaviour:
     m_VerticalOverflow: 0
     m_LineSpacing: 1
   m_Text: "\u041D\u0430\u0437\u0432\u0430"
---- !u!114 &5724354433746694666
+--- !u!114 &68967445480075784
 MonoBehaviour:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
@@ -965,12 +948,11 @@ MonoBehaviour:
   m_GameObject: {fileID: 8250412619463879905}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: e19747de3f5aca642ab2be37e372fb86, type: 3}
+  m_Script: {fileID: 11500000, guid: aca283aa541b147169cde1317d140f36, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Outline
-  m_EffectColor: {r: 0.08, g: 0.04, b: 0.14, a: 1}
-  m_EffectDistance: {x: 1.3, y: -1.3}
-  m_UseGraphicAlpha: 1
+  m_EditorClassIdentifier: Assembly-CSharp::ArcaneTowers.LetterStyle
+  outline: 1.65
+  depth: 1.65
 --- !u!1 &8575637799940339289
 GameObject:
   m_ObjectHideFlags: 0

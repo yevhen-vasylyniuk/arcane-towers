@@ -32,7 +32,8 @@ namespace ArcaneTowers
 
         [Header("Результат")]
         [SerializeField] private GameObject resultPanel;
-        [SerializeField] private Text resultTitle;
+        [SerializeField] private Image resultTitle;
+        [SerializeField] private Sprite[] resultTitleSprites;   // VICTORY, DEFEAT, DRAW
         [SerializeField] private Text resultSubtitle;
         [SerializeField] private Image[] resultStars;
         [SerializeField] private Sprite starOnSprite;
@@ -420,18 +421,18 @@ namespace ArcaneTowers
             if (lastMinuteBanner != null) lastMinuteBanner.SetActive(false);
             HideCountdown();
 
-            string title, subtitle;
-            Color color;
+            int title;
+            string subtitle;
             switch (result)
             {
                 case MatchResult.Victory:
-                    title = "VICTORY"; subtitle = "Перемога!"; color = new Color(1f, 0.85f, 0.25f); break;
+                    title = 0; subtitle = "Перемога!"; break;
                 case MatchResult.Defeat:
-                    title = "DEFEAT"; subtitle = "Поразка"; color = new Color(1f, 0.3f, 0.25f); break;
+                    title = 1; subtitle = "Поразка"; break;
                 default:
-                    title = "DRAW"; subtitle = "Нічия"; color = new Color(0.8f, 0.85f, 0.9f); break;
+                    title = 2; subtitle = "Нічия"; break;
             }
-            if (resultTitle != null) { resultTitle.text = title; resultTitle.color = color; }
+            if (resultTitle != null && resultTitleSprites != null && title < resultTitleSprites.Length) resultTitle.sprite = resultTitleSprites[title];
             if (resultSubtitle != null) resultSubtitle.text = subtitle;
             UpdateResultStars(gm != null ? gm.PlayerStars : 0);
             UpdateResultUnlockText();

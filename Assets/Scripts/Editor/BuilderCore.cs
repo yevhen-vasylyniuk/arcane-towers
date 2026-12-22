@@ -227,10 +227,24 @@ namespace ArcaneTowers.EditorTools
             return null;
         }
 
-        private static Font cachedFont;
+        private static Font cachedFont, cachedTextFont;
 
         /// <summary>Чи взято шрифт із Assets/Art/Fonts (а не вбудований).</summary>
         public static bool HasCustomFont => AssetDatabase.Contains(GetFont()) && AssetDatabase.GetAssetPath(GetFont()).StartsWith(ArtRoot);
+
+        /// <summary>Тонше накреслення для дрібного тексту (файл «…-Text.ttf»), інакше основний шрифт.</summary>
+        public static Font GetTextFont()
+        {
+            if (cachedTextFont != null) return cachedTextFont;
+            string p = ArtRoot + "/Fonts/ArcaneTowers-Text.ttf";
+            if (File.Exists(p))
+            {
+                AssetDatabase.ImportAsset(p, ImportAssetOptions.ForceSynchronousImport);
+                cachedTextFont = AssetDatabase.LoadAssetAtPath<Font>(p);
+            }
+            if (cachedTextFont == null) cachedTextFont = GetFont();
+            return cachedTextFont;
+        }
 
         /// <summary>Шрифт: перший .ttf/.otf з Assets/Art/Fonts, інакше вбудований (з кирилицею).</summary>
         public static Font GetFont()

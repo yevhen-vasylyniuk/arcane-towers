@@ -57,9 +57,9 @@ namespace ArcaneTowers.EditorTools
         {
             RectTransform rt = Rect(name, parent);
             Text t = rt.gameObject.AddComponent<Text>();
-            t.font = BuilderCore.GetFont();
-            // Власний шрифт уже жирний: штучне потовщення лише розмило б літери.
-            t.fontStyle = BuilderCore.HasCustomFont ? FontStyle.Normal : FontStyle.Bold;
+            // Товсте накреслення — для написів з обводкою, тонше — для дрібного й суцільного тексту.
+            t.font = size >= 27 && outline ? BuilderCore.GetFont() : BuilderCore.GetTextFont();
+            t.fontStyle = BuilderCore.HasCustomFont ? FontStyle.Normal : FontStyle.Bold;   // власний шрифт уже жирний
             t.text = text;
             t.fontSize = size;
             t.color = color;
@@ -74,7 +74,12 @@ namespace ArcaneTowers.EditorTools
                 t.resizeTextMaxSize = size;
                 t.verticalOverflow = VerticalWrapMode.Truncate;
             }
-            if (outline) AddOutline(t, size >= 60 ? size / 14f : (size >= 36 ? 2f : 1.3f));
+            if (outline)
+            {
+                LetterStyle style = t.gameObject.AddComponent<LetterStyle>();
+                BuilderCore.SetFloat(style, "outline", Mathf.Max(1.6f, size * 0.055f));
+                BuilderCore.SetFloat(style, "depth", Mathf.Max(1.2f, size * 0.055f));
+            }
             return t;
         }
 

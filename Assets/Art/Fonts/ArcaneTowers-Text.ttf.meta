@@ -1,5 +1,5 @@
 fileFormatVersion: 2
-guid: b4fa8990f0df84afca095f5fde34b844
+guid: 1032303ab56194d38bc37feae43946f6
 TrueTypeFontImporter:
   externalObjects: {}
   serializedVersion: 4
@@ -9,7 +9,7 @@ TrueTypeFontImporter:
   characterPadding: 1
   includeFontData: 1
   fontNames:
-  - Philosopher
+  - Arcane Towers Text
   fallbackFontReferences: []
   customCharacters: 
   fontRenderingMode: 0

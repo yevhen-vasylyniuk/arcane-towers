@@ -73,6 +73,7 @@ namespace ArcaneTowers.EditorTools
             Text tip = BuilderUi.Txt(tipBox.transform, "TipText",
                 "Голем б'є лише споруди — зупиняй його дешевими військами.",
                 34, new Color(0.94f, 0.95f, 1f), TextAnchor.MiddleCenter, true, false);
+            tip.font = BuilderCore.GetTextFont();
             tip.fontStyle = FontStyle.Normal;
             tip.resizeTextMinSize = 22;
             BuilderUi.Stretch(tip.rectTransform, 44, 24, 44, 62);
