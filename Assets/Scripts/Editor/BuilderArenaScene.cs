@@ -205,17 +205,59 @@ namespace ArcaneTowers.EditorTools
         private static EnergyBar MakeEnergyBar(RectTransform parent)
         {
             Vector2 left = new Vector2(0f, 0.5f), mid = new Vector2(0.5f, 0.5f);
-            const float start = 78f, length = 852f, hidden = 44f, height = 42f, period = 320f;
+            const float start = 78f, length = 852f, hidden = 44f, height = 42f;
             RectTransform root = BuilderUi.Rect("EnergyBar", parent);
             BuilderUi.At(root, Vector2.zero, new Vector2(118, -2), new Vector2(948, 80));
             EnergyBar bar = root.gameObject.AddComponent<EnergyBar>();
             BuilderUi.Stretch(BuilderUi.Img(root, "Back", BuilderArt.EnergyBack, Color.white).rectTransform);
 
             // Рідина починається під гніздом кристала, тому ліворуч немає щілини.
+            RectTransform front;
+            LiquidTube tube = MakeLiquid(root, hidden, start - hidden + length * 0.5f, height, BuilderArt.EnergyLiquid, BuilderArt.EnergyFront, out front);
+            RectTransform liquid = (RectTransform)tube.transform;
+            Image unfinished = BuilderUi.Img(liquid, "Unfinished", BuilderArt.WhiteSquare, new Color(0.13f, 0.02f, 0.25f, 0.5f));
+            LeftStrip(unfinished.rectTransform, 0f, 0f, height);
+            Image shine = BuilderUi.Img(liquid, "Shine", BuilderArt.EnergyGlow, new Color(1f, 0.92f, 1f, 0.8f));
+            BuilderUi.Center(shine.rectTransform, left, Vector2.zero, new Vector2(170, 130));
+
+            Image spent = BuilderUi.Img(root, "Spent", BuilderArt.WhiteSquare, new Color(1f, 0.82f, 1f, 0f));
+            LeftStrip(spent.rectTransform, start, 0f, height);
+            front.SetAsLastSibling();      // кромка поверх сліду витраченої енергії
+            Image flash = BuilderUi.Img(root, "Flash", BuilderArt.WhiteSquare, new Color(1f, 0.9f, 1f, 0f));
+            LeftStrip(flash.rectTransform, start, 0f, height);
+            BuilderUi.Stretch(BuilderUi.Img(root, "Frame", BuilderArt.EnergyFrame, Color.white).rectTransform);
+
+            Image glow = BuilderUi.Img(root, "GemGlow", BuilderArt.EnergyGlow, new Color(0.85f, 0.45f, 1f, 0.35f));
+            BuilderUi.Center(glow.rectTransform, left, new Vector2(40, 0), new Vector2(150, 150));
+            Image gem = BuilderUi.Img(root, "Gem", BuilderArt.EnergyGem, Color.white);
+            BuilderUi.Center(gem.rectTransform, left, new Vector2(40, 0), new Vector2(64, 66));
+            Text label = BuilderUi.Txt(gem.transform, "EnergyText", "5", 42, Color.white);
+            label.horizontalOverflow = HorizontalWrapMode.Overflow;
+            BuilderUi.Stretch(label.rectTransform, 0, 2, 0, 0);
+
+            BuilderCore.SetRef(bar, "liquid", tube);
+            BuilderCore.SetRef(bar, "unfinished", unfinished.rectTransform);
+            BuilderCore.SetRef(bar, "spent", spent);
+            BuilderCore.SetRef(bar, "flash", flash);
+            BuilderCore.SetRef(bar, "shine", shine.rectTransform);
+            BuilderCore.SetRef(bar, "gem", gem.rectTransform);
+            BuilderCore.SetRef(bar, "gemGlow", glow);
+            BuilderCore.SetRef(bar, "label", label);
+            BuilderCore.SetFloat(bar, "startX", start);
+            BuilderCore.SetFloat(bar, "length", length);
+            return bar;
+        }
+
+        /// <summary>Рідина колби: маска з течією та бульбашками й окремо передня кромка.</summary>
+        internal static LiquidTube MakeLiquid(RectTransform root, float left, float width, float height, Sprite body, Sprite frontSprite,
+            out RectTransform frontRt)
+        {
+            const float period = 320f;
             RectTransform liquid = BuilderUi.Rect("Liquid", root);
-            LeftStrip(liquid, hidden, start - hidden + length * 0.5f, height);
+            LeftStrip(liquid, left, width, height);
             liquid.gameObject.AddComponent<RectMask2D>();
-            BuilderUi.Stretch(BuilderUi.Img(liquid, "Body", BuilderArt.EnergyLiquid, Color.white).rectTransform);
+            LiquidTube tube = liquid.gameObject.AddComponent<LiquidTube>();
+            BuilderUi.Stretch(BuilderUi.Img(liquid, "Body", body, Color.white).rectTransform);
             List<Object> flows = new List<Object>();
             for (int i = 0; i < 2; i++)
             {
@@ -233,45 +275,16 @@ namespace ArcaneTowers.EditorTools
             for (int i = 0; i < 12; i++)
             {
                 Image bubble = BuilderUi.Img(liquid, "Bubble" + (i + 1), BuilderArt.EnergyBubble, new Color(1f, 1f, 1f, 0.85f));
-                BuilderUi.Center(bubble.rectTransform, left, Vector2.zero, new Vector2(15, 15));
+                BuilderUi.Center(bubble.rectTransform, new Vector2(0f, 0.5f), Vector2.zero, new Vector2(15, 15));
                 bubbles.Add(bubble.rectTransform);
             }
-            Image unfinished = BuilderUi.Img(liquid, "Unfinished", BuilderArt.WhiteSquare, new Color(0.13f, 0.02f, 0.25f, 0.5f));
-            LeftStrip(unfinished.rectTransform, 0f, 0f, height);
-            Image shine = BuilderUi.Img(liquid, "Shine", BuilderArt.EnergyGlow, new Color(1f, 0.92f, 1f, 0.8f));
-            BuilderUi.Center(shine.rectTransform, left, Vector2.zero, new Vector2(170, 130));
-
-            Image spent = BuilderUi.Img(root, "Spent", BuilderArt.WhiteSquare, new Color(1f, 0.82f, 1f, 0f));
-            LeftStrip(spent.rectTransform, start, 0f, height);
-            Image front = BuilderUi.Img(root, "Front", BuilderArt.EnergyFront, Color.white);
-            LeftStrip(front.rectTransform, start, 16f, height);
-            Image flash = BuilderUi.Img(root, "Flash", BuilderArt.WhiteSquare, new Color(1f, 0.9f, 1f, 0f));
-            LeftStrip(flash.rectTransform, start, 0f, height);
-            BuilderUi.Stretch(BuilderUi.Img(root, "Frame", BuilderArt.EnergyFrame, Color.white).rectTransform);
-
-            Image glow = BuilderUi.Img(root, "GemGlow", BuilderArt.EnergyGlow, new Color(0.85f, 0.45f, 1f, 0.35f));
-            BuilderUi.Center(glow.rectTransform, left, new Vector2(40, 0), new Vector2(150, 150));
-            Image gem = BuilderUi.Img(root, "Gem", BuilderArt.EnergyGem, Color.white);
-            BuilderUi.Center(gem.rectTransform, left, new Vector2(40, 0), new Vector2(64, 66));
-            Text label = BuilderUi.Txt(gem.transform, "EnergyText", "5", 42, Color.white);
-            label.horizontalOverflow = HorizontalWrapMode.Overflow;
-            BuilderUi.Stretch(label.rectTransform, 0, 2, 0, 0);
-
-            BuilderCore.SetRef(bar, "liquid", liquid);
-            BuilderCore.SetRef(bar, "front", front.rectTransform);
-            BuilderCore.SetRefArray(bar, "flows", flows);
-            BuilderCore.SetRefArray(bar, "bubbles", bubbles);
-            BuilderCore.SetRef(bar, "unfinished", unfinished.rectTransform);
-            BuilderCore.SetRef(bar, "spent", spent);
-            BuilderCore.SetRef(bar, "flash", flash);
-            BuilderCore.SetRef(bar, "shine", shine.rectTransform);
-            BuilderCore.SetRef(bar, "gem", gem.rectTransform);
-            BuilderCore.SetRef(bar, "gemGlow", glow);
-            BuilderCore.SetRef(bar, "label", label);
-            BuilderCore.SetFloat(bar, "startX", start);
-            BuilderCore.SetFloat(bar, "length", length);
-            BuilderCore.SetFloat(bar, "flowPeriod", period);
-            return bar;
+            frontRt = BuilderUi.Img(root, "Front", frontSprite, Color.white).rectTransform;
+            LeftStrip(frontRt, left + width, 16f, height);
+            BuilderCore.SetRef(tube, "front", frontRt);
+            BuilderCore.SetRefArray(tube, "flows", flows);
+            BuilderCore.SetRefArray(tube, "bubbles", bubbles);
+            BuilderCore.SetFloat(tube, "flowPeriod", period);
+            return tube;
         }
 
         /// <summary>Смуга, що росте праворуч від лівого краю; по висоті — посередині.</summary>

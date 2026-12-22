@@ -37,7 +37,8 @@ namespace ArcaneTowers.EditorTools
         public static Sprite ResultPlate, ResultRays;
         // напис «×2 ЕНЕРГІЯ»
         public static Sprite EnergyTitle;
-        public static Sprite LoadingBg, ProgressFrame, ProgressFill;
+        // екран завантаження: колба (Tools/art/make_loading.py) і затемнення низу
+        public static Sprite LoadingBack, LoadingFrame, LoadingLiquid, LoadingFront, LoadingShade;
         public static Sprite TabBar, TabSelected, IconCards, IconBattle, AvatarFrame, AvatarDefault, InputField;
         public static Sprite IconPencil, StarOn, StarOff, IconLock, StatCards, StatWins, StatStars, StatStreak;
         // FX
@@ -113,6 +114,11 @@ namespace ArcaneTowers.EditorTools
             HpTowerBack = OptionalUi("ui_hp_tower_back"); HpTowerFrame = OptionalUi("ui_hp_tower_frame"); HpTowerFill = OptionalUi("ui_hp_tower_fill");
             HpUnitBack = OptionalUi("ui_hp_unit_back"); HpUnitFrame = OptionalUi("ui_hp_unit_frame"); HpUnitFill = OptionalUi("ui_hp_unit_fill");
             HpGem = OptionalUi("ui_hp_gem");
+            LoadingBack = OptionalUi("ui_loading_back");
+            LoadingFrame = OptionalUi("ui_loading_frame");
+            LoadingLiquid = OptionalUi("ui_loading_liquid");
+            LoadingFront = OptionalUi("ui_loading_front");
+            LoadingShade = OptionalUi("ui_loading_shade");
             HandCardFrame = OptionalUi("ui_card_frame_hand") ?? CardFrame;
             EnergyBack = OptionalUi("ui_energy_back");
             EnergyFrame = OptionalUi("ui_energy_frame");
@@ -131,9 +137,6 @@ namespace ArcaneTowers.EditorTools
             Panel = BuilderCore.Slot(A + "UI/ui_panel.png", "ui_panel", PlaceholderArt.Panel, new Vector4(48, 48, 48, 48));
             Button = BuilderCore.Slot(A + "UI/ui_button.png", "ui_button", PlaceholderArt.Button, new Vector4(38, 38, 38, 38));
             EnergyIcon = BuilderCore.Slot(A + "UI/ui_energy_icon.png", "ui_energy_icon", PlaceholderArt.EnergyIcon);
-            LoadingBg = BuilderCore.Slot(A + "UI/loading_bg.png", "loading_bg", PlaceholderArt.LoadingBackground);
-            ProgressFrame = BuilderCore.Slot(A + "UI/ui_progress_frame.png", "ui_progress_frame", PlaceholderArt.ProgressFrame, new Vector4(32, 16, 32, 16));
-            ProgressFill = BuilderCore.Slot(A + "UI/ui_progress_fill.png", "ui_progress_fill", PlaceholderArt.ProgressFill, new Vector4(24, 14, 24, 14));
             TabBar = BuilderCore.Slot(A + "UI/ui_tab_bar.png", "ui_tab_bar", PlaceholderArt.TabBar, new Vector4(36, 24, 36, 32));
             TabSelected = BuilderCore.Slot(A + "UI/ui_tab_selected.png", "ui_tab_selected", PlaceholderArt.TabSelected, new Vector4(36, 28, 36, 36));
             IconCards = BuilderCore.Slot(A + "UI/ui_icon_cards.png", "ui_icon_cards", PlaceholderArt.IconCards);

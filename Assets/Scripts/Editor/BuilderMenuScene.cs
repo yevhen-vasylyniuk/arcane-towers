@@ -23,6 +23,14 @@ namespace ArcaneTowers.EditorTools
             "• Перемога: знищ ворожу фортецю. За часом перемагає той, хто знищив більше веж, далі — у кого більше HP споруд.\n" +
             "• Керування: клацни по карті, потім по арені — або перетягни карту. Клавіші 1–4 вибирають карту, Esc скасовує.";
 
+        /// <summary>Живі блискавки й іскри поверх малюнка фону (і в меню, і на завантаженні).</summary>
+        internal static void MakeStorm(Transform background)
+        {
+            StormFx storm = BuilderUi.Rect("Storm", background).gameObject.AddComponent<StormFx>();
+            storm.raycastTarget = false;
+            BuilderUi.Stretch(storm.rectTransform);
+        }
+
         public static void Build()
         {
             BuilderCore.EnsureFolder("Assets/Scenes");
@@ -42,6 +50,7 @@ namespace ArcaneTowers.EditorTools
             // 1. Фон
             Image bg = BuilderUi.Img(root, "Background", BuilderArt.MenuBg, Color.white);
             BuilderUi.Stretch(bg.rectTransform);
+            MakeStorm(bg.transform);
 
             // 2. Контейнер сторінок між верхньою панеллю (152 px) та нижньою панеллю вкладок (172 px)
             RectTransform pagesRoot = BuilderUi.Rect("Pages", root);
@@ -55,7 +64,7 @@ namespace ArcaneTowers.EditorTools
             {
                 Image logo = BuilderUi.Img(battlePage, "Logo", BuilderArt.Logo, Color.white);
                 logo.preserveAspect = true;
-                BuilderUi.Center(logo.rectTransform, top, new Vector2(0, -250), new Vector2(920, 380));
+                BuilderUi.Center(logo.rectTransform, top, new Vector2(0, -250), new Vector2(920, 400));
             }
             else
             {

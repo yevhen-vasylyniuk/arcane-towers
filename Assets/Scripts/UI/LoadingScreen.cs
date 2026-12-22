@@ -10,7 +10,8 @@ namespace ArcaneTowers
     /// </summary>
     public class LoadingScreen : MonoBehaviour
     {
-        [SerializeField] private Image progressFill;
+        [SerializeField] private LiquidTube liquid;
+        [SerializeField] private float startX = 72f, length = 770f;   // де на колбі 0% і 100%
         [SerializeField] private Text percentText;
         [SerializeField] private Text tipText;
         [SerializeField] private float menuMinDuration = 1.8f;
@@ -83,7 +84,7 @@ namespace ArcaneTowers
         private void ApplyBar(float progress01)
         {
             float clamped = Mathf.Clamp01(progress01);
-            if (progressFill != null) progressFill.fillAmount = clamped;
+            if (liquid != null) liquid.Fill(startX + clamped * length, Mathf.Min(Time.unscaledDeltaTime, 0.08f));
             if (percentText != null) percentText.text = Mathf.RoundToInt(clamped * 100f) + "%";
         }
     }

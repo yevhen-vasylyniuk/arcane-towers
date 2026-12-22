@@ -53,19 +53,19 @@ def tube():
     return b.out(), p.out()
 
 
-def liquid():
+def liquid(colors=LIQUID):
     """Основа рідини: вертикальний перехід, розтягується по ширині."""
     p = hp.Pad(8, Y1 - Y0)
-    p.put(hp.ramp(LIQUID, p.y / p.h), np.ones_like(p.y))
+    p.put(hp.ramp(colors, p.y / p.h), np.ones_like(p.y))
     return p.out()
 
 
-def front():
+def front(colors=LIQUID):
     """Опукла передня кромка рідини з яскравим краєм."""
     p = hp.Pad(16, Y1 - Y0)
     c = p.h / 2
     edge = 10.5 * np.sqrt(np.clip(1 - ((p.y - c) / (c + 1)) ** 2, 0, 1))
-    p.put(hp.ramp(LIQUID, p.y / p.h), smooth(edge - p.x, 0, 0.5))
+    p.put(hp.ramp(colors, p.y / p.h), smooth(edge - p.x, 0, 0.5))
     p.put((1, 0.90, 1), np.exp(-((p.x - edge + 1.6) / 1.5) ** 2) * smooth(edge - p.x, 0, 0.5) * 0.95)
     return p.out()
 

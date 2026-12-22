@@ -156,7 +156,7 @@ Expose `string LastDecisionDebug` (one line: chosen card, lane, score) for debug
 `static void Play(SfxId id, float pitchVariation = 0.06f)` (safe no-op when no instance/clip; limits the same id to one start per 0.04 s), `void SetIntense(bool)` — crossfades (1 s) to `musicIntense` if assigned, otherwise raises music pitch to 1.12. Creates its own AudioSources in `Awake` (2 looping music sources + a small pool of 8 SFX sources).
 
 ## UI agent — screens and input (`UI/`)
-`LoadingScreen` (scene `"Loading"`) — Serialized: `Image progressFill; Text progressText; Text tipText;` starts async `SceneManager.LoadSceneAsync(SceneLoader.TargetScene)` with `allowSceneActivation = false`, smoothly interpolates the progress bar over at least `SceneLoader.MinDuration`, displays percentage and a random Ukrainian gameplay tip, then activates the target scene.
+`LoadingScreen` (scene `"Loading"`) — Serialized: `LiquidTube liquid; Text percentText; Text tipText;` starts async `SceneManager.LoadSceneAsync(SceneLoader.TargetScene)` with `allowSceneActivation = false`, smoothly interpolates the progress bar over at least `SceneLoader.MinDuration`, displays percentage and a random Ukrainian gameplay tip, then activates the target scene.
 `UIManager` (Arena HUD) — Serialized: `GameObject timerPill; Text timerText; EnergyBar energyBar; CardView[] cardViews (4); Image nextCardIcon; Text nextCardCost;`
 `GameObject lastMinuteBanner; Text countdownText; Text messageText;` (short feedback like "Недостатньо енергії")
 `ResultScreen resultScreen; Button restartButton; Button menuButton; DeployInput deployInput;`
