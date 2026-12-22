@@ -58,8 +58,7 @@ namespace ArcaneTowers
         private float walkBlend;
         private float walkCycle;          // накопичена кількість циклів ходьби (дробова частина — фаза)
         private float cycleHz = 1f;       // скільки циклів ходьби за секунду (залежить від швидкості юніта)
-        private float side;               // куди вбік рухається юніт: -1 ліворуч, 0 прямо, 1 праворуч
-        private float lean;               // згладжений нахил у бік руху
+        private float lean;               // згладжений нахил уперед
 
         private float attackTimer = -1f;
         private float attackWindUp = 0.3f;     // час до удару (збігається з UnitCombat: 0.35 * interval)
@@ -164,17 +163,22 @@ namespace ArcaneTowers
             if (frozen) attackTimer = -1f;
         }
 
+        /// <summary>Повертає спрайт за напрямком руху (спрайти дивляться праворуч).</summary>
+        public void FaceX(float dx)
+        {
+            if (body != null && Mathf.Abs(dx) > 0.02f) body.flipX = dx < 0f;
+        }
+
         /// <summary>
-        /// Поворот за напрямком руху чи удару: вгору — вигляд зі спини, вниз — спереду.
-        /// Юніти намальовані рівно обличчям або рівно спиною, тому вбік не віддзеркалюються
-        /// (інакше меч і щит мінялися б руками). Біля горизонталі зберігається попередній вигляд,
+        /// Поворот за напрямком руху чи удару: вліво/вправо — віддзеркалення,
+        /// вгору — вигляд зі спини, вниз — спереду. Біля горизонталі зберігається попередній вигляд,
         /// щоб юніт не «мерехтів», ідучи майже вбік.
         /// </summary>
         public void Face(Vector2 dir)
         {
+            FaceX(dir.x);
             float len = dir.magnitude;
             if (len < 0.0001f) return;
-            side = dir.x / len;
             float up = dir.y / len;
             if (up > 0.3f) facingAway = true;
             else if (up < -0.3f) facingAway = false;
@@ -231,6 +235,7 @@ namespace ArcaneTowers
         private void ApplyPose()
         {
             float sx = 1f, sy = 1f, offX = 0f, offY = 0f, tilt = 0f;
+            float facing = body.flipX ? -1f : 1f;
             float h = data.visualHeight;
             float dt = Time.deltaTime;
 
@@ -243,10 +248,10 @@ namespace ArcaneTowers
                 sx -= 0.015f * breathe * idle;
             }
 
-            // Нахил у бік руху (плавно, щоб не смикався при зміні напрямку); хто йде прямо, той не хилиться.
-            float leanTarget = side * walkBlend * (data.isFlying ? 9f : 5f) * (detailed ? 0.3f : 1f);
+            // Нахил уперед під час руху (плавно, щоб не смикався при зміні напрямку).
+            float leanTarget = walkBlend * (data.isFlying ? 9f : 5f) * (detailed ? 0.3f : 1f);
             lean = Mathf.Lerp(lean, leanTarget, Mathf.Clamp01(dt * 10f));
-            tilt -= lean;
+            tilt -= facing * lean;
 
             // Ходьба: підстрибування на кожен крок (двічі за цикл), легке розгойдування й стискання.
             if (walkBlend > 0f && !data.isFlying)
@@ -281,7 +286,7 @@ namespace ArcaneTowers
                 {
                     offX -= dir.x * f * 0.13f;
                     offY -= dir.y * f * 0.13f;
-                    tilt += side * punch * 4f;         // відхиляється назад
+                    tilt += facing * punch * 4f;       // відхиляється назад
                 }
                 else
                 {
