@@ -158,7 +158,8 @@ namespace ArcaneTowers
             }
 
             float power = Mathf.InverseLerp(0.7f, 2.2f, Data.visualHeight);
-            VfxManager.SpawnUnitDeath(unitAnimator.Body, power);
+            Color energy = Team == Team.Player ? new Color(0.35f, 0.85f, 1f) : new Color(1f, 0.36f, 0.3f);
+            VfxManager.SpawnUnitDeath(unitAnimator.Body, power, Data.visualHeight, energy);
             AudioManager.Play(SfxId.UnitDeath);
             all.Remove(this);
             Destroy(gameObject);

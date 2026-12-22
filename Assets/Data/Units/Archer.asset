@@ -36,21 +36,69 @@ MonoBehaviour:
   - {fileID: 21300000, guid: b493d134e0a5d4b429a793ff66821ebd, type: 3}
   - {fileID: 21300000, guid: a3ac26d9b34a14b0e8c10266766e2834, type: 3}
   - {fileID: 21300000, guid: be4d817a7aa76479da2e94e917044df8, type: 3}
+  - {fileID: 21300000, guid: a97defa958988438e93677b2a1be7006, type: 3}
+  - {fileID: 21300000, guid: dbd4c72563a1b4116a215ff292d22a2d, type: 3}
+  - {fileID: 21300000, guid: 563f7f49a0f7d4369b319f10672c03a2, type: 3}
+  - {fileID: 21300000, guid: 2b72fa378ef474678a737be549f9a67c, type: 3}
+  - {fileID: 21300000, guid: 6e2d5d82abc45497f88274570c378c73, type: 3}
+  - {fileID: 21300000, guid: 7a5ad0977596441378476260fc342d2e, type: 3}
+  - {fileID: 21300000, guid: e9bbbc4bb685d4338a222528306285d9, type: 3}
+  - {fileID: 21300000, guid: 59d2e7a1cfeb04ffbbe9044f2a965cfc, type: 3}
+  - {fileID: 21300000, guid: ce94138d07290458493b6abe22304006, type: 3}
+  - {fileID: 21300000, guid: 5bf923943824045ebafbf42391d61cd1, type: 3}
+  - {fileID: 21300000, guid: a670d9650fcd241e3b56180d1b697c9b, type: 3}
+  - {fileID: 21300000, guid: a6e087f13a39042598595c4ce88ab81f, type: 3}
   walkFramesEnemy:
   - {fileID: 21300000, guid: a8a7f3ab3c6d946beb1260d851eb99d8, type: 3}
   - {fileID: 21300000, guid: 0130b0ae0590a4df7be7795627ca2e87, type: 3}
   - {fileID: 21300000, guid: d67336fc86d2944f690f78513f5651ea, type: 3}
   - {fileID: 21300000, guid: 9affcba8807cc4cf0890b9fc6563a4a0, type: 3}
+  - {fileID: 21300000, guid: e727616daf37241e9bc3d932dc6b6ac9, type: 3}
+  - {fileID: 21300000, guid: 05c26e19d27674531bcdadde4b638ccd, type: 3}
+  - {fileID: 21300000, guid: 06921600e32c241818175882eda59724, type: 3}
+  - {fileID: 21300000, guid: d30f4181e9457472d950ce9f5783af65, type: 3}
+  - {fileID: 21300000, guid: e93cab88cec634603be9bf89ea9a034b, type: 3}
+  - {fileID: 21300000, guid: 02ea0da2815be4727bb61ba2bfad1aff, type: 3}
+  - {fileID: 21300000, guid: a5a1f695c638a4deca937b63fff0150b, type: 3}
+  - {fileID: 21300000, guid: a71550956e8f549f992cf4ec6c0c538a, type: 3}
+  - {fileID: 21300000, guid: e85f0204b1eb94c70b1c39c94ef2a2a4, type: 3}
+  - {fileID: 21300000, guid: c25d4c15748c847528fae7f3445b1382, type: 3}
+  - {fileID: 21300000, guid: 1b47975a6b9d448299304841260e7574, type: 3}
+  - {fileID: 21300000, guid: e02ce454f72fb46978a4f25f2025039f, type: 3}
   attackFramesPlayer:
   - {fileID: 21300000, guid: 47c8d12afd86741df9d4bbbb8a6d5061, type: 3}
   - {fileID: 21300000, guid: 5452900b86bc043979aab8685b47c381, type: 3}
   - {fileID: 21300000, guid: e80506a8ff15347168d1bf227963d3d9, type: 3}
   - {fileID: 21300000, guid: 829929ef4317c4f659e3b8766de55459, type: 3}
+  - {fileID: 21300000, guid: aa38a72ab26f24163b6e734d32bcd83c, type: 3}
+  - {fileID: 21300000, guid: c0574166ed26340f2b8d56767ccb55d5, type: 3}
+  - {fileID: 21300000, guid: 97736e48cf61b4a429018d2d9a2fff54, type: 3}
+  - {fileID: 21300000, guid: 88d68ffe80f9f46b5b6168f34f2cbfd9, type: 3}
+  - {fileID: 21300000, guid: 069a9b0dd28fc4cbfb1cd453b32ba372, type: 3}
+  - {fileID: 21300000, guid: 6fb03d286193c4e4992f5eb548b95a8b, type: 3}
+  - {fileID: 21300000, guid: 612a16ec4b95f4c469656b7d9564894b, type: 3}
+  - {fileID: 21300000, guid: bf865c7007ffd4e0b9a4394d01be0f22, type: 3}
+  - {fileID: 21300000, guid: 1a01145aa30974af082d54e5484aceef, type: 3}
+  - {fileID: 21300000, guid: d517836c030fe49398149869297bdf48, type: 3}
+  - {fileID: 21300000, guid: a95c2779043d546698751326a12efdc8, type: 3}
+  - {fileID: 21300000, guid: 2d0cf310402b648019ce525f047cf5ee, type: 3}
   attackFramesEnemy:
   - {fileID: 21300000, guid: bf33bc9d45fbb4052a83deeaf688b611, type: 3}
   - {fileID: 21300000, guid: 2548380b17fd342d492eb746239cf598, type: 3}
   - {fileID: 21300000, guid: 2cde90c0029aa47fdb39707e98efb563, type: 3}
   - {fileID: 21300000, guid: 0242dcce7cca1435c898412fb08d7061, type: 3}
+  - {fileID: 21300000, guid: 1a231494b1c544540a073a0d617befb8, type: 3}
+  - {fileID: 21300000, guid: 7858be93129e04cd19f6cd4699debb02, type: 3}
+  - {fileID: 21300000, guid: dc801c86ade834eb8ad698896e5b0fac, type: 3}
+  - {fileID: 21300000, guid: bef80b5bfdaeb4ec2aafb584ef895ca2, type: 3}
+  - {fileID: 21300000, guid: e9365835bc0e7428698213ddbfae9fb8, type: 3}
+  - {fileID: 21300000, guid: dc31006cd930b4bdc83332edd481d330, type: 3}
+  - {fileID: 21300000, guid: edbb728818ef74d2ab2693f4952d7039, type: 3}
+  - {fileID: 21300000, guid: 45a2003279de7431aaa672d337d614f7, type: 3}
+  - {fileID: 21300000, guid: bf7a579b3c0a44b17b6365938b7b9790, type: 3}
+  - {fileID: 21300000, guid: fe27d2f3523ea46cbb12a7dddf3c6549, type: 3}
+  - {fileID: 21300000, guid: d48e1be0dc32b44b38a9ef4dff9d7bba, type: 3}
+  - {fileID: 21300000, guid: de9f3dccbf4804286887e53782b6d4a0, type: 3}
   spriteBackPlayer: {fileID: 21300000, guid: 4ea4d1d0e303f4ab4bcb88dda90fb0c2, type: 3}
   spriteBackEnemy: {fileID: 21300000, guid: 6f72ddd8185d74cdfabbc8a32b7f5d35, type: 3}
   walkBackFramesPlayer:
@@ -58,21 +106,69 @@ MonoBehaviour:
   - {fileID: 21300000, guid: b7142138a90fc4918826c97146f4033f, type: 3}
   - {fileID: 21300000, guid: ab32d04129b534c8697ffd2f179ed6bb, type: 3}
   - {fileID: 21300000, guid: df94cfb9418374f5095a656833ce960c, type: 3}
+  - {fileID: 21300000, guid: 7757686ac70fb42a48510d526049e36c, type: 3}
+  - {fileID: 21300000, guid: f4621eb169b5a416eb1fd7a6c6ef1292, type: 3}
+  - {fileID: 21300000, guid: b65c06098edbf4f24951e06bc6712a2f, type: 3}
+  - {fileID: 21300000, guid: 69509c031910c46d8add40e93dd756b2, type: 3}
+  - {fileID: 21300000, guid: 23dc91232721c4c3c8d03085878e988e, type: 3}
+  - {fileID: 21300000, guid: 54329a8693e394016ae53128e8ccf9e7, type: 3}
+  - {fileID: 21300000, guid: 97164589e39364ecab60adf08b22acf5, type: 3}
+  - {fileID: 21300000, guid: 7c15c54b8e52a42d69c05b4b31c5562a, type: 3}
+  - {fileID: 21300000, guid: e86c7a27602ff476e9fdbff3ac14ac73, type: 3}
+  - {fileID: 21300000, guid: ee72011a55481482794d1f9701431788, type: 3}
+  - {fileID: 21300000, guid: 49e30c11fa22b46f588a7214a62c2c07, type: 3}
+  - {fileID: 21300000, guid: 0a9288d0ce939447ea0dadab6532afc7, type: 3}
   walkBackFramesEnemy:
   - {fileID: 21300000, guid: ce31169a81de64dfe9bee5b94c6b8657, type: 3}
   - {fileID: 21300000, guid: e2c97e040054a45d88200061b4e15c6f, type: 3}
   - {fileID: 21300000, guid: e486cf9d2677f40c198f357d3a4e719c, type: 3}
   - {fileID: 21300000, guid: 0cb73f4b6ade948ca8f387a96795f2fc, type: 3}
+  - {fileID: 21300000, guid: c34981b1befa64181bdc7326d5518109, type: 3}
+  - {fileID: 21300000, guid: 903ed9b627e6b411ab6943ebf980604f, type: 3}
+  - {fileID: 21300000, guid: 8e5f1802dd0ed438fa687cca61ec88fe, type: 3}
+  - {fileID: 21300000, guid: af9fad6f124394ed0a4278b428b6a38e, type: 3}
+  - {fileID: 21300000, guid: 8f67082d85c9b474a9dd3c42cee69b98, type: 3}
+  - {fileID: 21300000, guid: f8e505ac4e9454c2dabc305906c43a75, type: 3}
+  - {fileID: 21300000, guid: 4087d69b3cf8e4338a20d83a3d042018, type: 3}
+  - {fileID: 21300000, guid: b6f11cf9245aa4da7bab0383b39fa77e, type: 3}
+  - {fileID: 21300000, guid: 1a05d15d216a54d119c748275f28d699, type: 3}
+  - {fileID: 21300000, guid: c533045bdfc9749389e71b3222d22883, type: 3}
+  - {fileID: 21300000, guid: 1706c1d8f44ac4d0993ee4a7596ff59f, type: 3}
+  - {fileID: 21300000, guid: 4692de7740a424b1ca05dac099277c9b, type: 3}
   attackBackFramesPlayer:
   - {fileID: 21300000, guid: 76dbbc9938d2d4388add2a619bc9fd79, type: 3}
   - {fileID: 21300000, guid: 038dd6ee68c37429ba0a7ef0c170cf7f, type: 3}
   - {fileID: 21300000, guid: 14449a5ba98784104a38aaa24c26f75b, type: 3}
   - {fileID: 21300000, guid: 150af9b3c3984447e95a273b2fbc975e, type: 3}
+  - {fileID: 21300000, guid: fe9ae829e87814ae8ad519d3f33472d9, type: 3}
+  - {fileID: 21300000, guid: 173145bd4374045cca7ecc84ae39c773, type: 3}
+  - {fileID: 21300000, guid: 1848ecdc04a6344b287140f4ca96eaa4, type: 3}
+  - {fileID: 21300000, guid: 489adc94ddfe34619aaae4c9cf621945, type: 3}
+  - {fileID: 21300000, guid: dc1fd90df8e744b6da3beadda1be7fdc, type: 3}
+  - {fileID: 21300000, guid: ddb63e17caeb74cf5b8bae4dd35132d1, type: 3}
+  - {fileID: 21300000, guid: 077990b3f8ed7477bba496426f615114, type: 3}
+  - {fileID: 21300000, guid: fa911f033a03e405cb19ee9ddbc80989, type: 3}
+  - {fileID: 21300000, guid: d39a568086e144438868a72f46acca4a, type: 3}
+  - {fileID: 21300000, guid: 4d6ff0333821a44988a8059e92602bbf, type: 3}
+  - {fileID: 21300000, guid: dd49f55520edf44a9aad1891560ea43b, type: 3}
+  - {fileID: 21300000, guid: ac67e144ff1ea4804bc59178627089b9, type: 3}
   attackBackFramesEnemy:
   - {fileID: 21300000, guid: fef91a015a8e947ee954d887079220e9, type: 3}
   - {fileID: 21300000, guid: 4b0d70df2294845c8abe1290d4120efc, type: 3}
   - {fileID: 21300000, guid: 60b3a3adc46494cfda3018252313c1a7, type: 3}
   - {fileID: 21300000, guid: 0c62116dcb6884dceabb194e88a5f45a, type: 3}
+  - {fileID: 21300000, guid: 7841357939aa54732b641cdaaa0e20e1, type: 3}
+  - {fileID: 21300000, guid: 299f8d78150d04cd7b16b5a60e3ce5e6, type: 3}
+  - {fileID: 21300000, guid: 8ab0b7cf54e7e45aaa3df5e1b2f2d403, type: 3}
+  - {fileID: 21300000, guid: cb25a53d9e51c4605a0e2533dfbc7d9a, type: 3}
+  - {fileID: 21300000, guid: 50ad091d4788c477181d3e224eb0600e, type: 3}
+  - {fileID: 21300000, guid: f3d0cc70087ae47f5bd4662b045bc316, type: 3}
+  - {fileID: 21300000, guid: 0d139ea5be7624a809d4f9d2adaedf20, type: 3}
+  - {fileID: 21300000, guid: 841b471ba668948859cfb4bbd05ef839, type: 3}
+  - {fileID: 21300000, guid: fdf54518a61f5483085fc513823af9f0, type: 3}
+  - {fileID: 21300000, guid: 22011eb6007d34e29bc7091479d3956b, type: 3}
+  - {fileID: 21300000, guid: 248b0a32b61d44445a7c85359a66bb45, type: 3}
+  - {fileID: 21300000, guid: 39626a64d0d094b9cb4a2e805abf8e44, type: 3}
   visualHeight: 1.6
   hasRebirth: 0
   rebirthDeathDamage: 50

@@ -25,9 +25,13 @@ namespace ArcaneTowers
         [SerializeField] private Sprite crystalFlash;
         [SerializeField] private Material trailMaterial;   // простий матеріал для шлейфу снарядів
 
+        [SerializeField] private Sprite particleDot;       // дрібні частинки (див. MicroParticles)
+        [SerializeField] private Sprite particleShard;
+
         private void Awake()
         {
             Instance = this;
+            gameObject.AddComponent<MicroParticles>().Setup(softGlow, particleDot, particleShard, smoke);
         }
 
         private void OnDestroy()
@@ -68,13 +72,13 @@ namespace ArcaneTowers
         public static Material TrailMaterial => Instance != null ? Instance.trailMaterial : null;
 
         /// <summary>Смерть юніта: сплющення копії тіла та краплі арканної енергії. Нічого не робить без VfxManager.</summary>
-        public static void SpawnUnitDeath(SpriteRenderer body, float power01)
+        public static void SpawnUnitDeath(SpriteRenderer body, float power01, float bodyHeight, Color energy)
         {
             if (Instance == null || body == null || body.sprite == null) return;
             GameObject go = new GameObject("Vfx_UnitDeath");
             go.transform.SetParent(Instance.transform, true);
             DeathBurst burst = go.AddComponent<DeathBurst>();
-            burst.Setup(body, Instance.energyDrop, Instance.energySplash, power01);
+            burst.Setup(body, Instance.energyDrop, Instance.energySplash, power01, bodyHeight, energy);
         }
 
         /// <summary>Відтворює ефект: size — діаметр у світових одиницях, duration &lt; 0 — тривалість за замовчуванням.</summary>
@@ -91,7 +95,20 @@ namespace ArcaneTowers
             sr.sprite = sprite;
             VfxInstance inst = go.AddComponent<VfxInstance>();
             inst.Setup(id, sr, size, tint ?? Color.white, duration, follow);
+            if (id == VfxId.Explosion) ExplosionParticles(position, size);
             return inst;
+        }
+
+        /// <summary>Вибух живіший за один спрайт: спалах світла, кільце пилу, уламки та жаринки.</summary>
+        private static void ExplosionParticles(Vector2 position, float size)
+        {
+            Color fire = new Color(1f, 0.62f, 0.2f);
+            int n = Mathf.Clamp(Mathf.RoundToInt(size * 5f), 6, 18);
+            MicroParticles.Flash(position, size * 1.9f, new Color(1f, 0.85f, 0.55f), 0.18f);
+            MicroParticles.DustRing(position, size * 0.45f, n, 0.35f);
+            MicroParticles.Debris(position, n, Mathf.Clamp(size * 0.7f, 0.8f, 2.2f));
+            MicroParticles.Sparks(position, Vector2.zero, fire, n, 2.6f + size);
+            MicroParticles.Embers(position, size * 0.35f, fire, n);
         }
 
         private Sprite GetSprite(VfxId id)

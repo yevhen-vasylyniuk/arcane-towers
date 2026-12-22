@@ -159,7 +159,7 @@ namespace ArcaneTowers
         /// <summary>Знищення яйця ворогом: Фенікс не відроджується.</summary>
         private void OnDied(Health h)
         {
-            VfxManager.SpawnUnitDeath(body, 0.35f);
+            VfxManager.SpawnUnitDeath(body, 0.35f, phoenixData.rebirthEggVisualHeight, team == Team.Player ? new Color(0.35f, 0.85f, 1f) : new Color(1f, 0.36f, 0.3f));
             AudioManager.Play(SfxId.UnitDeath);
             all.Remove(this);
             Destroy(gameObject);

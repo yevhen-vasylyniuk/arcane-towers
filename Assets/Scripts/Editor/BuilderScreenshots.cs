@@ -47,6 +47,7 @@ namespace ArcaneTowers.EditorTools
             if (job < 0) return;
             MatchSettings.IsSimulator = false;
             MatchSettings.IsTutorial = (job == 3);
+            AudioListener.volume = 0f;   // автоматичні перевірки йдуть без звуку
         }
 
         /// <summary>Запускає серію знімків і перевірку навчання.</summary>
@@ -162,6 +163,7 @@ namespace ArcaneTowers.EditorTools
             }
 
             // Play Mode.
+            AudioListener.volume = 0f;
             if (step == 1)
             {
                 if (job == 3) tutorialStatsBefore = PlayerStats.CaptureSnapshot();
@@ -587,13 +589,21 @@ namespace ArcaneTowers.EditorTools
 
         // ------------------------------------------------------------------ рендер
 
+        /// <summary>Головне полотно інтерфейсу. На арені є ще світові полотна смужок здоров'я — вони не підходять.</summary>
+        private static Canvas MainCanvas()
+        {
+            foreach (Canvas c in Object.FindObjectsByType<Canvas>())
+                if (c.isRootCanvas && c.renderMode != RenderMode.WorldSpace) return c;
+            return null;
+        }
+
         /// <summary>
         /// Знімок робимо в 1080x1920, тому масштаб канви має бути 1 ще до першої генерації тексту
         /// (інакше шрифт растеризується для маленького вікна і виходить розмитим).
         /// </summary>
         private static void FixCanvasScale()
         {
-            Canvas canvas = Object.FindAnyObjectByType<Canvas>();
+            Canvas canvas = MainCanvas();
             if (canvas == null) return;
             CanvasScaler scaler = canvas.GetComponent<CanvasScaler>();
             if (scaler != null) scaler.enabled = false;
@@ -604,7 +614,7 @@ namespace ArcaneTowers.EditorTools
         {
             Camera cam = Camera.main;
             if (cam == null) { Debug.LogError("[Capture] немає камери"); return; }
-            Canvas canvas = Object.FindAnyObjectByType<Canvas>();
+            Canvas canvas = MainCanvas();
 
             RenderTexture rt = new RenderTexture(1080, 1920, 24, RenderTextureFormat.ARGB32);
             Rect oldRect = cam.rect;

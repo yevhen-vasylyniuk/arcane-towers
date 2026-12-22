@@ -17,7 +17,9 @@ namespace ArcaneTowers
 
         private const float FlyHeight = 0.7f;
         private const float StrideFactor = 0.6f;     // довжина кроку (за один цикл ходьби) у частках висоти спрайта
-        private const float MinCycleHz = 0.7f;       // межі швидкості циклу ходьби, циклів/с
+        private const float DetailedStride = 0.9f;   // те саме для докладної анімації (крок у кадрах ширший)
+        private const int DetailedFrames = 8;        // від стількох кадрів ходьби рух цілком намальовано
+        private const float MinCycleHz = 0.55f;       // межі швидкості циклу ходьби, циклів/с
         private const float MaxCycleHz = 2.4f;
         private const float StartScale = 0.6f;       // з якого масштабу юніт "виростає" під час появи
 
@@ -33,6 +35,9 @@ namespace ArcaneTowers
         private Sprite idleBackSprite;
         private Sprite[] walkBackFrames;
         private Sprite[] attackBackFrames;
+        private bool detailed;            // кадрів багато: процедурні підстрибування лише ледь допомагають
+        private float proc = 1f;          // сила процедурної пози (1 — без кадрів, менше — з докладними кадрами)
+        private bool landed;              // пил від приземлення після появи вже показано
         private bool facingAway;          // true — юніт повернутий спиною до гравця
 
         private float baseScale = 1f;
@@ -109,10 +114,13 @@ namespace ArcaneTowers
 
             // Час удару такий самий, як у UnitCombat (0.35 інтервалу): саме тоді покажеться кадр удару.
             attackWindUp = Mathf.Max(0.1f, data.attackInterval * 0.35f);
-            attackRecover = Mathf.Clamp(data.attackInterval * 0.4f, 0.15f, 0.4f);
+            detailed = walkFrames != null && walkFrames.Length >= DetailedFrames;
+            proc = detailed ? 0.22f : 1f;
+            attackRecover = detailed ? Mathf.Clamp(data.attackInterval * 0.5f, 0.2f, 0.6f)
+                                     : Mathf.Clamp(data.attackInterval * 0.4f, 0.15f, 0.4f);
 
             // Швидкість ходьби: один цикл кроків = StrideFactor * висота юніта, тоді ноги не "ковзають" по землі.
-            float stride = Mathf.Max(0.2f, data.visualHeight * StrideFactor);
+            float stride = Mathf.Max(0.2f, data.visualHeight * (detailed ? DetailedStride : StrideFactor));
             cycleHz = Mathf.Clamp(data.moveSpeed / stride, MinCycleHz, MaxCycleHz);
 
             ApplyPose();
@@ -181,7 +189,18 @@ namespace ArcaneTowers
 
             bool animate = !frozen;
             walkBlend = Mathf.MoveTowards(walkBlend, (moving && animate) ? 1f : 0f, dt * 8f);
-            if (animate) walkCycle += dt * cycleHz * walkBlend;
+            if (animate)
+            {
+                float before = walkCycle;
+                walkCycle += dt * cycleHz * walkBlend;
+                // Двічі за цикл нога стає на землю: здіймаємо трохи пилу.
+                if (!data.isFlying && walkBlend > 0.5f && (int)(before * 2f) != (int)(walkCycle * 2f)) StepDust();
+            }
+            if (!landed && unit != null && unit.DeployProgress >= 1f)
+            {
+                landed = true;
+                if (!data.isFlying) MicroParticles.DustRing(transform.position, data.visualHeight * 0.35f, 8, 0.4f);
+            }
             if (attackTimer >= 0f)
             {
                 attackTimer += dt;
@@ -190,6 +209,15 @@ namespace ArcaneTowers
 
             ApplyPose();
             ApplySprite();
+        }
+
+        /// <summary>Пил з-під ноги; важкий юніт здіймає більше, ще й камінці летять.</summary>
+        private void StepDust()
+        {
+            bool heavy = data.visualHeight > 2f;
+            Vector2 feet = transform.position;
+            MicroParticles.Dust(feet, data.visualHeight * (heavy ? 0.3f : 0.22f), heavy ? 3 : 1, Vector2.zero, heavy ? 0.34f : 0.24f);
+            if (heavy) MicroParticles.Debris(feet, 2, 0.6f);
         }
 
         /// <summary>Обчислює позу visualRoot: зсув, нахил і розтягнення/стиснення. Усе рахується з нуля щокадру (без накопичення).</summary>
@@ -210,7 +238,7 @@ namespace ArcaneTowers
             }
 
             // Нахил уперед під час руху (плавно, щоб не смикався при зміні напрямку).
-            float leanTarget = walkBlend * (data.isFlying ? 9f : 5f);
+            float leanTarget = walkBlend * (data.isFlying ? 9f : 5f) * (detailed ? 0.3f : 1f);
             lean = Mathf.Lerp(lean, leanTarget, Mathf.Clamp01(dt * 10f));
             tilt -= facing * lean;
 
@@ -219,10 +247,11 @@ namespace ArcaneTowers
             {
                 float s = Mathf.Sin(walkCycle * Mathf.PI * 2f);
                 float bob = Mathf.Abs(s);
-                offY += bob * 0.07f * h * walkBlend;
-                tilt += s * 3.5f * walkBlend;
-                sy += (bob - 0.5f) * 0.08f * walkBlend;
-                sx -= (bob - 0.5f) * 0.08f * walkBlend;
+                float k = walkBlend * proc;
+                offY += bob * 0.07f * h * k;
+                tilt += s * 3.5f * k;
+                sy += (bob - 0.5f) * 0.08f * k;
+                sx -= (bob - 0.5f) * 0.08f * k;
             }
 
             // Літуни: повільне погойдування + швидкі помахи крил (вертикально й легким пульсом висоти).
@@ -249,11 +278,12 @@ namespace ArcaneTowers
                 }
                 else
                 {
-                    offX += dir.x * f * 0.3f;
-                    offY += dir.y * f * 0.3f;
+                    float lunge = detailed ? 0.16f : 0.3f;
+                    offX += dir.x * f * lunge;
+                    offY += dir.y * f * lunge;
                 }
-                sx += 0.06f * punch;
-                sy += 0.06f * punch;
+                sx += 0.06f * punch * proc;
+                sy += 0.06f * punch * proc;
             }
 
             // Влучання по юніту: короткий стиск (Punch01 спадає до нуля й не накопичується).

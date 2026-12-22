@@ -43,7 +43,7 @@ namespace ArcaneTowers.EditorTools
         public static readonly Dictionary<string, Sprite> CardIcons = new Dictionary<string, Sprite>();
 
         private const string A = "Assets/Art/";
-        private const int MaxFrames = 12;   // найбільше кадрів в одній анімації
+        private const int MaxFrames = 32;   // найбільше кадрів в одній анімації
 
         /// <summary>Перечитує/створює всі спрайти.</summary>
         public static void Load()

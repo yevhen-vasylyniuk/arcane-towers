@@ -114,9 +114,35 @@ namespace ArcaneTowers
                 target.TakeDamage(data.damage, unit.Health);
                 Vector2 toTarget = target.Position - pos;
                 Vector2 hitPos = target.Position - toTarget.normalized * Mathf.Min(target.Radius, toTarget.magnitude);
-                VfxManager.Spawn(VfxId.Slash, hitPos + Vector2.up * 0.3f, 0.9f);
+                ContactEffect(hitPos, toTarget.normalized);
             }
             AudioManager.Play(data.attackSfx);
+        }
+
+        /// <summary>
+        /// Місце влучання в ближньому бою. Саму дугу зброї намальовано в кадрах атаки, тут лише контакт:
+        /// метал висікає іскри, камінь — пил та уламки, решта — кілька блідих іскор.
+        /// </summary>
+        private void ContactEffect(Vector2 hitPos, Vector2 dir)
+        {
+            Vector2 at = hitPos + Vector2.up * 0.3f;
+            switch (data.attackSfx)
+            {
+                case SfxId.StoneHit:
+                    MicroParticles.Flash(at, 1.3f, new Color(1f, 0.95f, 0.85f));
+                    MicroParticles.DustRing(hitPos, 0.8f, 9, 0.45f);
+                    MicroParticles.Debris(hitPos, 11, 1.3f);
+                    CameraShake.Shake(0.05f, 0.16f);
+                    break;
+                case SfxId.MetalHit:
+                    MicroParticles.Flash(at, 0.9f, new Color(1f, 0.9f, 0.6f));
+                    MicroParticles.Sparks(at, dir, new Color(1f, 0.75f, 0.3f), 9);
+                    break;
+                default:
+                    MicroParticles.Flash(at, 0.55f, new Color(1f, 0.95f, 0.8f));
+                    MicroParticles.Sparks(at, dir, new Color(1f, 0.9f, 0.65f), 5, 2.4f);
+                    break;
+            }
         }
     }
 }

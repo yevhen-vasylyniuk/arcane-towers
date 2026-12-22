@@ -3,7 +3,7 @@ using UnityEngine;
 namespace ArcaneTowers
 {
     /// <summary>
-    /// Смерть юніта: від'єднана копія спрайта швидко сплющується й зникає (~0.18 с),
+    /// Смерть юніта: від'єднана копія спрайта швидко сплющується й зникає (~0.3 с),
     /// а з місця смерті розлітаються краплі арканної енергії (5-9 шт.).
     /// Гра зверху, тому "гравітація" така: у краплі є позиція на землі (рухається назовні)
     /// і висота (малюється як зсув +Y по параболі). Крапля обертається за напрямком швидкості,
@@ -12,10 +12,8 @@ namespace ArcaneTowers
     public class DeathBurst : MonoBehaviour
     {
         private const float TotalLife = 0.8f;
-        private const float BodyLife = 0.18f;
+        private const float BodyLife = 0.32f;
         private const float Gravity = 15f;
-        private static readonly Color DropColorA = new Color(0.784f, 0.294f, 1f, 1f);   // #C84BFF
-        private static readonly Color DropColorB = new Color(1f, 0.467f, 1f, 1f);       // #FF77FF
 
         private class Drop
         {
@@ -38,17 +36,19 @@ namespace ArcaneTowers
         private Sprite splashSprite;
         private Drop[] drops;
         private float life;
+        private Color energy;             // колір енергії: блакитний у гравця, червоний у ворога
 
         /// <summary>Створює ефект: копіює вигляд тіла юніта, power01 (0..1) задає кількість крапель.</summary>
-        public void Setup(SpriteRenderer source, Sprite dropSprite, Sprite splash, float power01)
+        public void Setup(SpriteRenderer source, Sprite dropSprite, Sprite splash, float power01, float bodyHeight, Color energyColor)
         {
             splashSprite = splash;
+            energy = energyColor;
 
-            // Копія тіла: піднімається/стискається відносно низу спрайта.
-            Bounds b = source.bounds;
-            bodyBottomY = b.min.y;
-            bodyHalfHeight = b.extents.y;
-            bodyX = b.center.x;
+            // Копія тіла стискається до «ніг». Кадри мають різні поля навколо персонажа, тому беремо висоту юніта, а не спрайта.
+            Vector3 center3 = source.transform.position;
+            bodyHalfHeight = bodyHeight * 0.5f;
+            bodyBottomY = center3.y - bodyHalfHeight;
+            bodyX = center3.x;
             bodyScale = new Vector2(source.transform.lossyScale.x, source.transform.lossyScale.y);
             GameObject bodyGo = new GameObject("BodyCopy");
             bodyGo.transform.SetParent(transform, true);
@@ -58,6 +58,13 @@ namespace ArcaneTowers
             bodyCopy.color = source.color;
             bodyCopy.sortingOrder = source.sortingOrder;
             ApplyBody(0f);
+
+            Vector2 feet = new Vector2(bodyX, bodyBottomY);
+            Vector2 chest = feet + Vector2.up * bodyHalfHeight;
+            MicroParticles.Flash(chest, bodyHeight * 1.5f, energy, 0.2f);
+            MicroParticles.DustRing(feet, bodyHeight * 0.4f, 7, 0.38f);
+            MicroParticles.Embers(chest, bodyHeight * 0.28f, energy, Mathf.RoundToInt(Mathf.Lerp(8f, 18f, power01)));
+            if (power01 > 0.9f) MicroParticles.Debris(feet, 14, 1.5f);   // голем розсипається на каміння
 
             if (dropSprite == null) return;
             int count = Mathf.RoundToInt(Mathf.Lerp(5f, 9f, Mathf.Clamp01(power01)));
@@ -74,7 +81,7 @@ namespace ArcaneTowers
                 d.height = bodyHalfHeight * Random.Range(0.5f, 1.2f);
                 d.heightVel = Random.Range(2.2f, 3.2f);
                 d.size = Random.Range(0.16f, 0.26f) * (0.8f + 0.4f * power01);
-                d.color = Color.Lerp(DropColorA, DropColorB, Random.value);
+                d.color = Color.Lerp(energy, Color.white, Random.value * 0.45f);
 
                 GameObject dg = new GameObject("Drop");
                 dg.transform.SetParent(transform, true);
@@ -110,12 +117,14 @@ namespace ArcaneTowers
                 return;
             }
             float u = t / BodyLife;
-            float sx = Mathf.Lerp(1f, 1.35f, u);
-            float sy = Mathf.Lerp(1f, 0.2f, u * u);
+            // Спершу коротко «здригається» вгору, тоді осідає й розчиняється в енергію.
+            float jolt = Mathf.Sin(Mathf.Clamp01(u / 0.35f) * Mathf.PI) * 0.08f;
+            float sx = Mathf.Lerp(1f, 1.25f, u * u) - jolt;
+            float sy = Mathf.Lerp(1f, 0.35f, u * u) + jolt;
             bodyCopy.transform.localScale = new Vector3(bodyScale.x * sx, bodyScale.y * sy, 1f);
             bodyCopy.transform.position = new Vector3(bodyX, bodyBottomY + bodyHalfHeight * sy, 0f);
-            Color c = bodyCopy.color;
-            c.a = 1f - u;
+            Color c = Color.Lerp(Color.white, energy, u * 1.5f);
+            c.a = 1f - u * u;
             bodyCopy.color = c;
         }
 
@@ -171,6 +180,7 @@ namespace ArcaneTowers
             sg.transform.position = new Vector3(d.ground.x, d.ground.y, 0f);
             d.splash = sg.AddComponent<SpriteRenderer>();
             d.splash.sprite = splashSprite;
+            sg.transform.localScale = Vector3.zero;   // справжній розмір задасть UpdateDrops; інакше один кадр сплеск був би велетенським
             d.splash.color = d.color;
             d.splash.sortingOrder = 6000 + Mathf.RoundToInt(-d.ground.y * 100f) - 1;
         }

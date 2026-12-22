@@ -61,6 +61,12 @@ namespace ArcaneTowers.EditorTools
             BuilderScreenshots.Start();
         }
 
+        /// <summary>Покадрова зйомка бою для перевірки руху (запускати БЕЗ -quit): Logs/Motion/*.jpg.</summary>
+        public static void CaptureMotionBatch()
+        {
+            BuilderMotionCapture.Start();
+        }
+
         /// <summary>Повна збірка. Повертає true, якщо проблем не було.</summary>
         public static bool BuildAll()
         {

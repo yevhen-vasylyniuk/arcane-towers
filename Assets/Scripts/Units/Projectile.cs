@@ -17,6 +17,10 @@ namespace ArcaneTowers
         private float life;
         private bool launched;
         private TrailRenderer trailRenderer;
+        private Color glow = Color.white;
+        private float moteTimer;
+
+        private const float MoteInterval = 0.05f;   // як часто снаряд губить жаринку
 
         /// <summary>Створює снаряд: клонує префаб або будує порожній об'єкт із SpriteRenderer.</summary>
         public static Projectile Create(Projectile prefab)
@@ -50,7 +54,9 @@ namespace ArcaneTowers
             life = 0f;
             launched = true;
             UpdateSorting();
-            AddTrail(trailColor ?? Color.white, visualSize);
+            glow = trailColor ?? Color.white;
+            AddTrail(glow, visualSize);
+            MicroParticles.Flash(from, visualSize * 1.3f, glow, 0.12f);
         }
 
         /// <summary>
@@ -63,11 +69,11 @@ namespace ArcaneTowers
             if (mat == null) return;
             TrailRenderer trail = gameObject.AddComponent<TrailRenderer>();
             trail.sharedMaterial = mat;
-            trail.time = 0.2f;
+            trail.time = 0.26f;
             trail.minVertexDistance = 0.05f;
-            trail.widthMultiplier = size * 0.45f;
+            trail.widthMultiplier = size * 0.3f;
             trail.widthCurve = new AnimationCurve(new Keyframe(0f, 1f), new Keyframe(1f, 0f));   // 0 = голова (нова точка), 1 = хвіст
-            Color head = color; head.a = 0.8f;
+            Color head = color; head.a = 0.6f;
             Color tail = color; tail.a = 0f;
             Gradient g = new Gradient();
             g.SetKeys(new[] { new GradientColorKey(head, 0f), new GradientColorKey(tail, 1f) },
@@ -113,6 +119,13 @@ namespace ArcaneTowers
             transform.position = new Vector3(pos.x, pos.y, 0f);
             transform.rotation = Quaternion.Euler(0f, 0f, Mathf.Atan2(dir.y, dir.x) * Mathf.Rad2Deg);
             UpdateSorting();
+
+            moteTimer += Time.deltaTime;
+            if (moteTimer >= MoteInterval)
+            {
+                moteTimer = 0f;
+                MicroParticles.Embers(pos, 0.06f, glow, 1);
+            }
         }
 
         /// <summary>Влучання: шкода (якщо ціль жива) та іскри, потім знищення.</summary>
@@ -123,6 +136,8 @@ namespace ArcaneTowers
                 // Знищене джерело (юніт уже помер) не передаємо як Health.
                 target.TakeDamage(damage, source != null ? source : null);
                 VfxManager.Spawn(VfxId.Spark, lastKnownAim, 0.6f);
+                MicroParticles.Flash(lastKnownAim, 0.9f, glow);
+                MicroParticles.Sparks(lastKnownAim, Vector2.zero, glow, 7, 2.6f);
             }
             Destroy(gameObject);
         }

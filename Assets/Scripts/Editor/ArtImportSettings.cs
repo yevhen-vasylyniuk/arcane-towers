@@ -39,6 +39,14 @@ namespace ArcaneTowers.EditorTools
 
             // Рамки для розтягування (9-slice) рахуємо від реального розміру картинки.
             importer.GetSourceTextureWidthAndHeight(out int width, out int height);
+
+            // Кадри анімації з відео: полотно 480 px охоплює 768 «звичайних» пікселів (запас для зброї та спалахів),
+            // тому 62.5 px на одиницю — персонаж такого ж розміру, як на спрайті 512×512. Кадрів сотні, тож їх стискаємо.
+            if (assetPath.StartsWith(ArtFolder + "Units/Anim/"))
+            {
+                if (width == 480) settings.spritePixelsPerUnit = 62.5f;
+                importer.textureCompression = TextureImporterCompression.CompressedHQ;
+            }
             string fileName = System.IO.Path.GetFileNameWithoutExtension(assetPath);
             if (fileName == "ui_panel")
             {
