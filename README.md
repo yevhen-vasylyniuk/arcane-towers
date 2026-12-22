@@ -47,4 +47,5 @@
 ## Шрифт
 Власний, у формі літер логотипа: `ArcaneTowers-Bold.ttf` для заголовків і кнопок, `ArcaneTowers-Text.ttf` для дрібного тексту. Обидва файли збирає скрипт `Tools/art/arcane_font.py`; металеві написи (відлік, ПЕРЕМОГА!, ПОРАЗКА, НІЧИЯ) — `Tools/art/make_countdown.py`,
   колба енергії та значок вартості карт — `Tools/art/make_energy_bar.py`,
-  логотип — `Tools/art/make_logo.py`, смужка завантаження — `Tools/art/make_loading.py`, рамка карток у бою — `Tools/art/make_card_frame.py`.
+  логотип — `Tools/art/make_logo.py`, смужка завантаження — `Tools/art/make_loading.py`, рамка карток у бою — `Tools/art/make_card_frame.py`,
+  анімації юнітів (рівно обличчям і рівно спиною) — `straight_sprites.py` → `video_to_frames.py` → `back_from_front.py` → `archer_shot.py` у `Tools/art`.

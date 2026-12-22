@@ -1,6 +1,6 @@
 """Готує опорні картинки юнітів для відеогенерації: спрайт із гри на рівному зеленому тлі 16:9.
 
-Запуск: python3 Tools/art/make_refs.py <куди>   (потрібен Pillow)
+Запуск: python3 Tools/art/make_refs.py <куди> [тека зі спрайтами]   (потрібен Pillow)
 """
 import sys
 from pathlib import Path
@@ -15,9 +15,13 @@ GREEN = (0, 255, 0)
 def main():
     out = Path(sys.argv[1])
     out.mkdir(parents=True, exist_ok=True)
+    units = Path(sys.argv[2]) if sys.argv[2:] else UNITS
     for unit in ("knight", "archer", "golem", "imp", "drake"):
         for suffix in ("", "_back"):
-            im = Image.open(UNITS / f"{unit}_blue{suffix}.png").convert("RGBA")
+            path = units / f"{unit}_blue{suffix}.png"
+            if not path.exists():
+                continue
+            im = Image.open(path).convert("RGBA")
             im = im.crop(im.getbbox())
             target = 330 if unit == "drake" else 400      # запас полів для зброї та крил
             k = target / im.height

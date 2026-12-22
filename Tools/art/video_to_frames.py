@@ -23,14 +23,14 @@ IDLE_FRAMES = 12
 # атака: кадри відео, удар — рівно посередині списку (див. UnitAnimator.ImpactFrame);
 # спокій: відрізок після атаки, де юніт стоїть; у грі програється туди й назад.
 CLIPS = {
-    "knight": ((41, 29, 16), [120, 124, 127, 130, 134, 156, 160, 163, 166, 168, 171, 174, 178, 182, 186, 190], (193, 228)),
-    "knight_back": ((58, 36, 16), [121, 124, 127, 129, 131, 133, 154, 155, 157, 159, 161, 164, 168, 173, 178, 183], (190, 236)),
-    "archer": ((54, 35, 16), [122, 127, 130, 134, 139, 144, 150, 160, 167, 169, 171, 174, 177, 181, 185, 190], (193, 226)),
-    "archer_back": ((45, 32, 16), [124, 128, 132, 142, 146, 150, 155, 166, 173, 175, 177, 179, 182, 186, 190, 195], (200, 239)),
-    "golem": ((56, 29, 20), [122, 126, 129, 132, 136, 140, 148, 160, 163, 165, 168, 171, 175, 180, 185, 190], (196, 235)),
-    "golem_back": ((44, 48, 20), [126, 131, 134, 137, 140, 145, 157, 166, 169, 171, 173, 176, 179, 183, 188, 193], (204, 239)),
-    "imp": ((83, 23, 14), [137, 140, 143, 145, 147, 149, 151, 152, 154, 156, 158, 160, 162, 164, 167, 171], (190, 223)),
-    "imp_back": ((18, 23, 14), [129, 132, 134, 136, 140, 148, 154, 155, 157, 159, 161, 163, 166, 169, 173, 178], (195, 235)),
+    "knight": ((39, 39, 16), [120, 122, 124, 126, 130, 140, 148, 151, 154, 156, 158, 160, 163, 166, 169, 173], (178, 236)),
+    "knight_back": ((12, 28, 16), [134, 137, 140, 143, 146, 152, 157, 159, 161, 163, 165, 168, 171, 174, 177, 181], (186, 236)),
+    # Лучник: кадри 4-8 (приціл і постріл рівно вперед) потім замінює archer_shot.py.
+    "archer": ((65, 32, 16), [120, 123, 126, 129, 131, 133, 133, 133, 133, 171, 173, 175, 177, 180, 183, 186], (200, 236)),
+    "golem": ((46, 37, 20), [134, 140, 143, 146, 149, 155, 168, 172, 176, 179, 182, 185, 188, 192, 198, 206], (214, 238)),
+    "imp": ((60, 27, 14), [119, 121, 123, 126, 134, 139, 141, 142, 144, 148, 152, 156, 160, 163, 166, 169], (174, 236)),
+    # Фенікс: ривок уперед і назад тими самими кадрами (далі у відео завеликий вогонь; кулю малює гра). Спокою немає: він завжди махає крилами.
+    "drake": ((72, 28, 20), [126, 128, 130, 132, 134, 136, 139, 142, 144, 145, 144, 143, 142, 141, 140, 124], None),
 }
 
 
@@ -59,6 +59,14 @@ def key(frame):
     col = np.clip(col, 0, 1)
     col[..., 1] = np.minimum(col[..., 1], np.maximum(col[..., 0], col[..., 2]))
     return np.dstack([col * a[..., None], a])
+
+
+def drop_sparks(im):
+    """Лишає тільки персонажа: дрібні іскри, що розлетілися кадром, прибирає."""
+    _, lab, stats, _ = cv2.connectedComponentsWithStats((im[..., 3] > 0.25).astype(np.uint8))
+    big = 1 + int(np.argmax(stats[1:, cv2.CC_STAT_AREA]))
+    near = cv2.dilate((lab == big).astype(np.uint8), np.ones((7, 7), np.uint8))
+    return im * near[..., None].astype(np.float32)
 
 
 def feather():
@@ -91,9 +99,10 @@ def convert(job):
         if not ok:
             break
         frames.append(f)
-    (start, period, count), attack, (rest, rest_end) = CLIPS[name]
-    picks = {"walk": [start + int(round(i * period / count)) for i in range(count)], "attack": attack,
-             "idle": [int(round(x)) for x in np.linspace(rest, rest_end, IDLE_FRAMES)]}
+    (start, period, count), attack, rest = CLIPS[name]
+    picks = {"walk": [start + int(round(i * period / count)) for i in range(count)], "attack": attack}
+    if rest:
+        picks["idle"] = [int(round(x)) for x in np.linspace(*rest, IDLE_FRAMES)]
     m, edge = transform(name), feather()
     unit, back = name.replace("_back", ""), "_back" if name.endswith("_back") else ""
     for anim, idx in picks.items():
@@ -101,7 +110,8 @@ def convert(job):
             for old in out.glob(f"{unit}_{team}{back}_{anim}_*.png"):
                 old.unlink()
         for i, n in enumerate(idx):
-            big = cv2.warpAffine(key(frames[n]), m, (CANVAS * 2, CANVAS * 2), flags=cv2.INTER_LINEAR)
+            pic = drop_sparks(key(frames[n])) if unit == "archer" else key(frames[n])
+            big = cv2.warpAffine(pic, m, (CANVAS * 2, CANVAS * 2), flags=cv2.INTER_LINEAR)
             im = cv2.resize(big, (CANVAS, CANVAS), interpolation=cv2.INTER_AREA)
             a = im[..., 3]
             rgb = np.where(a[..., None] > 0.004, im[..., :3] / np.maximum(a[..., None], 0.004), 0)
@@ -115,7 +125,7 @@ def convert(job):
 def main():
     videos, out = Path(sys.argv[1]), Path(sys.argv[2])
     out.mkdir(parents=True, exist_ok=True)
-    names = [n for n in CLIPS if not sys.argv[3:] or n.replace("_back", "") in sys.argv[3:]]
+    names = [n for n in CLIPS if (videos / f"{n}.mp4").exists() and (not sys.argv[3:] or n.replace("_back", "") in sys.argv[3:])]
     with ProcessPoolExecutor(4) as pool:
         for res in pool.map(convert, [(n, videos, out) for n in names]):
             print(*res)
