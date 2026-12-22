@@ -10,7 +10,8 @@ namespace ArcaneTowers.EditorTools
     /// (рівно 20 на секунду ігрового часу, хоч би як повільно малював редактор).
     /// З ключем командного рядка -motionEffects замість сутички показує закляття й обвал веж,
     /// з ключем -motionCountdown — відлік перед боєм (середина екрана),
-    /// з ключами -motionVictory / -motionDefeat / -motionDraw — екран результату (весь екран).
+    /// з ключами -motionVictory / -motionDefeat / -motionDraw — екран результату (весь екран),
+    /// з ключем -motionEnergy — нижня панель: витрата, набір і повна колба енергії.
     /// </summary>
     [InitializeOnLoad]
     public static class BuilderMotionCapture
@@ -68,11 +69,12 @@ namespace ArcaneTowers.EditorTools
             if (shot < 0)
             {
                 Time.captureFramerate = Fps;
-                if (Effects) SpawnEffects(); else if (Result) ShowResult(); else if (!Countdown) SpawnFight();
+                if (Effects) SpawnEffects(); else if (Result) ShowResult(); else if (!Countdown && !Energy) SpawnFight();
                 shot = 0;
                 return;
             }
             if (Effects) EffectsStep(shot);
+            if (Energy) EnergyStep(shot, gm.PlayerSide.Energy);
             Save(shot++);
             if (shot >= (Result ? 60 : Countdown ? 100 : FrameCount)) Finish("[Motion] MOTION OK, кадрів: " + shot, 0);
         }
@@ -100,6 +102,16 @@ namespace ArcaneTowers.EditorTools
 
         private static bool Effects => HasArg("-motionEffects");
         private static bool Countdown => HasArg("-motionCountdown");
+        private static bool Energy => HasArg("-motionEnergy");
+
+        /// <summary>Розклад показу енергії: 5 → набір, витрата 4, повна колба, витрата 5.</summary>
+        private static void EnergyStep(int i, EnergySystem energy)
+        {
+            if (i == 50) energy.TrySpend(4);
+            if (i == 80) energy.EnsureAtLeast(9.4f);
+            if (i == 135) energy.TrySpend(5);
+        }
+
         private static bool Result => HasArg("-motionVictory") || HasArg("-motionDefeat") || HasArg("-motionDraw");
 
         /// <summary>Лише показ екрана: бій не завершується, тож збережена статистика гравця не змінюється.</summary>
@@ -182,9 +194,9 @@ namespace ArcaneTowers.EditorTools
             RenderTexture prev = RenderTexture.active;
             RenderTexture.active = rt;
             // нижня половина арени: там сутичка й вежі гравця (для відліку — середина)
-            int height = Result ? 1920 : 960;
+            int height = Result ? 1920 : Energy ? 330 : 960;
             Texture2D tex = new Texture2D(1080, height, TextureFormat.RGB24, false);
-            tex.ReadPixels(new Rect(0, Result ? 0 : Countdown ? 540 : 300, 1080, height), 0, 0);
+            tex.ReadPixels(new Rect(0, Result || Energy ? 0 : Countdown ? 540 : 300, 1080, height), 0, 0);
             tex.Apply();
             RenderTexture.active = prev;
             cam.targetTexture = null;

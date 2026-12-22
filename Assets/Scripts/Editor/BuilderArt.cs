@@ -27,6 +27,8 @@ namespace ArcaneTowers.EditorTools
         public static Sprite CardFrame, Panel, Button, EnergyIcon;
         // смужки HP (необов'язкові: без файлів лишаються прості прямокутники)
         public static Sprite HpTowerBack, HpTowerFrame, HpTowerFill, HpUnitBack, HpUnitFrame, HpUnitFill, HpGem;
+        // колба енергії (розміри — у BuilderArenaScene.MakeEnergyBar)
+        public static Sprite EnergyBack, EnergyFrame, EnergyLiquid, EnergyFront, EnergyFlow, EnergyBubble, EnergyGlow, EnergyGem;
         // відлік перед боєм: [0] — «БІЙ!», [1..3] — цифри, і спалах позаду
         public static Sprite[] Countdown;
         public static Sprite CountdownBurst;
@@ -111,6 +113,14 @@ namespace ArcaneTowers.EditorTools
             HpTowerBack = OptionalUi("ui_hp_tower_back"); HpTowerFrame = OptionalUi("ui_hp_tower_frame"); HpTowerFill = OptionalUi("ui_hp_tower_fill");
             HpUnitBack = OptionalUi("ui_hp_unit_back"); HpUnitFrame = OptionalUi("ui_hp_unit_frame"); HpUnitFill = OptionalUi("ui_hp_unit_fill");
             HpGem = OptionalUi("ui_hp_gem");
+            EnergyBack = OptionalUi("ui_energy_back");
+            EnergyFrame = OptionalUi("ui_energy_frame");
+            EnergyLiquid = OptionalUi("ui_energy_liquid");
+            EnergyFront = OptionalUi("ui_energy_front");
+            EnergyFlow = OptionalUi("ui_energy_flow");
+            EnergyBubble = OptionalUi("ui_energy_bubble");
+            EnergyGlow = OptionalUi("ui_energy_glow");
+            EnergyGem = OptionalUi("ui_energy_gem");
             Countdown = new[] { OptionalUi("ui_count_go"), OptionalUi("ui_count_1"), OptionalUi("ui_count_2"), OptionalUi("ui_count_3") };
             CountdownBurst = OptionalUi("ui_count_burst");
             ResultTitles = new[] { OptionalUi("ui_title_victory"), OptionalUi("ui_title_defeat"), OptionalUi("ui_title_draw") };

@@ -14,9 +14,7 @@ namespace ArcaneTowers
         [Header("Таймер і енергія")]
         [SerializeField] private GameObject timerPill;
         [SerializeField] private Text timerText;
-        [SerializeField] private Image energyFill;
-        [SerializeField] private Text energyText;
-        [SerializeField] private Image[] energyPips;
+        [SerializeField] private EnergyBar energyBar;
 
         [Header("Карти")]
         [SerializeField] private CardView[] cardViews;
@@ -43,8 +41,6 @@ namespace ArcaneTowers
         [SerializeField] private GameObject settingsPanel; // панель із повзунками
         [SerializeField] private Button exitToMenuButton;  // "Вийти в меню" в цій панелі
 
-        private static readonly Color PipFull = new Color(0.75f, 0.35f, 1f, 1f);
-        private static readonly Color PipEmpty = new Color(0.15f, 0.1f, 0.2f, 0.7f);
 
         private GameManager gm;
         private CardData[] shownCards;
@@ -249,25 +245,11 @@ namespace ArcaneTowers
             timerText.transform.localScale = new Vector3(s, s, 1f);
         }
 
-        /// <summary>Смуга енергії, число та 10 точок (часткова точка — напівпрозора).</summary>
         private void UpdateEnergy()
         {
             PlayerSide side = gm.PlayerSide;
-            if (side == null || side.Energy == null) return;
-            float cur = side.Energy.Current;
-            int max = Mathf.Max(1, side.Energy.Max);
-
-            if (energyFill != null) energyFill.fillAmount = Mathf.Clamp01(cur / max);
-            if (energyText != null) energyText.text = Mathf.FloorToInt(cur).ToString();
-
-            if (energyPips == null) return;
-            for (int i = 0; i < energyPips.Length; i++)
-            {
-                if (energyPips[i] == null) continue;
-                float fill = Mathf.Clamp01(cur - i);            // 0..1 для цієї точки
-                Color c = Color.Lerp(PipEmpty, PipFull, fill);
-                energyPips[i].color = c;
-            }
+            if (energyBar == null || side == null || side.Energy == null) return;
+            energyBar.Show(side.Energy.Current, side.Energy.Max, gm.EnergyRateMultiplier);
         }
 
         /// <summary>Рука: показує змінені карти, доступність, прогрес і наступну карту.</summary>

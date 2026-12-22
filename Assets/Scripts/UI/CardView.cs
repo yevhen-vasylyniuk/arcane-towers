@@ -16,7 +16,9 @@ namespace ArcaneTowers
         [SerializeField] private Text costText;
         [SerializeField] private Text nameText;
         [SerializeField] private Image dimOverlay;
-        [SerializeField] private Image energyProgress;
+        [SerializeField] private Image energyProgress;      // та сама картинка, що наповнюється знизу
+        [SerializeField] private Image energyLine;          // сяйна лінія рівня
+        [SerializeField] private Image readyFlash;          // спалах, коли енергії вистачило
         [SerializeField] private GameObject selectedHighlight;
 
         private const float PopDuration = 0.3f;
@@ -30,6 +32,10 @@ namespace ArcaneTowers
         private float popT = 1f;
         private float shakeT = 1f;
         private float selectScale = 1f;
+        private bool affordable = true;
+        private bool fresh = true;          // нову карту показуємо одразу, без спалаху
+        private float progress, progressShown;
+        private float readyT = 1f;
 
         /// <summary>Прив'язує слот до UIManager.</summary>
         public void Bind(UIManager ui, int slotIndex)
@@ -46,9 +52,11 @@ namespace ArcaneTowers
             bool has = card != null;
 
             if (icon != null) { icon.enabled = has; if (has) icon.sprite = card.icon; }
+            if (energyProgress != null && has) energyProgress.sprite = card.icon;
             if (costText != null) costText.text = has ? card.cost.ToString() : "";
             if (nameText != null) nameText.text = has ? SplitLongName(card.displayName) : "";
             if (changed && has) popT = 0f;
+            if (changed) fresh = true;
         }
 
         /// <summary>Довгу назву (14+ символів) ділить на два рядки по першому пробілу, щоб шрифт лишався великим.</summary>
@@ -61,14 +69,33 @@ namespace ArcaneTowers
         }
 
         /// <summary>Доступність карти: затемнення та заповнення прогресу енергії (0..1).</summary>
-        public void SetAffordable(bool affordable, float progress01)
+        public void SetAffordable(bool value, float progress01)
         {
-            if (dimOverlay != null) dimOverlay.enabled = !affordable;
-            if (energyProgress != null)
+            progress = Mathf.Clamp01(progress01);
+            if (fresh) progressShown = progress;
+            else if (value && !affordable) readyT = 0f;
+            affordable = value;
+            fresh = false;
+            if (dimOverlay != null) dimOverlay.enabled = !value;
+            if (energyProgress != null) energyProgress.enabled = !value;
+            if (energyLine != null) energyLine.enabled = !value && progress > 0.01f;
+        }
+
+        private void AnimateEnergy(float dt)
+        {
+            progressShown = Mathf.Lerp(progressShown, progress, 1f - Mathf.Exp(-dt * 12f));
+            if (energyProgress != null) energyProgress.fillAmount = progressShown;
+            if (energyLine != null)
             {
-                energyProgress.enabled = !affordable;
-                energyProgress.fillAmount = Mathf.Clamp01(progress01);
+                RectTransform line = energyLine.rectTransform;
+                line.anchorMin = new Vector2(0f, progressShown);
+                line.anchorMax = new Vector2(1f, progressShown);
             }
+            if (readyFlash == null) return;
+            readyT = Mathf.Min(1f, readyT + dt / 0.4f);
+            Color c = readyFlash.color;
+            c.a = 0.38f * (1f - readyT) * (1f - readyT);
+            readyFlash.color = c;
         }
 
         /// <summary>Вибрано/не вибрано (підсвітка + рамка).</summary>
@@ -88,6 +115,7 @@ namespace ArcaneTowers
         private void Update()
         {
             float dt = Time.unscaledDeltaTime;
+            AnimateEnergy(dt);
 
             // Плавне збільшення вибраної карти.
             float targetSel = selected ? 1.08f : 1f;
@@ -100,7 +128,7 @@ namespace ArcaneTowers
                 popT = Mathf.Min(1f, popT + dt / PopDuration);
                 popScale = popT < 0.6f ? Mathf.Lerp(0.6f, 1.15f, popT / 0.6f) : Mathf.Lerp(1.15f, 1f, (popT - 0.6f) / 0.4f);
             }
-            float s = selectScale * popScale;
+            float s = selectScale * popScale * (1f + 0.06f * Mathf.Sin(readyT * Mathf.PI));
             transform.localScale = new Vector3(s, s, 1f);
 
             // Струс — хитання навколо осі Z (безпечно для Layout Group).

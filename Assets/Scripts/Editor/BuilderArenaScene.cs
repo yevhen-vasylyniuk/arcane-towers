@@ -201,6 +201,87 @@ namespace ArcaneTowers.EditorTools
             return tower;
         }
 
+        /// <summary>Колба енергії 948×80 (розміри як у Tools/art/make_energy_bar.py). Анімацію веде EnergyBar.</summary>
+        private static EnergyBar MakeEnergyBar(RectTransform parent)
+        {
+            Vector2 left = new Vector2(0f, 0.5f), mid = new Vector2(0.5f, 0.5f);
+            const float start = 78f, length = 852f, hidden = 44f, height = 42f, period = 320f;
+            RectTransform root = BuilderUi.Rect("EnergyBar", parent);
+            BuilderUi.At(root, Vector2.zero, new Vector2(118, -2), new Vector2(948, 80));
+            EnergyBar bar = root.gameObject.AddComponent<EnergyBar>();
+            BuilderUi.Stretch(BuilderUi.Img(root, "Back", BuilderArt.EnergyBack, Color.white).rectTransform);
+
+            // Рідина починається під гніздом кристала, тому ліворуч немає щілини.
+            RectTransform liquid = BuilderUi.Rect("Liquid", root);
+            LeftStrip(liquid, hidden, start - hidden + length * 0.5f, height);
+            liquid.gameObject.AddComponent<RectMask2D>();
+            BuilderUi.Stretch(BuilderUi.Img(liquid, "Body", BuilderArt.EnergyLiquid, Color.white).rectTransform);
+            List<Object> flows = new List<Object>();
+            for (int i = 0; i < 2; i++)
+            {
+                RectTransform flow = BuilderUi.Rect("Flow" + (i + 1), liquid);
+                LeftStrip(flow, 0f, period * 4f, height);
+                for (int k = 0; k < 4; k++)
+                {
+                    Image part = BuilderUi.Img(flow, "Part" + (k + 1), BuilderArt.EnergyFlow, new Color(1f, 1f, 1f, i == 0 ? 0.42f : 0.26f));
+                    LeftStrip(part.rectTransform, period * k, period, height);
+                    if (i == 1) part.rectTransform.localScale = new Vector3(1f, -1f, 1f);   // другий шар — той самий малюнок догори дном
+                }
+                flows.Add(flow);
+            }
+            List<Object> bubbles = new List<Object>();
+            for (int i = 0; i < 12; i++)
+            {
+                Image bubble = BuilderUi.Img(liquid, "Bubble" + (i + 1), BuilderArt.EnergyBubble, new Color(1f, 1f, 1f, 0.85f));
+                BuilderUi.Center(bubble.rectTransform, left, Vector2.zero, new Vector2(15, 15));
+                bubbles.Add(bubble.rectTransform);
+            }
+            Image unfinished = BuilderUi.Img(liquid, "Unfinished", BuilderArt.WhiteSquare, new Color(0.13f, 0.02f, 0.25f, 0.5f));
+            LeftStrip(unfinished.rectTransform, 0f, 0f, height);
+            Image shine = BuilderUi.Img(liquid, "Shine", BuilderArt.EnergyGlow, new Color(1f, 0.92f, 1f, 0.8f));
+            BuilderUi.Center(shine.rectTransform, left, Vector2.zero, new Vector2(170, 130));
+
+            Image spent = BuilderUi.Img(root, "Spent", BuilderArt.WhiteSquare, new Color(1f, 0.82f, 1f, 0f));
+            LeftStrip(spent.rectTransform, start, 0f, height);
+            Image front = BuilderUi.Img(root, "Front", BuilderArt.EnergyFront, Color.white);
+            LeftStrip(front.rectTransform, start, 16f, height);
+            Image flash = BuilderUi.Img(root, "Flash", BuilderArt.WhiteSquare, new Color(1f, 0.9f, 1f, 0f));
+            LeftStrip(flash.rectTransform, start, 0f, height);
+            BuilderUi.Stretch(BuilderUi.Img(root, "Frame", BuilderArt.EnergyFrame, Color.white).rectTransform);
+
+            Image glow = BuilderUi.Img(root, "GemGlow", BuilderArt.EnergyGlow, new Color(0.85f, 0.45f, 1f, 0.35f));
+            BuilderUi.Center(glow.rectTransform, left, new Vector2(40, 0), new Vector2(150, 150));
+            Image gem = BuilderUi.Img(root, "Gem", BuilderArt.EnergyGem, Color.white);
+            BuilderUi.Center(gem.rectTransform, left, new Vector2(40, 0), new Vector2(64, 66));
+            Text label = BuilderUi.Txt(gem.transform, "EnergyText", "5", 42, Color.white);
+            label.horizontalOverflow = HorizontalWrapMode.Overflow;
+            BuilderUi.Stretch(label.rectTransform, 0, 2, 0, 0);
+
+            BuilderCore.SetRef(bar, "liquid", liquid);
+            BuilderCore.SetRef(bar, "front", front.rectTransform);
+            BuilderCore.SetRefArray(bar, "flows", flows);
+            BuilderCore.SetRefArray(bar, "bubbles", bubbles);
+            BuilderCore.SetRef(bar, "unfinished", unfinished.rectTransform);
+            BuilderCore.SetRef(bar, "spent", spent);
+            BuilderCore.SetRef(bar, "flash", flash);
+            BuilderCore.SetRef(bar, "shine", shine.rectTransform);
+            BuilderCore.SetRef(bar, "gem", gem.rectTransform);
+            BuilderCore.SetRef(bar, "gemGlow", glow);
+            BuilderCore.SetRef(bar, "label", label);
+            BuilderCore.SetFloat(bar, "startX", start);
+            BuilderCore.SetFloat(bar, "length", length);
+            BuilderCore.SetFloat(bar, "flowPeriod", period);
+            return bar;
+        }
+
+        /// <summary>Смуга, що росте праворуч від лівого краю; по висоті — посередині.</summary>
+        private static void LeftStrip(RectTransform rt, float x, float width, float height)
+        {
+            BuilderUi.Center(rt, new Vector2(0f, 0.5f), Vector2.zero, new Vector2(width, height));
+            rt.pivot = new Vector2(0f, 0.5f);
+            rt.anchoredPosition = new Vector2(x, 0f);
+        }
+
         /// <summary>Екран кінця бою: табличка, зірки, фортеці з рахунком, нова карта, кнопки. Анімацію веде ResultScreen.</summary>
         private static ResultScreen MakeResultScreen(Transform parent, out Button restart, out Button menu)
         {
@@ -683,30 +764,7 @@ namespace ArcaneTowers.EditorTools
             for (int i = 0; i < 4; i++)
                 cardViews[i] = MakeCardView(barRt, "Card" + (i + 1), new Vector2(304 + i * 216, 197));
 
-            // Смужка енергії
-            RectTransform energy = BuilderUi.Rect("EnergyBar", barRt);
-            BuilderUi.At(energy, Vector2.zero, new Vector2(196, 14), new Vector2(864, 40));
-            Image eBg = BuilderUi.Img(energy, "Background", BuilderArt.WhiteSquare, new Color(0.1f, 0.05f, 0.18f, 0.95f));
-            BuilderUi.Stretch(eBg.rectTransform);
-            BuilderUi.AddOutline(eBg, 2f);
-            eBg.GetComponent<Outline>().effectColor = new Color(0.9f, 0.7f, 0.3f, 1f);
-            Image eFill = BuilderUi.Img(energy, "Fill", BuilderArt.WhiteSquare, new Color(0.95f, 0.45f, 1f, 1f));
-            BuilderUi.Stretch(eFill.rectTransform, 4, 3, 4, 3);
-            eFill.type = Image.Type.Filled; eFill.fillMethod = Image.FillMethod.Horizontal; eFill.fillOrigin = 0; eFill.fillAmount = 0.5f;
-            RectTransform pipsRoot = BuilderUi.Rect("Pips", energy);
-            BuilderUi.Stretch(pipsRoot, 4, 0, 4, 0);
-            List<Object> pips = new List<Object>();
-            float pipW = 856f / 10f;
-            for (int i = 0; i < 10; i++)
-            {
-                Image pip = BuilderUi.Img(pipsRoot, "Pip" + (i + 1), BuilderArt.WhiteSquare, new Color(0.15f, 0.1f, 0.2f, 0.7f));
-                BuilderUi.Center(pip.rectTransform, new Vector2(0, 0.5f), new Vector2(pipW * (i + 0.5f), 0), new Vector2(pipW - 7, 22));
-                pips.Add(pip);
-            }
-            Image eIcon = BuilderUi.Img(barRt, "EnergyIcon", BuilderArt.EnergyIcon, Color.white);
-            BuilderUi.Center(eIcon.rectTransform, Vector2.zero, new Vector2(192, 34), new Vector2(68, 68));
-            Text eText = BuilderUi.Txt(eIcon.transform, "EnergyText", "5", 40, Color.white);
-            BuilderUi.Stretch(eText.rectTransform, 0, 4, 0, 0);
+            EnergyBar energyBar = MakeEnergyBar(barRt);
 
             // 3. Таймер у лівому верхньому куті (ті самі відступи, що й шестерня справа вгорі)
             Image pill = BuilderUi.Img(root, "TimerPill", BuilderArt.Panel, Color.white, true);
@@ -776,9 +834,7 @@ namespace ArcaneTowers.EditorTools
             UIManager ui = canvas.gameObject.AddComponent<UIManager>();
             BuilderCore.SetRef(ui, "timerPill", pill.gameObject);
             BuilderCore.SetRef(ui, "timerText", timer);
-            BuilderCore.SetRef(ui, "energyFill", eFill);
-            BuilderCore.SetRef(ui, "energyText", eText);
-            BuilderCore.SetRefArray(ui, "energyPips", pips);
+            BuilderCore.SetRef(ui, "energyBar", energyBar);
             List<Object> cv = new List<Object>(cardViews);
             BuilderCore.SetRefArray(ui, "cardViews", cv);
             BuilderCore.SetRef(ui, "nextCardIcon", nextIcon);
@@ -914,11 +970,17 @@ namespace ArcaneTowers.EditorTools
             mask.gameObject.AddComponent<RectMask2D>();
             Image icon = BuilderUi.Img(mask, "Icon", null, Color.white);
             BuilderUi.Center(icon.rectTransform, new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(178, 178));
-            Image dim = BuilderUi.Img(mask, "DimOverlay", BuilderArt.WhiteSquare, new Color(0, 0, 0, 0.55f));
+            Image dim = BuilderUi.Img(mask, "DimOverlay", BuilderArt.WhiteSquare, new Color(0.03f, 0.01f, 0.08f, 0.72f));
             BuilderUi.Stretch(dim.rectTransform);
-            Image prog = BuilderUi.Img(mask, "EnergyProgress", BuilderArt.WhiteSquare, new Color(1f, 1f, 1f, 0.16f));
-            BuilderUi.Stretch(prog.rectTransform);
+            // Поверх темної картинки — та сама світліша, відкрита знизу до рівня енергії.
+            Image prog = BuilderUi.Img(mask, "EnergyProgress", null, new Color(0.74f, 0.62f, 0.9f, 1f));
+            BuilderUi.Center(prog.rectTransform, new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(178, 178));
             prog.type = Image.Type.Filled; prog.fillMethod = Image.FillMethod.Vertical; prog.fillOrigin = 0; prog.fillAmount = 0.5f;
+            Image energyLine = BuilderUi.Img(mask, "EnergyLine", BuilderArt.EnergyGlow, new Color(0.95f, 0.62f, 1f, 1f));
+            energyLine.rectTransform.anchorMin = new Vector2(0f, 0.5f); energyLine.rectTransform.anchorMax = new Vector2(1f, 0.5f);
+            energyLine.rectTransform.sizeDelta = new Vector2(80, 16);
+            Image readyFlash = BuilderUi.Img(mask, "ReadyFlash", BuilderArt.WhiteSquare, new Color(0.95f, 0.8f, 1f, 0f));
+            BuilderUi.Stretch(readyFlash.rectTransform);
 
             Image frame = BuilderUi.Img(root, "Frame", BuilderArt.CardFrame, Color.white, false, true);
             BuilderUi.Stretch(frame.rectTransform);
@@ -943,6 +1005,8 @@ namespace ArcaneTowers.EditorTools
             BuilderCore.SetRef(cv, "nameText", nameText);
             BuilderCore.SetRef(cv, "dimOverlay", dim);
             BuilderCore.SetRef(cv, "energyProgress", prog);
+            BuilderCore.SetRef(cv, "energyLine", energyLine);
+            BuilderCore.SetRef(cv, "readyFlash", readyFlash);
             BuilderCore.SetRef(cv, "selectedHighlight", hl.gameObject);
             return cv;
         }
