@@ -25,14 +25,38 @@ namespace ArcaneTowers
         private float size;
         private float emitTimer;
         private int orderLift;               // крига літуна малюється разом із літунами
+        private SpriteRenderer groundShadow;         // тінь метеора, що летить
+        private const int GroundShadowOrder = -1400; // на землі, під юнітами й вежами
+        private const float MeteorRockOffset = 0.41f; // від середини картинки метеора до каменя, у частках її ширини
         private const float ShakeTime = 0.35f;       // крига тремтить перед тим, як розколотися
 
-        /// <summary>Точка старту для польоту по дузі (метеор); без неї метеор падає згори.</summary>
-        public void SetOrigin(Vector2 from)
+        /// <summary>Точка старту для польоту в ціль (метеор); без неї метеор падає згори.</summary>
+        public void SetOrigin(Vector2 from, Sprite shadowSprite)
         {
             hasOrigin = true;
             origin = new Vector3(from.x, from.y, 0f);
+            if (shadowSprite != null)
+            {
+                groundShadow = new GameObject("GroundShadow").AddComponent<SpriteRenderer>();
+                groundShadow.transform.SetParent(transform, false);
+                groundShadow.sprite = shadowSprite;
+                groundShadow.sortingOrder = GroundShadowOrder;
+            }
             Apply(0f);
+        }
+
+        /// <summary>
+        /// Тінь метеора на землі: що вище він летить, то далі від нього вбік і вниз вона лежить і то вона блідіша.
+        /// У точці удару тінь і метеор сходяться. Масштаб і поворот метеора тінь не успадковує.
+        /// </summary>
+        private void MoveGroundShadow(Vector3 ground, float height)
+        {
+            float width = size * Mathf.Lerp(1.2f, 1.05f, height) / groundShadow.sprite.bounds.size.x;
+            Transform tr = groundShadow.transform;
+            tr.position = ground + new Vector3(1.05f, -0.7f, 0f) * height;
+            tr.rotation = Quaternion.identity;
+            tr.localScale = new Vector3(width, width * 0.6f, 1f) / Mathf.Max(0.0001f, transform.localScale.x);
+            groundShadow.color = new Color(0f, 0f, 0f, Mathf.Lerp(0.85f, 0.7f, height));
         }
 
         /// <summary>Налаштовує ефект: size — діаметр спрайта у світових одиницях.</summary>
@@ -154,6 +178,8 @@ namespace ArcaneTowers
             float alpha = 1f;
             float rot = startRotation;
             Vector3 pos = basePosition;
+            Vector3 ground = basePosition;   // точка на землі під метеором
+            float height = 0f;               // його висота: 0 — біля землі, 1 — найвище
 
             switch (id)
             {
@@ -207,17 +233,20 @@ namespace ArcaneTowers
                 case VfxId.Meteor:
                     if (hasOrigin)
                     {
-                        // Летить по дузі з кристала вежі в точку удару, розганяючись під кінець.
+                        // Летить із кристала вежі просто в точку удару, розганяючись під кінець.
+                        // Висоту показують розмір (угорі метеор ближчий до нас) і тінь на землі. Дуга по екрану є
+                        // лише в кидках убік: якби вона була й у кидках уперед, метеор перелітав би ціль і розвертався.
                         float k = t * t * 0.4f + t * 0.6f;
-                        float arc = Mathf.Clamp(Vector3.Distance(origin, basePosition) * 0.35f, 1.2f, 3.5f);
-                        Vector3 p0 = Vector3.Lerp(origin, basePosition, k);
-                        p0.y += arc * 4f * k * (1f - k);
+                        height = 4f * k * (1f - k);
+                        Vector3 way = basePosition - origin;
+                        float length = Mathf.Max(0.01f, way.magnitude);
+                        float arc = Mathf.Min(length * 0.25f, 2.5f) * Mathf.Abs(way.x) / length;
+                        ground = Vector3.Lerp(origin, basePosition, k);
                         // Напрямок руху: похідна траєкторії.
-                        float dk = 0.8f * t + 0.6f;
-                        Vector3 vel = (basePosition - origin) * dk;
-                        vel.y += arc * 4f * (1f - 2f * k) * dk;
-                        pos = p0;
-                        scale = Mathf.Lerp(0.7f, 1.1f, k);
+                        Vector3 vel = way + Vector3.up * (arc * 4f * (1f - 2f * k));
+                        scale = Mathf.Lerp(0.3f, 1f, Mathf.Clamp01(k * 2.5f)) + 0.4f * height;
+                        // На траєкторії лежить сам камінь, а не середина картинки: полум'я тягнеться позаду.
+                        pos = ground + Vector3.up * (arc * height) - vel.normalized * (MeteorRockOffset * size * scale);
                         alpha = Mathf.Clamp01(t / 0.08f);
                         rot = Mathf.Atan2(vel.y, vel.x) * Mathf.Rad2Deg + 90f;
                         sr.sortingOrder = 9000;
@@ -241,6 +270,7 @@ namespace ArcaneTowers
             transform.position = pos;
             transform.localScale = Vector3.one * (baseScale * scale);
             transform.rotation = Quaternion.Euler(0f, 0f, rot);
+            if (groundShadow != null) MoveGroundShadow(ground, height);   // після метеора, інакше він потягне тінь за собою
             Color c = tint;
             c.a = tint.a * alpha;
             sr.color = c;

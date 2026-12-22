@@ -9,6 +9,7 @@ namespace ArcaneTowers.EditorTools
     /// Перевірка руху: запускає арену, виставляє невелику сутичку й зберігає кадри бою підряд
     /// (рівно 20 на секунду ігрового часу, хоч би як повільно малював редактор).
     /// З ключем командного рядка -motionEffects замість сутички показує закляття й обвал веж,
+    /// з ключем -motionMeteor — кидки метеора в різні боки (уся арена),
     /// з ключем -motionCountdown — відлік перед боєм (середина екрана),
     /// з ключами -motionVictory / -motionDefeat / -motionDraw — екран результату (весь екран),
     /// з ключем -motionEnergy — нижня панель: витрата, набір і повна колба енергії.
@@ -69,11 +70,12 @@ namespace ArcaneTowers.EditorTools
             if (shot < 0)
             {
                 Time.captureFramerate = Fps;
-                if (Effects) SpawnEffects(); else if (Result) ShowResult(); else if (!Countdown && !Energy) SpawnFight();
+                if (Effects) SpawnEffects(); else if (Result) ShowResult(); else if (!Countdown && !Energy && !Meteor) SpawnFight();
                 shot = 0;
                 return;
             }
             if (Effects) EffectsStep(shot);
+            if (Meteor) MeteorStep(shot);
             if (Energy) EnergyStep(shot, gm.PlayerSide.Energy);
             Save(shot++);
             if (shot >= (Result ? 60 : Countdown ? 100 : FrameCount)) Finish("[Motion] MOTION OK, кадрів: " + shot, 0);
@@ -101,6 +103,7 @@ namespace ArcaneTowers.EditorTools
         }
 
         private static bool Effects => HasArg("-motionEffects");
+        private static bool Meteor => HasArg("-motionMeteor");
         private static bool Countdown => HasArg("-motionCountdown");
         private static bool Energy => HasArg("-motionEnergy");
 
@@ -158,6 +161,16 @@ namespace ArcaneTowers.EditorTools
             if (i == 122) fortress.Health.TakeDamage(9999f);
         }
 
+        /// <summary>Розклад показу метеора: гравець кидає вгору, навскоси, убік і поруч із вежею, потім кидає ворог.</summary>
+        private static void MeteorStep(int i)
+        {
+            if (i == 12) Cast("meteor", -2.9f, 2.4f, Team.Player);
+            if (i == 40) Cast("meteor", 0.6f, 2.6f, Team.Player);
+            if (i == 68) Cast("meteor", 0.2f, -2.2f, Team.Player);
+            if (i == 96) Cast("meteor", -2.4f, -2.2f, Team.Player);
+            if (i == 124) Cast("meteor", 2.7f, -2.4f, Team.Enemy);
+        }
+
         private static void Cast(string id, float x, float y, Team team)
         {
             foreach (string guid in AssetDatabase.FindAssets("t:CardData"))
@@ -194,9 +207,9 @@ namespace ArcaneTowers.EditorTools
             RenderTexture prev = RenderTexture.active;
             RenderTexture.active = rt;
             // нижня половина арени: там сутичка й вежі гравця (для відліку — середина)
-            int height = Result ? 1920 : Energy ? 330 : 960;
+            int height = Result || Meteor ? 1920 : Energy ? 330 : 960;
             Texture2D tex = new Texture2D(1080, height, TextureFormat.RGB24, false);
-            tex.ReadPixels(new Rect(0, Result || Energy ? 0 : Countdown ? 540 : 300, 1080, height), 0, 0);
+            tex.ReadPixels(new Rect(0, Result || Meteor || Energy ? 0 : Countdown ? 540 : 300, 1080, height), 0, 0);
             tex.Apply();
             RenderTexture.active = prev;
             cam.targetTexture = null;

@@ -20,6 +20,7 @@ namespace ArcaneTowers
         [SerializeField] private Sprite iceBlock;
         [SerializeField] private Sprite meteor;
         [SerializeField] private Sprite softGlow;
+        [SerializeField] private Sprite softShadow;        // тінь метеора на землі (така сама, як у юнітів)
         [SerializeField] private Sprite energyDrop;
         [SerializeField] private Sprite energySplash;
         [SerializeField] private Sprite crystalFlash;
@@ -52,12 +53,12 @@ namespace ArcaneTowers
             if (Instance != null) Instance.Play(id, position, size, tint, duration, follow);
         }
 
-        /// <summary>Ефект, що летить по дузі з точки from у position (метеор із вежі того, хто кинув).</summary>
+        /// <summary>Ефект, що летить із точки from у position (метеор із вежі того, хто кинув).</summary>
         public static void SpawnFrom(VfxId id, Vector2 from, Vector2 position, float size, float duration)
         {
             if (Instance == null) return;
             VfxInstance inst = Instance.Play(id, position, size, null, duration, null);
-            if (inst != null) inst.SetOrigin(from);
+            if (inst != null) inst.SetOrigin(from, Instance.softShadow);
         }
 
         /// <summary>Випалений слід на землі; на воді його немає, біля берега він менший.</summary>

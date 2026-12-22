@@ -684,6 +684,7 @@ namespace ArcaneTowers.EditorTools
             BuilderCore.SetRef(vfx, "iceBlock", BuilderArt.IceBlock);
             BuilderCore.SetRef(vfx, "meteor", BuilderArt.Meteor);
             BuilderCore.SetRef(vfx, "softGlow", BuilderArt.SoftGlow);
+            BuilderCore.SetRef(vfx, "softShadow", BuilderArt.SoftShadow);
             BuilderCore.SetRef(vfx, "energyDrop", BuilderArt.EnergyDrop);
             BuilderCore.SetRef(vfx, "energySplash", BuilderArt.EnergySplash);
             BuilderCore.SetRef(vfx, "crystalFlash", BuilderArt.CrystalFlash);
