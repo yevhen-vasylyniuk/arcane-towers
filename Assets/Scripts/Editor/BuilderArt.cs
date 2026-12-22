@@ -30,8 +30,10 @@ namespace ArcaneTowers.EditorTools
         // відлік перед боєм: [0] — «БІЙ!», [1..3] — цифри, і спалах позаду
         public static Sprite[] Countdown;
         public static Sprite CountdownBurst;
-        // намальовані заголовки: [0] VICTORY, [1] DEFEAT, [2] DRAW; і «×2 ЕНЕРГІЯ»
+        // екран результату: заголовки [0] перемога, [1] поразка, [2] нічия; табличка й промені
         public static Sprite[] ResultTitles;
+        public static Sprite ResultPlate, ResultRays;
+        // напис «×2 ЕНЕРГІЯ»
         public static Sprite EnergyTitle;
         public static Sprite LoadingBg, ProgressFrame, ProgressFill;
         public static Sprite TabBar, TabSelected, IconCards, IconBattle, AvatarFrame, AvatarDefault, InputField;
@@ -113,6 +115,8 @@ namespace ArcaneTowers.EditorTools
             CountdownBurst = OptionalUi("ui_count_burst");
             ResultTitles = new[] { OptionalUi("ui_title_victory"), OptionalUi("ui_title_defeat"), OptionalUi("ui_title_draw") };
             EnergyTitle = OptionalUi("ui_title_energy");
+            ResultPlate = OptionalUi("ui_result_plate");
+            ResultRays = OptionalUi("ui_result_rays");
             Panel = BuilderCore.Slot(A + "UI/ui_panel.png", "ui_panel", PlaceholderArt.Panel, new Vector4(48, 48, 48, 48));
             Button = BuilderCore.Slot(A + "UI/ui_button.png", "ui_button", PlaceholderArt.Button, new Vector4(38, 38, 38, 38));
             EnergyIcon = BuilderCore.Slot(A + "UI/ui_energy_icon.png", "ui_energy_icon", PlaceholderArt.EnergyIcon);

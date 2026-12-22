@@ -9,7 +9,8 @@ namespace ArcaneTowers.EditorTools
     /// Перевірка руху: запускає арену, виставляє невелику сутичку й зберігає кадри бою підряд
     /// (рівно 20 на секунду ігрового часу, хоч би як повільно малював редактор).
     /// З ключем командного рядка -motionEffects замість сутички показує закляття й обвал веж,
-    /// з ключем -motionCountdown — відлік перед боєм (середина екрана).
+    /// з ключем -motionCountdown — відлік перед боєм (середина екрана),
+    /// з ключами -motionVictory / -motionDefeat / -motionDraw — екран результату (весь екран).
     /// </summary>
     [InitializeOnLoad]
     public static class BuilderMotionCapture
@@ -67,13 +68,13 @@ namespace ArcaneTowers.EditorTools
             if (shot < 0)
             {
                 Time.captureFramerate = Fps;
-                if (Effects) SpawnEffects(); else if (!Countdown) SpawnFight();
+                if (Effects) SpawnEffects(); else if (Result) ShowResult(); else if (!Countdown) SpawnFight();
                 shot = 0;
                 return;
             }
             if (Effects) EffectsStep(shot);
             Save(shot++);
-            if (shot >= (Countdown ? 100 : FrameCount)) Finish("[Motion] MOTION OK, кадрів: " + shot, 0);
+            if (shot >= (Result ? 60 : Countdown ? 100 : FrameCount)) Finish("[Motion] MOTION OK, кадрів: " + shot, 0);
         }
 
         private static void Finish(string message, int code)
@@ -99,6 +100,17 @@ namespace ArcaneTowers.EditorTools
 
         private static bool Effects => HasArg("-motionEffects");
         private static bool Countdown => HasArg("-motionCountdown");
+        private static bool Result => HasArg("-motionVictory") || HasArg("-motionDefeat") || HasArg("-motionDraw");
+
+        /// <summary>Лише показ екрана: бій не завершується, тож збережена статистика гравця не змінюється.</summary>
+        private static void ShowResult()
+        {
+            ResultScreen screen = Object.FindAnyObjectByType<ResultScreen>(FindObjectsInactive.Include);
+            CardData card = AssetDatabase.LoadAssetAtPath<CardData>(AssetDatabase.GUIDToAssetPath(AssetDatabase.FindAssets("t:CardData Siege")[0]));
+            if (HasArg("-motionVictory")) screen.Show(MatchResult.Victory, 3, 2, 1, false, true, new[] { card }, 0f);
+            else if (HasArg("-motionDefeat")) screen.Show(MatchResult.Defeat, 1, 1, 3, true, false, null, 0f);
+            else screen.Show(MatchResult.Draw, 1, 1, 1, false, false, null, 0f);
+        }
 
         private static bool HasArg(string arg)
         {
@@ -170,8 +182,9 @@ namespace ArcaneTowers.EditorTools
             RenderTexture prev = RenderTexture.active;
             RenderTexture.active = rt;
             // нижня половина арени: там сутичка й вежі гравця (для відліку — середина)
-            Texture2D tex = new Texture2D(1080, 960, TextureFormat.RGB24, false);
-            tex.ReadPixels(new Rect(0, Countdown ? 540 : 300, 1080, 960), 0, 0);
+            int height = Result ? 1920 : 960;
+            Texture2D tex = new Texture2D(1080, height, TextureFormat.RGB24, false);
+            tex.ReadPixels(new Rect(0, Result ? 0 : Countdown ? 540 : 300, 1080, height), 0, 0);
             tex.Apply();
             RenderTexture.active = prev;
             cam.targetTexture = null;

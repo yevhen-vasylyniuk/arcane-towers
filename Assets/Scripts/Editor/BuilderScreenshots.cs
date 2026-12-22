@@ -373,7 +373,12 @@ namespace ArcaneTowers.EditorTools
                     break;
                 case 3:
                     // панель результату з'являється після обвалу фортеці
-                    if (e > 20.1f && Now() - SessionState.GetFloat(KTutWait, Now()) > 3.2f) { Shot("arena_result"); return true; }
+                    if (e > 20.1f && Now() - SessionState.GetFloat(KTutWait, Now()) > 4.6f)
+                    {
+                        Shot("arena_result");
+                        Debug.Log(ResultButtonsWork() ? "[Capture] екран результату OK" : "[Capture] ПОМИЛКА: кнопки результату не натискаються");
+                        return true;
+                    }
                     break;
             }
             return false;
@@ -647,6 +652,26 @@ namespace ArcaneTowers.EditorTools
             rt.Release();
             Object.DestroyImmediate(rt);
             Debug.Log("[Capture] збережено " + name + ".png");
+        }
+
+        /// <summary>Чи обидві кнопки екрана результату видимі, активні й нічим не перекриті.</summary>
+        private static bool ResultButtonsWork()
+        {
+            ResultScreen screen = Object.FindAnyObjectByType<ResultScreen>();
+            UnityEngine.EventSystems.EventSystem events = UnityEngine.EventSystems.EventSystem.current;
+            if (screen == null || events == null) return false;
+            UnityEngine.UI.Button[] buttons = screen.GetComponentsInChildren<UnityEngine.UI.Button>();
+            Canvas canvas = screen.GetComponentInParent<Canvas>().rootCanvas;
+            Camera cam = canvas.renderMode == RenderMode.ScreenSpaceOverlay ? null : canvas.worldCamera;
+            foreach (UnityEngine.UI.Button b in buttons)
+            {
+                var pointer = new UnityEngine.EventSystems.PointerEventData(events)
+                    { position = RectTransformUtility.WorldToScreenPoint(cam, b.transform.position) };
+                var hits = new System.Collections.Generic.List<UnityEngine.EventSystems.RaycastResult>();
+                events.RaycastAll(pointer, hits);
+                if (!b.IsInteractable() || hits.Count == 0 || hits[0].gameObject.GetComponentInParent<UnityEngine.UI.Button>() != b) return false;
+            }
+            return buttons.Length == 2;
         }
     }
 }

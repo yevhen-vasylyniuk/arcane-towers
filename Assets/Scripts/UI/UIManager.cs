@@ -31,15 +31,7 @@ namespace ArcaneTowers
         [SerializeField] private Text messageText;
 
         [Header("Результат")]
-        [SerializeField] private GameObject resultPanel;
-        [SerializeField] private Image resultTitle;
-        [SerializeField] private Sprite[] resultTitleSprites;   // VICTORY, DEFEAT, DRAW
-        [SerializeField] private Text resultSubtitle;
-        [SerializeField] private Image[] resultStars;
-        [SerializeField] private Sprite starOnSprite;
-        [SerializeField] private Sprite starOffSprite;
-        [SerializeField] private Text resultUnlockText;
-        [SerializeField] private Text resultStats;
+        [SerializeField] private ResultScreen resultScreen;
         [SerializeField] private Button restartButton;
         [SerializeField] private Button menuButton;
 
@@ -65,8 +57,6 @@ namespace ArcaneTowers
         private float bannerT = -1f;    // час життя банера (<0 = не показується)
         private float messageTimer;
         private bool resultShown;
-        private float resultT;
-        private CanvasGroup resultGroup;
         private Color timerBaseColor = Color.white;
 
         /// <summary>Ввід розгортання (потрібен CardView / іншим).</summary>
@@ -91,7 +81,6 @@ namespace ArcaneTowers
 
             if (timerText != null) timerBaseColor = timerText.color;
             if (timerPill != null && MatchSettings.IsTutorial) timerPill.SetActive(false);
-            if (resultPanel != null) resultPanel.SetActive(false);
             if (lastMinuteBanner != null) lastMinuteBanner.SetActive(false);
             HideCountdown();
             if (messageText != null) SetAlpha(messageText, 0f);
@@ -240,7 +229,6 @@ namespace ArcaneTowers
             UpdateCountdown();
             UpdateBanner(dt);
             UpdateMessage(dt);
-            UpdateResult(dt);
             HandleKeyboard();
 
             // Страхівка: якщо подію MatchEnded пропущено, все одно покажемо результат.
@@ -409,113 +397,33 @@ namespace ArcaneTowers
             SetAlpha(messageText, Mathf.Clamp01(messageTimer / 0.5f));
         }
 
-        /// <summary>Показує панель результату зі статистикою та зірками (один раз; у навчанні не показується).</summary>
+        /// <summary>Показує екран результату (один раз; у навчанні не показується).</summary>
         private void ShowResult(MatchResult result)
         {
             if (resultShown || MatchSettings.IsTutorial) return;
             resultShown = true;
-            // Впала фортеця: спершу даємо побачити обвал, потім показуємо результат.
-            resultT = FortressFell() ? -CollapseDelay / ResultFade : 0f;
 
             if (deployInput != null) deployInput.Deselect();
             if (lastMinuteBanner != null) lastMinuteBanner.SetActive(false);
             HideCountdown();
+            if (resultScreen == null) return;
 
-            int title;
-            string subtitle;
-            switch (result)
-            {
-                case MatchResult.Victory:
-                    title = 0; subtitle = "Перемога!"; break;
-                case MatchResult.Defeat:
-                    title = 1; subtitle = "Поразка"; break;
-                default:
-                    title = 2; subtitle = "Нічия"; break;
-            }
-            if (resultTitle != null && resultTitleSprites != null && title < resultTitleSprites.Length) resultTitle.sprite = resultTitleSprites[title];
-            if (resultSubtitle != null) resultSubtitle.text = subtitle;
-            UpdateResultStars(gm != null ? gm.PlayerStars : 0);
-            UpdateResultUnlockText();
-            if (resultStats != null) resultStats.text = BuildStatsText();
-
-            if (resultPanel != null)
-            {
-                resultGroup = resultPanel.GetComponent<CanvasGroup>();
-                if (resultGroup == null) resultGroup = resultPanel.AddComponent<CanvasGroup>();
-                resultGroup.alpha = 0f;
-                resultGroup.interactable = resultGroup.blocksRaycasts = false;   // невидимі кнопки не натискаються
-                resultPanel.transform.localScale = Vector3.one * 0.8f;
-                resultPanel.SetActive(true);
-            }
+            // Впала фортеця: спершу даємо побачити обвал, потім показуємо результат.
+            bool playerFell = FortressFell(Team.Player), enemyFell = FortressFell(Team.Enemy);
+            MatchStats stats = gm.Stats;
+            resultScreen.Show(result, gm.PlayerStars,
+                stats != null ? stats.Get(Team.Player).towersDestroyed : 0,
+                stats != null ? stats.Get(Team.Enemy).towersDestroyed : 0,
+                playerFell, enemyFell, gm.NewlyUnlockedCards, playerFell || enemyFell ? CollapseDelay : 0f);
         }
 
-        private const float CollapseDelay = 1.2f;   // скільки секунд видно обвал фортеці до панелі результату
-        private const float ResultFade = 0.4f;
+        private const float CollapseDelay = 1.2f;   // скільки секунд видно обвал фортеці до екрана результату
 
-        private static bool FortressFell()
+        private static bool FortressFell(Team team)
         {
             ArenaLayout arena = ArenaLayout.Instance;
-            if (arena == null) return false;
-            Tower a = arena.GetFortress(Team.Player), b = arena.GetFortress(Team.Enemy);
-            return (a != null && a.IsDestroyed) || (b != null && b.IsDestroyed);
-        }
-
-        /// <summary>Підсвічує зароблені зірки гравця (0–3) на панелі результату.</summary>
-        private void UpdateResultStars(int earned)
-        {
-            if (resultStars == null) return;
-            for (int i = 0; i < resultStars.Length; i++)
-            {
-                if (resultStars[i] == null) continue;
-                bool lit = i < earned;
-                if (starOnSprite != null && starOffSprite != null)
-                    resultStars[i].sprite = lit ? starOnSprite : starOffSprite;
-                resultStars[i].color = lit ? Color.white : new Color(0.55f, 0.58f, 0.68f, 0.85f);
-            }
-        }
-
-        /// <summary>Показує рядок про щойно відкриту карту («Нова карта: Кістяки!»), якщо така є.</summary>
-        private void UpdateResultUnlockText()
-        {
-            if (resultUnlockText == null) return;
-            var unlocked = gm != null ? gm.NewlyUnlockedCards : null;
-            if (unlocked == null || unlocked.Count == 0)
-            {
-                resultUnlockText.gameObject.SetActive(false);
-                return;
-            }
-            string[] names = new string[unlocked.Count];
-            for (int i = 0; i < unlocked.Count; i++) names[i] = unlocked[i].displayName;
-            string prefix = unlocked.Count == 1 ? "Нова карта: " : "Нові карти: ";
-            resultUnlockText.text = prefix + string.Join(", ", names) + "!";
-            resultUnlockText.gameObject.SetActive(true);
-        }
-
-        /// <summary>Складає текст статистики обох сторін.</summary>
-        private string BuildStatsText()
-        {
-            MatchStats stats = gm.Stats;
-            if (stats == null) return "";
-            TeamStats p = stats.Get(Team.Player);
-            TeamStats e = stats.Get(Team.Enemy);
-            return PlayerProfile.Nickname + "  —  Ворог\n\n"
-                 + "Знищено веж:  " + p.towersDestroyed + "  —  " + e.towersDestroyed + "\n"
-                 + "Завдано шкоди:  " + Mathf.RoundToInt(p.damageDealt) + "  —  " + Mathf.RoundToInt(e.damageDealt) + "\n"
-                 + "Війська:  " + p.unitsDeployed + "  —  " + e.unitsDeployed + "\n"
-                 + "Закляття:  " + p.spellsCast + "  —  " + e.spellsCast + "\n"
-                 + "Витрачено енергії:  " + Mathf.RoundToInt(p.energySpent) + "  —  " + Mathf.RoundToInt(e.energySpent);
-        }
-
-        /// <summary>Поява панелі результату: згасання + збільшення за 0.4 с.</summary>
-        private void UpdateResult(float dt)
-        {
-            if (!resultShown || resultGroup == null || resultT >= 1f) return;
-            resultT = Mathf.Min(1f, resultT + dt / ResultFade);
-            if (resultT < 0f) return;
-            resultGroup.interactable = resultGroup.blocksRaycasts = true;
-            float e = 1f - (1f - resultT) * (1f - resultT);
-            resultGroup.alpha = e;
-            resultPanel.transform.localScale = Vector3.one * Mathf.Lerp(0.8f, 1f, e);
+            Tower fortress = arena != null ? arena.GetFortress(team) : null;
+            return fortress != null && fortress.IsDestroyed;
         }
 
         /// <summary>Клавіші 1-4 вибирають карту, Esc знімає вибір, R — рестарт після матчу.</summary>

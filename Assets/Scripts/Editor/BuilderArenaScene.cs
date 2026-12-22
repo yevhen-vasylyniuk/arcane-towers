@@ -201,6 +201,117 @@ namespace ArcaneTowers.EditorTools
             return tower;
         }
 
+        /// <summary>Екран кінця бою: табличка, зірки, фортеці з рахунком, нова карта, кнопки. Анімацію веде ResultScreen.</summary>
+        private static ResultScreen MakeResultScreen(Transform parent, out Button restart, out Button menu)
+        {
+            Vector2 mid = new Vector2(0.5f, 0.5f);
+            Image dim = BuilderUi.Img(parent, "ResultPanel", null, new Color(0.02f, 0.02f, 0.06f, 0.87f), false, true);
+            BuilderUi.Stretch(dim.rectTransform);
+            RectTransform root = dim.rectTransform;
+            ResultScreen screen = dim.gameObject.AddComponent<ResultScreen>();
+            BuilderCore.SetRef(screen, "group", dim.gameObject.AddComponent<CanvasGroup>());
+
+            Image rays = BuilderUi.Img(root, "Rays", BuilderArt.ResultRays, Color.white);
+            BuilderUi.Center(rays.rectTransform, mid, new Vector2(0, 430), new Vector2(1900, 1900));
+            RectTransform sparkRoot = BuilderUi.Rect("Sparks", root);
+            BuilderUi.Stretch(sparkRoot);
+
+            // Зірки: темне місце завжди видно, золота влітає в нього.
+            List<Object> starIcons = new List<Object>();
+            Vector2[] starPos = { new Vector2(-250, 640), new Vector2(0, 700), new Vector2(250, 640) };
+            float[] starSize = { 220f, 280f, 220f };
+            float[] starTilt = { 12f, 0f, -12f };
+            for (int i = 0; i < 3; i++)
+            {
+                Image slot = BuilderUi.Img(root, "ResultStarSlot" + (i + 1), BuilderArt.StarOff, new Color(0.5f, 0.54f, 0.66f, 0.9f));
+                slot.preserveAspect = true;
+                BuilderUi.Center(slot.rectTransform, mid, starPos[i], new Vector2(starSize[i], starSize[i]));
+                slot.rectTransform.localRotation = Quaternion.Euler(0, 0, starTilt[i]);
+                Image star = BuilderUi.Img(slot.transform, "ResultStar" + (i + 1), BuilderArt.StarOn, Color.white);
+                star.preserveAspect = true;
+                BuilderUi.Stretch(star.rectTransform);
+                starIcons.Add(star);
+            }
+
+            Image plate = BuilderUi.Img(root, "Plate", BuilderArt.ResultPlate, Color.white);
+            BuilderUi.Center(plate.rectTransform, mid, new Vector2(0, 420), new Vector2(1032, 276));
+            Image title = BuilderUi.Img(plate.transform, "ResultTitle", BuilderArt.ResultTitles[0], Color.white);
+            title.preserveAspect = true;
+            BuilderUi.Center(title.rectTransform, mid, new Vector2(0, -8), new Vector2(790, 190));
+
+            // Фортеці обох сторін і рахунок знищених веж між ними.
+            RectTransform battle = BuilderUi.Rect("BattleRow", root);
+            BuilderUi.Center(battle, mid, new Vector2(0, 70), new Vector2(1080, 420));
+            Text playerName, enemyName;
+            Image playerFortress = MakeResultSide(battle, "Player", -330, BuilderArt.FortressBlue, new Color(0.45f, 0.82f, 1f), out playerName);
+            Image enemyFortress = MakeResultSide(battle, "Enemy", 330, BuilderArt.FortressRed, new Color(1f, 0.5f, 0.42f), out enemyName);
+            enemyName.text = "Ворог";
+            Text score = BuilderUi.Txt(battle, "Score", "1 : 0", 130, Color.white);
+            score.horizontalOverflow = HorizontalWrapMode.Overflow;
+            BuilderUi.Center(score.rectTransform, mid, new Vector2(0, 40), new Vector2(320, 170));
+
+            // Нова карта: справжня картка зі сяйвом.
+            RectTransform cardRow = BuilderUi.Rect("NewCard", root);
+            BuilderUi.Center(cardRow, mid, new Vector2(0, -400), new Vector2(900, 480));
+            Image cardGlow = BuilderUi.Img(cardRow, "Glow", BuilderArt.ResultRays, new Color(0.72f, 0.42f, 1f, 0.95f));
+            BuilderUi.Center(cardGlow.rectTransform, mid, new Vector2(0, -10), new Vector2(760, 760));
+            Text cardCaption = BuilderUi.Txt(cardRow, "Caption", "НОВА КАРТА!", 60, BuilderUi.Gold);
+            BuilderUi.Center(cardCaption.rectTransform, mid, new Vector2(0, 200), new Vector2(900, 80));
+            Image cardIcon = BuilderUi.Img(cardRow, "Icon", null, Color.white);
+            BuilderUi.Center(cardIcon.rectTransform, mid, new Vector2(0, 0), new Vector2(270, 270));
+            Image cardFrame = BuilderUi.Img(cardRow, "Frame", BuilderArt.Border, new Color(0.95f, 0.74f, 0.34f), true);
+            cardFrame.pixelsPerUnitMultiplier = 1.4f;
+            BuilderUi.Center(cardFrame.rectTransform, mid, new Vector2(0, 0), new Vector2(286, 286));
+            Text cardName = BuilderUi.Txt(cardRow, "Name", "Кістяки", 52, Color.white, TextAnchor.MiddleCenter, true);
+            BuilderUi.Center(cardName.rectTransform, mid, new Vector2(0, -190), new Vector2(900, 76));
+
+            RectTransform buttons = BuilderUi.Rect("Buttons", root);
+            BuilderUi.Center(buttons, mid, new Vector2(0, -780), new Vector2(1000, 140));
+            restart = BuilderUi.MakeButton(buttons, "RestartButton", "ЩЕ РАЗ", 60, new Vector2(440, 132));
+            BuilderUi.Center((RectTransform)restart.transform, mid, new Vector2(-240, 0), new Vector2(440, 132));
+            menu = BuilderUi.MakeButton(buttons, "MenuButton", "МЕНЮ", 60, new Vector2(440, 132));
+            BuilderUi.Center((RectTransform)menu.transform, mid, new Vector2(240, 0), new Vector2(440, 132));
+
+            BuilderCore.SetRef(screen, "rays", rays);
+            BuilderCore.SetRef(screen, "plate", plate.rectTransform);
+            BuilderCore.SetRef(screen, "title", title);
+            BuilderCore.SetRefArray(screen, "titleSprites", BuilderArt.ResultTitles);
+            BuilderCore.SetRefArray(screen, "stars", starIcons);
+            BuilderCore.SetRef(screen, "battleRow", battle.gameObject.AddComponent<CanvasGroup>());
+            BuilderCore.SetRef(screen, "playerSide", (RectTransform)playerFortress.transform.parent);
+            BuilderCore.SetRef(screen, "enemySide", (RectTransform)enemyFortress.transform.parent);
+            BuilderCore.SetRef(screen, "playerFortress", playerFortress);
+            BuilderCore.SetRef(screen, "enemyFortress", enemyFortress);
+            BuilderCore.SetRefArray(screen, "fortressSprites", new Object[]
+                { BuilderArt.FortressBlue, BuilderArt.FortressRuinsBlue, BuilderArt.FortressRed, BuilderArt.FortressRuinsRed });
+            BuilderCore.SetRef(screen, "playerName", playerName);
+            BuilderCore.SetRef(screen, "score", score);
+            BuilderCore.SetRef(screen, "cardRow", cardRow);
+            BuilderCore.SetRef(screen, "cardIcon", cardIcon);
+            BuilderCore.SetRef(screen, "cardGlow", cardGlow);
+            BuilderCore.SetRef(screen, "cardCaption", cardCaption);
+            BuilderCore.SetRef(screen, "cardName", cardName);
+            BuilderCore.SetRef(screen, "buttons", buttons.gameObject.AddComponent<CanvasGroup>());
+            BuilderCore.SetRef(screen, "sparkRoot", sparkRoot);
+            BuilderCore.SetRef(screen, "sparkSprite", BuilderArt.HpGem);
+            dim.gameObject.SetActive(false);
+            return screen;
+        }
+
+        /// <summary>Одна сторона рахунку: фортеця й ім'я під нею.</summary>
+        private static Image MakeResultSide(RectTransform parent, string name, float x, Sprite fortress, Color color, out Text label)
+        {
+            Vector2 mid = new Vector2(0.5f, 0.5f);
+            RectTransform side = BuilderUi.Rect(name + "Side", parent);
+            BuilderUi.Center(side, mid, new Vector2(x, 0), new Vector2(380, 420));
+            Image image = BuilderUi.Img(side, "Fortress", fortress, Color.white);
+            image.preserveAspect = true;
+            BuilderUi.Center(image.rectTransform, mid, new Vector2(0, 40), new Vector2(330, 330));
+            label = BuilderUi.Txt(side, "Name", "", 48, color, TextAnchor.MiddleCenter, true);
+            BuilderUi.Center(label.rectTransform, mid, new Vector2(0, -160), new Vector2(390, 70));
+            return image;
+        }
+
         /// <summary>Дочірній спрайт дула (вимкнений), який Tower вмикає під час заряду й пострілу.</summary>
         private static SpriteRenderer MakeMuzzleSprite(Transform muzzle, string name, Sprite sprite)
         {
@@ -656,43 +767,10 @@ namespace ArcaneTowers.EditorTools
             Image countdown = BuilderUi.Img(root, "Countdown", BuilderArt.Countdown[3], Color.white);
             BuilderUi.Center(countdown.rectTransform, new Vector2(0.5f, 0.5f), new Vector2(0, 60), new Vector2(430, 541));
 
-            // 5. Результат (зірки 0–3, повідомлення про нову карту, статистика бою)
-            Image resultRoot = BuilderUi.Img(root, "ResultPanel", null, new Color(0.02f, 0.01f, 0.06f, 0.78f), false, true);
-            BuilderUi.Stretch(resultRoot.rectTransform);
-            Image rp = BuilderUi.Img(resultRoot.transform, "Panel", BuilderArt.Panel, Color.white, true);
-            rp.pixelsPerUnitMultiplier = 1.2f;
-            BuilderUi.Center(rp.rectTransform, new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(880, 1140));
-            Image title = BuilderUi.Img(rp.transform, "ResultTitle", BuilderArt.ResultTitles[0], Color.white);
-            title.preserveAspect = true;
-            BuilderUi.Center(title.rectTransform, new Vector2(0.5f, 0.5f), new Vector2(0, 446), new Vector2(790, 184));
-            Text subtitle = BuilderUi.Txt(rp.transform, "ResultSubtitle", "Перемога!", 58, Color.white, TextAnchor.MiddleCenter, true);
-            BuilderUi.Center(subtitle.rectTransform, new Vector2(0.5f, 0.5f), new Vector2(0, 342), new Vector2(780, 76));
-
-            // 3 зірки результату (середня трохи більша й вища)
-            List<Object> starIcons = new List<Object>();
-            Vector2[] starPos = { new Vector2(-152, 224), new Vector2(0, 244), new Vector2(152, 224) };
-            float[] starSize = { 126f, 148f, 126f };
-            for (int i = 0; i < 3; i++)
-            {
-                Image star = BuilderUi.Img(rp.transform, "ResultStar" + (i + 1), BuilderArt.StarOff, Color.white);
-                star.preserveAspect = true;
-                BuilderUi.Center(star.rectTransform, new Vector2(0.5f, 0.5f), starPos[i], new Vector2(starSize[i], starSize[i]));
-                starIcons.Add(star);
-            }
-
-            Text unlockText = BuilderUi.Txt(rp.transform, "ResultUnlockText", "Нова карта: Кістяки!", 42, BuilderUi.Gold, TextAnchor.MiddleCenter, true);
-            unlockText.resizeTextMinSize = 24;
-            BuilderUi.Center(unlockText.rectTransform, new Vector2(0.5f, 0.5f), new Vector2(0, 110), new Vector2(780, 66));
-            unlockText.gameObject.SetActive(false);
-
-            Text stats = BuilderUi.Txt(rp.transform, "ResultStats", "Ти  —  Ворог\n\nЗнищено веж:  0  —  0", 38, new Color(0.9f, 0.93f, 1f), TextAnchor.MiddleCenter, true);
-            stats.font = BuilderCore.GetTextFont();
-            BuilderUi.Center(stats.rectTransform, new Vector2(0.5f, 0.5f), new Vector2(0, -110), new Vector2(780, 370));
-            Button restart = BuilderUi.MakeButton(rp.transform, "RestartButton", "ЩЕ РАЗ", 52, new Vector2(360, 110));
-            BuilderUi.Center((RectTransform)restart.transform, new Vector2(0.5f, 0.5f), new Vector2(-200, -455), new Vector2(360, 110));
-            Button menu = BuilderUi.MakeButton(rp.transform, "MenuButton", "МЕНЮ", 52, new Vector2(360, 110));
-            BuilderUi.Center((RectTransform)menu.transform, new Vector2(0.5f, 0.5f), new Vector2(200, -455), new Vector2(360, 110));
-            resultRoot.gameObject.SetActive(false);
+            // 5. Результат бою
+            Button restart, menu;
+            ResultScreen resultScreen = MakeResultScreen(root, out restart, out menu);
+            BuilderCore.SetRefArray(resultScreen, "hideOnShow", new Object[] { barRt.gameObject, pill.gameObject, gearButton.gameObject });
 
             // UIManager
             UIManager ui = canvas.gameObject.AddComponent<UIManager>();
@@ -710,15 +788,7 @@ namespace ArcaneTowers.EditorTools
             BuilderCore.SetRef(ui, "countdownBurst", countBurst);
             BuilderCore.SetRefArray(ui, "countdownSprites", BuilderArt.Countdown);
             BuilderCore.SetRef(ui, "messageText", message);
-            BuilderCore.SetRef(ui, "resultPanel", resultRoot.gameObject);
-            BuilderCore.SetRef(ui, "resultTitle", title);
-            BuilderCore.SetRefArray(ui, "resultTitleSprites", BuilderArt.ResultTitles);
-            BuilderCore.SetRef(ui, "resultSubtitle", subtitle);
-            BuilderCore.SetRefArray(ui, "resultStars", starIcons);
-            BuilderCore.SetRef(ui, "starOnSprite", BuilderArt.StarOn);
-            BuilderCore.SetRef(ui, "starOffSprite", BuilderArt.StarOff);
-            BuilderCore.SetRef(ui, "resultUnlockText", unlockText);
-            BuilderCore.SetRef(ui, "resultStats", stats);
+            BuilderCore.SetRef(ui, "resultScreen", resultScreen);
             BuilderCore.SetRef(ui, "restartButton", restart);
             BuilderCore.SetRef(ui, "menuButton", menu);
             BuilderCore.SetRef(ui, "deployInput", deploy);

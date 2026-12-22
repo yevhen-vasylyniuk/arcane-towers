@@ -1,4 +1,4 @@
-"""Малює великі металеві написи: відлік 3, 2, 1, «БІЙ!» зі спалахом, VICTORY / DEFEAT / DRAW і «×2 ЕНЕРГІЯ».
+"""Малює великі металеві написи: відлік 3, 2, 1, «БІЙ!» зі спалахом, ПЕРЕМОГА! / ПОРАЗКА / НІЧИЯ і «×2 ЕНЕРГІЯ».
 
 Форму літер бере зі шрифту гри (arcane_font.py), додає скошені грані, темну обводку та об'ємний край.
 Запуск: python3 Tools/art/make_countdown.py <куди>
@@ -121,7 +121,7 @@ def main():
     for c in "123":
         save(word(c, 330), out / f"ui_count_{c}.png")
     save(word("БІЙ!", 262), out / "ui_count_go.png")
-    for name, text, metal in (("victory", "VICTORY", GOLD), ("defeat", "DEFEAT", RED), ("draw", "DRAW", SILVER)):
+    for name, text, metal in (("victory", "ПЕРЕМОГА!", GOLD), ("defeat", "ПОРАЗКА", RED), ("draw", "НІЧИЯ", SILVER)):
         save(word(text, 150, metal), out / f"ui_title_{name}.png")
     save(word("×2 ЕНЕРГІЯ", 120), out / "ui_title_energy.png")
     save(burst(), out / "ui_count_burst.png")

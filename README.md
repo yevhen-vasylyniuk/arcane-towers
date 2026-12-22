@@ -45,4 +45,4 @@
 - **Звук і музика** — синтезовані власним скриптом `Tools/generate_audio.py` (без сторонніх семплів).
 
 ## Шрифт
-Власний, у формі літер логотипа: `ArcaneTowers-Bold.ttf` для заголовків і кнопок, `ArcaneTowers-Text.ttf` для дрібного тексту. Обидва файли збирає скрипт `Tools/art/arcane_font.py`; металеві написи (відлік, VICTORY, DEFEAT, DRAW) — `Tools/art/make_countdown.py`.
+Власний, у формі літер логотипа: `ArcaneTowers-Bold.ttf` для заголовків і кнопок, `ArcaneTowers-Text.ttf` для дрібного тексту. Обидва файли збирає скрипт `Tools/art/arcane_font.py`; металеві написи (відлік, ПЕРЕМОГА!, ПОРАЗКА, НІЧИЯ) — `Tools/art/make_countdown.py`.
