@@ -748,11 +748,11 @@ namespace ArcaneTowers.EditorTools
             RectTransform nextBox = BuilderUi.Rect("NextCard", barRt);
             BuilderUi.At(nextBox, Vector2.zero, new Vector2(30, 84), new Vector2(130, 165));
             RectTransform nextMask = BuilderUi.Rect("IconMask", nextBox);
-            BuilderUi.At(nextMask, new Vector2(0.5f, 1f), new Vector2(0, -14), new Vector2(102, 111));
+            BuilderUi.Stretch(nextMask, 6.7f, 6.5f, 6.7f, 6.5f);
             nextMask.gameObject.AddComponent<RectMask2D>();
             Image nextIcon = BuilderUi.Img(nextMask, "Icon", null, Color.white);
-            BuilderUi.Center(nextIcon.rectTransform, new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(112, 112));
-            Image nextFrame = BuilderUi.Img(nextBox, "Frame", BuilderArt.CardFrame, Color.white);
+            BuilderUi.Center(nextIcon.rectTransform, new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(152, 152));
+            Image nextFrame = BuilderUi.Img(nextBox, "Frame", BuilderArt.HandCardFrame, Color.white);
             BuilderUi.Stretch(nextFrame.rectTransform);
             Image nextBadge = BuilderUi.Img(nextBox, "CostBadge", BuilderArt.EnergyIcon, Color.white);
             BuilderUi.At(nextBadge.rectTransform, new Vector2(0, 1), new Vector2(-8, 8), new Vector2(46, 46));
@@ -949,7 +949,7 @@ namespace ArcaneTowers.EditorTools
             BuilderCore.SetRef(director, "completeMenuButton", cMenuBtn);
         }
 
-        /// <summary>Слот картки 200x262: підсвітка, іконка у вікні, рамка, вартість, назва.</summary>
+        /// <summary>Слот картки 200x262: підсвітка, картинка на всю картку, рамка, вартість (назви видно в колоді).</summary>
         private static CardView MakeCardView(Transform parent, string name, Vector2 pos)
         {
             RectTransform root = BuilderUi.Rect(name, parent);
@@ -964,17 +964,17 @@ namespace ArcaneTowers.EditorTools
             border.pixelsPerUnitMultiplier = 1.5f;
             hl.gameObject.SetActive(false);
 
-            // вікно рамки: x 21..179, y 23..200 зверху (рамка 400x520 -> 200x262)
+            // вікно рамки: 10.3 px від краю (Tools/art/make_card_frame.py); картинка квадратна, боки ховає маска
             RectTransform mask = BuilderUi.Rect("IconMask", root);
-            BuilderUi.At(mask, new Vector2(0.5f, 1f), new Vector2(0, -23), new Vector2(158, 178));
+            BuilderUi.Stretch(mask, 10.3f, 10.3f, 10.3f, 10.3f);
             mask.gameObject.AddComponent<RectMask2D>();
             Image icon = BuilderUi.Img(mask, "Icon", null, Color.white);
-            BuilderUi.Center(icon.rectTransform, new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(178, 178));
+            BuilderUi.Center(icon.rectTransform, new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(242, 242));
             Image dim = BuilderUi.Img(mask, "DimOverlay", BuilderArt.WhiteSquare, new Color(0.03f, 0.01f, 0.08f, 0.72f));
             BuilderUi.Stretch(dim.rectTransform);
             // Поверх темної картинки — та сама світліша, відкрита знизу до рівня енергії.
             Image prog = BuilderUi.Img(mask, "EnergyProgress", null, new Color(0.74f, 0.62f, 0.9f, 1f));
-            BuilderUi.Center(prog.rectTransform, new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(178, 178));
+            BuilderUi.Center(prog.rectTransform, new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(242, 242));
             prog.type = Image.Type.Filled; prog.fillMethod = Image.FillMethod.Vertical; prog.fillOrigin = 0; prog.fillAmount = 0.5f;
             Image energyLine = BuilderUi.Img(mask, "EnergyLine", BuilderArt.EnergyGlow, new Color(0.95f, 0.62f, 1f, 1f));
             energyLine.rectTransform.anchorMin = new Vector2(0f, 0.5f); energyLine.rectTransform.anchorMax = new Vector2(1f, 0.5f);
@@ -982,7 +982,7 @@ namespace ArcaneTowers.EditorTools
             Image readyFlash = BuilderUi.Img(mask, "ReadyFlash", BuilderArt.WhiteSquare, new Color(0.95f, 0.8f, 1f, 0f));
             BuilderUi.Stretch(readyFlash.rectTransform);
 
-            Image frame = BuilderUi.Img(root, "Frame", BuilderArt.CardFrame, Color.white, false, true);
+            Image frame = BuilderUi.Img(root, "Frame", BuilderArt.HandCardFrame, Color.white, false, true);
             BuilderUi.Stretch(frame.rectTransform);
 
             Image badge = BuilderUi.Img(root, "CostBadge", BuilderArt.EnergyIcon, Color.white);
@@ -990,19 +990,10 @@ namespace ArcaneTowers.EditorTools
             Text cost = BuilderUi.Txt(badge.transform, "CostText", "3", 36, Color.white);
             BuilderUi.Stretch(cost.rectTransform, 0, 4, 0, 0);
 
-            // Назва: темна підкладка на нижньому краї вікна й текст на два рядки (best-fit від 16 до 30 пт).
-            Image nameBack = BuilderUi.Img(root, "NameBack", BuilderArt.WhiteSquare, new Color(0.03f, 0.02f, 0.08f, 0.62f));
-            BuilderUi.Center(nameBack.rectTransform, new Vector2(0.5f, 0f), new Vector2(0, 44), new Vector2(160, 56));
-            Text nameText = BuilderUi.Txt(root, "NameText", "Назва", 30, Color.white, TextAnchor.MiddleCenter, true, false);   // без контуру: фон і так темний
-            nameText.resizeTextMinSize = 16;
-            nameText.fontStyle = FontStyle.Normal;   // справжнє накреслення, а не штучний "жирний" — чіткіше на малих розмірах
-            BuilderUi.Center(nameText.rectTransform, new Vector2(0.5f, 0f), new Vector2(0, 44), new Vector2(158, 56));
-
             CardView cv = root.gameObject.AddComponent<CardView>();
             BuilderCore.SetRef(cv, "icon", icon);
             BuilderCore.SetRef(cv, "frame", frame);
             BuilderCore.SetRef(cv, "costText", cost);
-            BuilderCore.SetRef(cv, "nameText", nameText);
             BuilderCore.SetRef(cv, "dimOverlay", dim);
             BuilderCore.SetRef(cv, "energyProgress", prog);
             BuilderCore.SetRef(cv, "energyLine", energyLine);

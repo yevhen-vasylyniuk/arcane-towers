@@ -5,7 +5,7 @@ using UnityEngine.UI;
 namespace ArcaneTowers
 {
     /// <summary>
-    /// Один слот руки: іконка, вартість, назва, затемнення та прогрес енергії, виділення.
+    /// Один слот руки: картинка, вартість, затемнення та прогрес енергії, виділення.
     /// Клік вибирає/знімає вибір, перетягування кидає карту на арену. Має прості анімації (поява, струс).
     /// Об'єкт має бути raycast-ціллю (напр. frame або фон з Image).
     /// </summary>
@@ -14,7 +14,6 @@ namespace ArcaneTowers
         [SerializeField] private Image icon;
         [SerializeField] private Image frame;
         [SerializeField] private Text costText;
-        [SerializeField] private Text nameText;
         [SerializeField] private Image dimOverlay;
         [SerializeField] private Image energyProgress;      // та сама картинка, що наповнюється знизу
         [SerializeField] private Image energyLine;          // сяйна лінія рівня
@@ -54,18 +53,8 @@ namespace ArcaneTowers
             if (icon != null) { icon.enabled = has; if (has) icon.sprite = card.icon; }
             if (energyProgress != null && has) energyProgress.sprite = card.icon;
             if (costText != null) costText.text = has ? card.cost.ToString() : "";
-            if (nameText != null) nameText.text = has ? SplitLongName(card.displayName) : "";
             if (changed && has) popT = 0f;
             if (changed) fresh = true;
-        }
-
-        /// <summary>Довгу назву (14+ символів) ділить на два рядки по першому пробілу, щоб шрифт лишався великим.</summary>
-        private static string SplitLongName(string displayName)
-        {
-            if (string.IsNullOrEmpty(displayName) || displayName.Length < 14) return displayName;
-            int space = displayName.IndexOf(' ');
-            if (space <= 0) return displayName;
-            return displayName.Substring(0, space) + "\n" + displayName.Substring(space + 1);
         }
 
         /// <summary>Доступність карти: затемнення та заповнення прогресу енергії (0..1).</summary>

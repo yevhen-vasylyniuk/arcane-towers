@@ -24,7 +24,7 @@ namespace ArcaneTowers.EditorTools
         // яйце Фенікса (відродження)
         public static Sprite PhoenixEggBlue, PhoenixEggRed;
         // UI
-        public static Sprite CardFrame, Panel, Button, EnergyIcon;
+        public static Sprite CardFrame, HandCardFrame, Panel, Button, EnergyIcon;
         // смужки HP (необов'язкові: без файлів лишаються прості прямокутники)
         public static Sprite HpTowerBack, HpTowerFrame, HpTowerFill, HpUnitBack, HpUnitFrame, HpUnitFill, HpGem;
         // колба енергії (розміри — у BuilderArenaScene.MakeEnergyBar)
@@ -113,6 +113,7 @@ namespace ArcaneTowers.EditorTools
             HpTowerBack = OptionalUi("ui_hp_tower_back"); HpTowerFrame = OptionalUi("ui_hp_tower_frame"); HpTowerFill = OptionalUi("ui_hp_tower_fill");
             HpUnitBack = OptionalUi("ui_hp_unit_back"); HpUnitFrame = OptionalUi("ui_hp_unit_frame"); HpUnitFill = OptionalUi("ui_hp_unit_fill");
             HpGem = OptionalUi("ui_hp_gem");
+            HandCardFrame = OptionalUi("ui_card_frame_hand") ?? CardFrame;
             EnergyBack = OptionalUi("ui_energy_back");
             EnergyFrame = OptionalUi("ui_energy_frame");
             EnergyLiquid = OptionalUi("ui_energy_liquid");
