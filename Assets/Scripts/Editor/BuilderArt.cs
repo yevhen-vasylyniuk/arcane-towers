@@ -27,6 +27,9 @@ namespace ArcaneTowers.EditorTools
         public static Sprite CardFrame, Panel, Button, EnergyIcon;
         // смужки HP (необов'язкові: без файлів лишаються прості прямокутники)
         public static Sprite HpTowerBack, HpTowerFrame, HpTowerFill, HpUnitBack, HpUnitFrame, HpUnitFill, HpGem;
+        // відлік перед боєм: [0] — «БІЙ!», [1..3] — цифри, і спалах позаду
+        public static Sprite[] Countdown;
+        public static Sprite CountdownBurst;
         public static Sprite LoadingBg, ProgressFrame, ProgressFill;
         public static Sprite TabBar, TabSelected, IconCards, IconBattle, AvatarFrame, AvatarDefault, InputField;
         public static Sprite IconPencil, StarOn, StarOff, IconLock, StatCards, StatWins, StatStars, StatStreak;
@@ -103,6 +106,8 @@ namespace ArcaneTowers.EditorTools
             HpTowerBack = OptionalUi("ui_hp_tower_back"); HpTowerFrame = OptionalUi("ui_hp_tower_frame"); HpTowerFill = OptionalUi("ui_hp_tower_fill");
             HpUnitBack = OptionalUi("ui_hp_unit_back"); HpUnitFrame = OptionalUi("ui_hp_unit_frame"); HpUnitFill = OptionalUi("ui_hp_unit_fill");
             HpGem = OptionalUi("ui_hp_gem");
+            Countdown = new[] { OptionalUi("ui_count_go"), OptionalUi("ui_count_1"), OptionalUi("ui_count_2"), OptionalUi("ui_count_3") };
+            CountdownBurst = OptionalUi("ui_count_burst");
             Panel = BuilderCore.Slot(A + "UI/ui_panel.png", "ui_panel", PlaceholderArt.Panel, new Vector4(48, 48, 48, 48));
             Button = BuilderCore.Slot(A + "UI/ui_button.png", "ui_button", PlaceholderArt.Button, new Vector4(38, 38, 38, 38));
             EnergyIcon = BuilderCore.Slot(A + "UI/ui_energy_icon.png", "ui_energy_icon", PlaceholderArt.EnergyIcon);

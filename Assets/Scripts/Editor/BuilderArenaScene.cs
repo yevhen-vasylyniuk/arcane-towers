@@ -649,9 +649,11 @@ namespace ArcaneTowers.EditorTools
             BuilderUi.Stretch(bannerText.rectTransform, 24, 10, 24, 10);
             banner.gameObject.SetActive(false);
 
-            Text countdown = BuilderUi.Txt(root, "CountdownText", "3", 300, BuilderUi.Gold);
-            countdown.horizontalOverflow = HorizontalWrapMode.Overflow;
-            BuilderUi.Center(countdown.rectTransform, new Vector2(0.5f, 0.5f), new Vector2(0, 60), new Vector2(800, 420));
+            // Відлік намальовано картинками (Tools/art/make_countdown.py): спалах і цифра поверх нього.
+            Image countBurst = BuilderUi.Img(root, "CountdownBurst", BuilderArt.CountdownBurst, Color.white);
+            BuilderUi.Center(countBurst.rectTransform, new Vector2(0.5f, 0.5f), new Vector2(0, 60), new Vector2(1150, 1150));
+            Image countdown = BuilderUi.Img(root, "Countdown", BuilderArt.Countdown[3], Color.white);
+            BuilderUi.Center(countdown.rectTransform, new Vector2(0.5f, 0.5f), new Vector2(0, 60), new Vector2(430, 541));
 
             // 5. Результат (зірки 0–3, повідомлення про нову карту, статистика бою)
             Image resultRoot = BuilderUi.Img(root, "ResultPanel", null, new Color(0.02f, 0.01f, 0.06f, 0.78f), false, true);
@@ -701,7 +703,9 @@ namespace ArcaneTowers.EditorTools
             BuilderCore.SetRef(ui, "nextCardIcon", nextIcon);
             BuilderCore.SetRef(ui, "nextCardCost", nextCost);
             BuilderCore.SetRef(ui, "lastMinuteBanner", banner.gameObject);
-            BuilderCore.SetRef(ui, "countdownText", countdown);
+            BuilderCore.SetRef(ui, "countdownImage", countdown);
+            BuilderCore.SetRef(ui, "countdownBurst", countBurst);
+            BuilderCore.SetRefArray(ui, "countdownSprites", BuilderArt.Countdown);
             BuilderCore.SetRef(ui, "messageText", message);
             BuilderCore.SetRef(ui, "resultPanel", resultRoot.gameObject);
             BuilderCore.SetRef(ui, "resultTitle", title);

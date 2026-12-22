@@ -8,7 +8,8 @@ namespace ArcaneTowers.EditorTools
     /// <summary>
     /// Перевірка руху: запускає арену, виставляє невелику сутичку й зберігає кадри бою підряд
     /// (рівно 20 на секунду ігрового часу, хоч би як повільно малював редактор).
-    /// З ключем командного рядка -motionEffects замість сутички показує закляття й обвал веж.
+    /// З ключем командного рядка -motionEffects замість сутички показує закляття й обвал веж,
+    /// з ключем -motionCountdown — відлік перед боєм (середина екрана).
     /// </summary>
     [InitializeOnLoad]
     public static class BuilderMotionCapture
@@ -62,17 +63,17 @@ namespace ArcaneTowers.EditorTools
             GameManager gm = GameManager.Instance;
             if (gm == null) return;
             // Після початку зйомки стан не важливий: обвал фортеці завершує бій, а його теж треба показати.
-            if (shot < 0 && gm.State != MatchState.Playing) return;
+            if (shot < 0 && gm.State != MatchState.Playing && !Countdown) return;
             if (shot < 0)
             {
                 Time.captureFramerate = Fps;
-                if (Effects) SpawnEffects(); else SpawnFight();
+                if (Effects) SpawnEffects(); else if (!Countdown) SpawnFight();
                 shot = 0;
                 return;
             }
             if (Effects) EffectsStep(shot);
             Save(shot++);
-            if (shot >= FrameCount) Finish("[Motion] MOTION OK, кадрів: " + shot, 0);
+            if (shot >= (Countdown ? 100 : FrameCount)) Finish("[Motion] MOTION OK, кадрів: " + shot, 0);
         }
 
         private static void Finish(string message, int code)
@@ -96,7 +97,13 @@ namespace ArcaneTowers.EditorTools
             Spawn("imp", 3, -1.8f, -5.4f, Team.Player);
         }
 
-        private static bool Effects => System.Array.IndexOf(System.Environment.GetCommandLineArgs(), "-motionEffects") >= 0;
+        private static bool Effects => HasArg("-motionEffects");
+        private static bool Countdown => HasArg("-motionCountdown");
+
+        private static bool HasArg(string arg)
+        {
+            return System.Array.IndexOf(System.Environment.GetCommandLineArgs(), arg) >= 0;
+        }
 
         private static void SpawnEffects()
         {
@@ -162,9 +169,9 @@ namespace ArcaneTowers.EditorTools
             cam.Render();
             RenderTexture prev = RenderTexture.active;
             RenderTexture.active = rt;
-            // нижня половина арени: там сутичка й вежі гравця
+            // нижня половина арени: там сутичка й вежі гравця (для відліку — середина)
             Texture2D tex = new Texture2D(1080, 960, TextureFormat.RGB24, false);
-            tex.ReadPixels(new Rect(0, 300, 1080, 960), 0, 0);
+            tex.ReadPixels(new Rect(0, Countdown ? 540 : 300, 1080, 960), 0, 0);
             tex.Apply();
             RenderTexture.active = prev;
             cam.targetTexture = null;

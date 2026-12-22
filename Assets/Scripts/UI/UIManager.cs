@@ -25,7 +25,9 @@ namespace ArcaneTowers
 
         [Header("Банери та повідомлення")]
         [SerializeField] private GameObject lastMinuteBanner;
-        [SerializeField] private Text countdownText;
+        [SerializeField] private Image countdownImage;
+        [SerializeField] private Image countdownBurst;
+        [SerializeField] private Sprite[] countdownSprites;   // [0] — «БІЙ!», [1..3] — цифри
         [SerializeField] private Text messageText;
 
         [Header("Результат")]
@@ -55,8 +57,10 @@ namespace ArcaneTowers
         private CardData[] shownCards;
         private MatchState prevState = MatchState.Countdown;
         private int lastCountNumber = -1;
-        private float countPopT = 1f;
-        private float goTimer;          // скільки ще показувати "БІЙ!"
+        private const float GoTime = 1.1f;   // скільки видно «БІЙ!»
+        private float countT = -1f;          // час показу знака відліку (<0 = не показується)
+        private float countLife;
+        private float countFrom = 1f;        // з якого розміру влітає
         private float bannerT = -1f;    // час життя банера (<0 = не показується)
         private float messageTimer;
         private bool resultShown;
@@ -88,7 +92,7 @@ namespace ArcaneTowers
             if (timerPill != null && MatchSettings.IsTutorial) timerPill.SetActive(false);
             if (resultPanel != null) resultPanel.SetActive(false);
             if (lastMinuteBanner != null) lastMinuteBanner.SetActive(false);
-            if (countdownText != null) countdownText.gameObject.SetActive(false);
+            HideCountdown();
             if (messageText != null) SetAlpha(messageText, 0f);
 
             if (restartButton != null) restartButton.onClick.AddListener(OnRestartClicked);
@@ -232,7 +236,7 @@ namespace ArcaneTowers
             UpdateTimer();
             UpdateEnergy();
             UpdateHand();
-            UpdateCountdown(dt);
+            UpdateCountdown();
             UpdateBanner(dt);
             UpdateMessage(dt);
             UpdateResult(dt);
@@ -311,41 +315,68 @@ namespace ArcaneTowers
             if (nextCardCost != null) nextCardCost.text = next != null ? next.cost.ToString() : "";
         }
 
-        /// <summary>Відлік "3, 2, 1, БІЙ!" з анімацією "поп" при кожній зміні.</summary>
-        private void UpdateCountdown(float dt)
+        /// <summary>
+        /// Відлік «3, 2, 1, БІЙ!»: знак влітає великим, пружинить на місці й тане перед наступним.
+        /// Іде за ігровим часом, як і сам відлік у GameManager.
+        /// </summary>
+        private void UpdateCountdown()
         {
-            if (countdownText == null) return;
-
             if (gm.State == MatchState.Countdown)
             {
                 int n = Mathf.Max(1, Mathf.CeilToInt(gm.CountdownLeft));
-                countdownText.gameObject.SetActive(true);
-                countdownText.text = n.ToString();
-                SetAlpha(countdownText, 1f);
-                if (n != lastCountNumber) { lastCountNumber = n; countPopT = 0f; }
+                if (n != lastCountNumber) { lastCountNumber = n; ShowCount(n, 1f); }
             }
             else if (prevState == MatchState.Countdown && gm.State == MatchState.Playing)
             {
-                goTimer = 0.9f;
-                countdownText.text = "БІЙ!";
-                countPopT = 0f;
+                ShowCount(0, GoTime);
             }
 
-            if (goTimer > 0f && gm.State != MatchState.Countdown)
-            {
-                goTimer -= dt;
-                countdownText.gameObject.SetActive(true);
-                SetAlpha(countdownText, Mathf.Clamp01(goTimer / 0.4f));
-                if (goTimer <= 0f) countdownText.gameObject.SetActive(false);
-            }
-            else if (gm.State != MatchState.Countdown && goTimer <= 0f && countdownText.gameObject.activeSelf)
-            {
-                countdownText.gameObject.SetActive(false);
-            }
+            if (countT < 0f || countdownImage == null) return;
+            countT += Time.deltaTime;
+            if (countT >= countLife) { HideCountdown(); return; }
 
-            if (countPopT < 1f) countPopT = Mathf.Min(1f, countPopT + dt / 0.35f);
-            float s = Mathf.Lerp(1.7f, 1f, 1f - (1f - countPopT) * (1f - countPopT));
-            countdownText.transform.localScale = new Vector3(s, s, 1f);
+            float land = Mathf.Clamp01(countT / 0.16f);
+            float spring = countT > 0.16f ? 0.12f * Mathf.Exp(-(countT - 0.16f) * 11f) * Mathf.Sin((countT - 0.16f) * 26f) : 0f;
+            float leave = Mathf.Clamp01((countT - (countLife - 0.22f)) / 0.22f);
+            float scale = Mathf.Lerp(countFrom, 1f, land * land) - spring + 0.18f * leave * leave;
+            countdownImage.transform.localScale = new Vector3(scale, scale, 1f);
+            SetAlpha(countdownImage, land * (1f - leave));
+
+            if (countdownBurst == null) return;
+            float age = Mathf.Clamp01((countT - 0.12f) / (countLife - 0.12f));     // спалахує в мить приземлення
+            float size = Mathf.Lerp(0.55f, 1.05f, 1f - (1f - age) * (1f - age));
+            countdownBurst.transform.localScale = new Vector3(size, size, 1f);
+            countdownBurst.transform.localRotation = Quaternion.Euler(0f, 0f, age * 7f);
+            SetAlpha(countdownBurst, countT < 0.12f ? 0f : (1f - age) * (1f - leave));
+        }
+
+        /// <summary>Показує знак відліку: 0 — «БІЙ!», 1–3 — цифри.</summary>
+        private void ShowCount(int index, float life)
+        {
+            if (countdownImage == null || countdownSprites == null || index >= countdownSprites.Length || countdownSprites[index] == null)
+            {
+                HideCountdown();
+                return;
+            }
+            countdownImage.sprite = countdownSprites[index];
+            countdownImage.SetNativeSize();
+            SetAlpha(countdownImage, 0f);
+            countdownImage.gameObject.SetActive(true);
+            if (countdownBurst != null)
+            {
+                SetAlpha(countdownBurst, 0f);
+                countdownBurst.gameObject.SetActive(true);
+            }
+            countLife = life;
+            countFrom = index == 0 ? 1.2f : 2.1f;     // широкий напис не має вилазити за екран
+            countT = 0f;
+        }
+
+        private void HideCountdown()
+        {
+            countT = -1f;
+            if (countdownImage != null) countdownImage.gameObject.SetActive(false);
+            if (countdownBurst != null) countdownBurst.gameObject.SetActive(false);
         }
 
         /// <summary>Банер "x2 ЕНЕРГІЯ": з'являється з відскоком і зникає за ~3 с.</summary>
@@ -387,7 +418,7 @@ namespace ArcaneTowers
 
             if (deployInput != null) deployInput.Deselect();
             if (lastMinuteBanner != null) lastMinuteBanner.SetActive(false);
-            if (countdownText != null) countdownText.gameObject.SetActive(false);
+            HideCountdown();
 
             string title, subtitle;
             Color color;
@@ -506,7 +537,7 @@ namespace ArcaneTowers
             else if (kb.escapeKey.wasPressedThisFrame) deployInput.Deselect();
         }
 
-        private static void SetAlpha(Text t, float a)
+        private static void SetAlpha(Graphic t, float a)
         {
             Color c = t.color;
             c.a = a;
