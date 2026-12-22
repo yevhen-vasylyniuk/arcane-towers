@@ -22,7 +22,8 @@ MonoBehaviour:
   muzzleFraction: 0.8
   spritePlayer: {fileID: 21300000, guid: 092336a2bbd5e4a0798b3f7575a5c727, type: 3}
   spriteEnemy: {fileID: 21300000, guid: 3ebc95a2fd7b545f080f98ba6a064604, type: 3}
-  spriteRuins: {fileID: 21300000, guid: f188b14d9f2ff4bb78c8af08ee424708, type: 3}
+  spriteRuins: {fileID: 21300000, guid: 7cee4c279bddc4374a818edb4c4919ba, type: 3}
+  spriteRuinsEnemy: {fileID: 21300000, guid: 91f55ca9766c541719888b59af2f0e19, type: 3}
   projectilePlayer: {fileID: 21300000, guid: c49fb82c4386545908e0688671d11afc, type: 3}
   projectileEnemy: {fileID: 21300000, guid: 5dd6c0c8d9f9746f99032da1513a2bf1, type: 3}
   projectileSpeed: 9

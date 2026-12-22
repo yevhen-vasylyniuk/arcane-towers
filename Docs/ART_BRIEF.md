@@ -40,7 +40,7 @@ Pixel coordinates (origin top-left, x right, y down). Please respect them as clo
 ### Buildings — `Assets/Art/Buildings/` (transparent, 3/4 top-down, base at the bottom of the image)
 - `tower_blue.png`, `tower_red.png` — arcane defense tower with a glowing crystal on top (~420×560).
 - `fortress_blue.png`, `fortress_red.png` — the main fortress, clearly bigger and more important than a tower (~640×640).
-- `tower_ruins.png`, `fortress_ruins.png` — destroyed versions (neutral grey rubble with broken crystal), same footprint.
+- `tower_ruins_<blue|red>.png`, `fortress_ruins_<blue|red>.png` — destroyed versions, same canvas and footprint (made by `Tools/art/make_fx.py` from the intact sprites).
 
 ### Units — `Assets/Art/Units/` (transparent, ~512×512, full body, feet near the bottom edge, one character per image)
 Blue (player) units walk **up the screen**, so draw them **seen from behind (3/4 back view)**.

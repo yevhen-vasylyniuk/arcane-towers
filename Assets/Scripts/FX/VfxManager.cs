@@ -27,11 +27,18 @@ namespace ArcaneTowers
 
         [SerializeField] private Sprite particleDot;       // дрібні частинки (див. MicroParticles)
         [SerializeField] private Sprite particleShard;
+        [SerializeField] private Sprite particleFlame;
+        [SerializeField] private Sprite particlePlus;
+        [SerializeField] private Sprite particleIce;
+        [SerializeField] private Sprite scorch;            // випалений слід метеора
+        [SerializeField] private Sprite scorchHot;         // розжарені тріщини на ньому
 
         private void Awake()
         {
             Instance = this;
-            gameObject.AddComponent<MicroParticles>().Setup(softGlow, particleDot, particleShard, smoke);
+            MicroParticles particles = gameObject.AddComponent<MicroParticles>();
+            particles.Setup(softGlow, particleDot, particleShard, smoke);
+            particles.SetupExtra(particleFlame, particlePlus, particleIce);
         }
 
         private void OnDestroy()
@@ -51,6 +58,34 @@ namespace ArcaneTowers
             if (Instance == null) return;
             VfxInstance inst = Instance.Play(id, position, size, null, duration, null);
             if (inst != null) inst.SetOrigin(from);
+        }
+
+        /// <summary>Випалений слід на землі; на воді його немає, біля берега він менший.</summary>
+        public static void SpawnScorch(Vector2 position, float size)
+        {
+            if (Instance == null) return;
+            ArenaLayout arena = ArenaLayout.Instance;
+            if (arena != null)
+            {
+                if (arena.IsInRiverOffBridge(position))
+                {
+                    // Метеор упав у воду: замість сліду пара й бризки.
+                    Color steam = new Color(0.85f, 0.97f, 1f);
+                    MicroParticles.DustRing(position, size * 0.5f, 12, 0.6f, steam);
+                    MicroParticles.Sparks(position, Vector2.up, steam, 14, 4f);
+                    return;
+                }
+                float shore = Mathf.Abs(position.y - arena.RiverY) - arena.RiverHalfWidth;
+                if (shore > 0f) size = Mathf.Min(size, shore * 2f + 0.7f);
+            }
+            Spawn(VfxId.Scorch, position, size);
+            Spawn(VfxId.ScorchHot, position, size, new Color(1f, 0.5f, 0.14f));
+        }
+
+        /// <summary>Обвал будівлі на шматки (викликати до заміни її спрайта на руїни).</summary>
+        public static void SpawnCollapse(SpriteRenderer body, float footY, bool blasts)
+        {
+            if (Instance != null) BuildingCollapse.Spawn(body, footY, Instance.transform, blasts);
         }
 
         /// <summary>Короткий спалах кристала (наприклад, при вилупленні Фенікса).</summary>
@@ -125,6 +160,8 @@ namespace ArcaneTowers
                 case VfxId.IceBlock: return iceBlock;
                 case VfxId.Meteor: return meteor;
                 case VfxId.HitFlash: return softGlow;
+                case VfxId.Scorch: return scorch;
+                case VfxId.ScorchHot: return scorchHot;
                 default: return null;
             }
         }
@@ -144,6 +181,8 @@ namespace ArcaneTowers
                 case VfxId.IceBlock: return 3f;
                 case VfxId.Meteor: return 0.6f;
                 case VfxId.HitFlash: return 0.2f;
+                case VfxId.Scorch: return 8f;
+                case VfxId.ScorchHot: return 3.2f;
                 default: return 0.5f;
             }
         }

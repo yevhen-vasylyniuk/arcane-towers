@@ -22,6 +22,10 @@ namespace ArcaneTowers
         private int baseOrder;
         private bool hasOrigin;
         private Vector3 origin;
+        private float size;
+        private float emitTimer;
+        private int orderLift;               // крига літуна малюється разом із літунами
+        private const float ShakeTime = 0.35f;       // крига тремтить перед тим, як розколотися
 
         /// <summary>Точка старту для польоту по дузі (метеор); без неї метеор падає згори.</summary>
         public void SetOrigin(Vector2 from)
@@ -39,16 +43,28 @@ namespace ArcaneTowers
             this.tint = tint;
             this.duration = Mathf.Max(0.02f, duration);
             this.follow = follow;
+            this.size = size;
             hadFollow = follow != null;
             basePosition = transform.position;
             if (follow != null) followOffset = basePosition - follow.position;
 
             float w = sr.sprite.bounds.size.x;
             baseScale = w > 0.0001f ? size / w : 1f;
-            startRotation = (id == VfxId.Explosion || id == VfxId.Spark || id == VfxId.Slash) ? Random.Range(0f, 360f) : 0f;
+            startRotation = (id == VfxId.Explosion || id == VfxId.Spark || id == VfxId.Slash || id == VfxId.Scorch) ? Random.Range(0f, 360f) : 0f;
             baseOrder = 6000 + Mathf.RoundToInt(-basePosition.y * 100f);
             // Коло появи лежить на землі під юнітом (під його тінню), а не над ним.
             if (id == VfxId.SpawnCircle) baseOrder = Mathf.RoundToInt(-basePosition.y * 100f) - 5;
+            // Кола заклять і випалений слід лежать на землі, під усіма юнітами й вежами.
+            if (id == VfxId.Scorch) baseOrder = -1450;
+            else if (id == VfxId.ScorchHot) baseOrder = -1449;
+            else if (id == VfxId.FreezeCircle) baseOrder = -1440;
+            else if (id == VfxId.HealCircle) baseOrder = -1430;
+            if (id == VfxId.IceBlock && follow != null)
+            {
+                Health frozen = follow.GetComponent<Health>();
+                if (frozen != null && frozen.Kind == TargetKind.Air) orderLift = 3000;
+                baseOrder = IceOrder();
+            }
             sr.sortingOrder = baseOrder;
             Apply(0f);
         }
@@ -61,9 +77,11 @@ namespace ArcaneTowers
             if (follow != null)
             {
                 basePosition = follow.position + followOffset;
+                if (id == VfxId.IceBlock) sr.sortingOrder = IceOrder();
             }
             else if (hadFollow)
             {
+                if (id == VfxId.IceBlock) Shatter();
                 Destroy(gameObject);
                 return;
             }
@@ -71,10 +89,62 @@ namespace ArcaneTowers
             float t = elapsed / duration;
             if (t >= 1f)
             {
+                if (id == VfxId.IceBlock) Shatter();
                 Destroy(gameObject);
                 return;
             }
             Apply(t);
+            Emit(t);
+        }
+
+        /// <summary>Крига — одразу перед своїм юнітом, але за тими, хто стоїть ближче до гравця.</summary>
+        private int IceOrder()
+        {
+            return Mathf.RoundToInt(-follow.position.y * 100f) + orderLift + 2;
+        }
+
+        /// <summary>Крига розлітається на уламки.</summary>
+        private void Shatter()
+        {
+            Vector2 foot = (Vector2)basePosition + Vector2.down * (size * 0.35f);
+            MicroParticles.IceShards(foot, size * 0.35f, Mathf.Clamp(Mathf.RoundToInt(size * 7f), 8, 18), 0.8f + size * 0.15f);
+            MicroParticles.Dust(foot, size * 0.6f, 4, Vector2.zero, 0.4f, 0, FrostColor);
+            MicroParticles.Flash(basePosition, size * 1.3f, new Color(0.7f, 0.93f, 1f), 0.14f);
+        }
+
+        private static readonly Color FrostColor = new Color(0.78f, 0.94f, 1f);
+
+        /// <summary>Частинки, які ефект випускає, поки триває.</summary>
+        private void Emit(float t)
+        {
+            if (id != VfxId.HealCircle && id != VfxId.Meteor && id != VfxId.FreezeCircle && id != VfxId.ScorchHot) return;
+            emitTimer -= Time.deltaTime;
+            if (emitTimer > 0f) return;
+            switch (id)
+            {
+                case VfxId.HealCircle:
+                    emitTimer = 0.07f;
+                    if (t < 0.9f) MicroParticles.Embers(basePosition, size * 0.42f, new Color(0.4f, 1f, 0.5f), 1);
+                    break;
+                case VfxId.Meteor:
+                    emitTimer = 0.025f;
+                    MicroParticles.Embers(transform.position, size * 0.16f, new Color(1f, 0.55f, 0.15f), 2);
+                    MicroParticles.Plume(transform.position, size * 0.42f, 0.3f, 0.5f, 8990);
+                    break;
+                case VfxId.FreezeCircle:
+                    emitTimer = 0.12f;
+                    if (t < 0.7f) MicroParticles.Dust((Vector2)basePosition + Random.insideUnitCircle * size * 0.4f, size * 0.24f, 1, Vector2.zero, 0.3f, 0, FrostColor);
+                    break;
+                case VfxId.ScorchHot:
+                    emitTimer = 0.16f;
+                    if (t < 0.75f)
+                    {
+                        Vector2 at = (Vector2)basePosition + Random.insideUnitCircle * size * 0.26f;
+                        MicroParticles.Plume(at, size * 0.16f, 0.4f, 0.32f * (1f - t), 0);
+                        MicroParticles.Embers(at, 0.1f, new Color(1f, 0.55f, 0.15f), 1);
+                    }
+                    break;
+            }
         }
 
         /// <summary>Виставляє масштаб/прозорість/позицію/обертання для моменту t у [0,1].</summary>
@@ -112,19 +182,27 @@ namespace ArcaneTowers
                     alpha = 0.9f * (1f - t * t);
                     break;
                 case VfxId.HealCircle:
-                    scale = 1f + 0.04f * Mathf.Sin(elapsed * 6f);
-                    alpha = Mathf.Min(Mathf.Clamp01(t / 0.05f), Mathf.Clamp01((1f - t) / 0.2f)) * 0.85f;
-                    rot += elapsed * 25f;
+                    scale = Mathf.Lerp(0.55f, 1f, EaseOut(Mathf.Clamp01(elapsed / 0.3f)));
+                    alpha = Mathf.Min(Mathf.Clamp01(elapsed / 0.25f), Mathf.Clamp01((1f - t) / 0.15f)) * (0.62f + 0.1f * Mathf.Sin(elapsed * 5f));
+                    rot += elapsed * 9f;
                     break;
                 case VfxId.FreezeCircle:
-                    scale = Mathf.Lerp(0.3f, 1f, EaseOut(Mathf.Clamp01(t / 0.4f)));
-                    alpha = t < 0.5f ? 1f : 1f - (t - 0.5f) / 0.5f;
+                    scale = Mathf.Lerp(0.25f, 1f, EaseOut(Mathf.Clamp01(elapsed / 0.22f)));
+                    alpha = Mathf.Clamp01((1f - t) / 0.3f);        // іній тримається, поки діє холод
+                    break;
+                case VfxId.Scorch:
+                    alpha = Mathf.Clamp01(elapsed / 0.08f) * Mathf.Clamp01((1f - t) / 0.45f);
+                    break;
+                case VfxId.ScorchHot:
+                    alpha = (1f - t) * (1f - t) * (0.88f + 0.12f * Mathf.Sin(elapsed * 13f));
                     break;
                 case VfxId.IceBlock:
                     float popIn = Mathf.Clamp01(elapsed / 0.15f);
-                    float fade = Mathf.Clamp01((duration - elapsed) / 0.25f);
-                    scale = Mathf.Lerp(0.6f, 1f, EaseOut(popIn));
-                    alpha = 0.85f * fade;
+                    float left = duration - elapsed;
+                    scale = Mathf.Lerp(0.4f, 1f, EaseOut(popIn));
+                    pos.y -= size * 0.4f * (1f - scale);             // кристали ростуть від землі
+                    if (left < ShakeTime) pos.x += Mathf.Sin(elapsed * 85f) * 0.035f * (1f - left / ShakeTime);
+                    alpha = 0.94f;
                     break;
                 case VfxId.Meteor:
                     if (hasOrigin)

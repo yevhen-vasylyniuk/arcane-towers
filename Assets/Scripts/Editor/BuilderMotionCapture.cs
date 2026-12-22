@@ -8,6 +8,7 @@ namespace ArcaneTowers.EditorTools
     /// <summary>
     /// Перевірка руху: запускає арену, виставляє невелику сутичку й зберігає кадри бою підряд
     /// (рівно 20 на секунду ігрового часу, хоч би як повільно малював редактор).
+    /// З ключем командного рядка -motionEffects замість сутички показує закляття й обвал веж.
     /// </summary>
     [InitializeOnLoad]
     public static class BuilderMotionCapture
@@ -17,7 +18,7 @@ namespace ArcaneTowers.EditorTools
         private const string OutDir = "Logs/Motion";
         private const int Fps = 20;
         private const int FrameCount = 160;
-        private const double Watchdog = 240.0;
+        private const double Watchdog = 90.0;
 
         private static int shot = -1;
         private static int lastFrame = -1;
@@ -59,14 +60,17 @@ namespace ArcaneTowers.EditorTools
             AudioListener.volume = 0f;
 
             GameManager gm = GameManager.Instance;
-            if (gm == null || gm.State != MatchState.Playing) return;
+            if (gm == null) return;
+            // Після початку зйомки стан не важливий: обвал фортеці завершує бій, а його теж треба показати.
+            if (shot < 0 && gm.State != MatchState.Playing) return;
             if (shot < 0)
             {
                 Time.captureFramerate = Fps;
-                SpawnFight();
+                if (Effects) SpawnEffects(); else SpawnFight();
                 shot = 0;
                 return;
             }
+            if (Effects) EffectsStep(shot);
             Save(shot++);
             if (shot >= FrameCount) Finish("[Motion] MOTION OK, кадрів: " + shot, 0);
         }
@@ -92,6 +96,54 @@ namespace ArcaneTowers.EditorTools
             Spawn("imp", 3, -1.8f, -5.4f, Team.Player);
         }
 
+        private static bool Effects => System.Array.IndexOf(System.Environment.GetCommandLineArgs(), "-motionEffects") >= 0;
+
+        private static void SpawnEffects()
+        {
+            Spawn("golem", 1, -1.2f, -4.4f, Team.Player);
+            Spawn("knight", 1, 0.2f, -4.2f, Team.Player);
+            Spawn("golem", 1, 0.4f, -2.2f, Team.Enemy);
+            Spawn("knight", 1, -0.9f, -2.3f, Team.Enemy);
+            Spawn("archer", 1, 1.4f, -1.9f, Team.Enemy);
+        }
+
+        /// <summary>Розклад показу: лікування, метеор, мороз; ліва вежа поступово втрачає HP і падає, потім фортеця.</summary>
+        private static void EffectsStep(int i)
+        {
+            ArenaLayout arena = ArenaLayout.Instance;
+            Tower tower = null;
+            foreach (Tower t in arena.GetBuildings(Team.Player))
+                if (!t.IsFortress && t.Lane == Lane.Left) tower = t;
+            Tower fortress = arena.GetFortress(Team.Player);
+            if (i == 22) Cast("heal", -0.6f, -4.0f, Team.Player);
+            if (i == 40) Cast("freeze", 0.3f, -2.1f, Team.Player);
+            if (i == 62) Cast("meteor", 1.6f, -3.6f, Team.Enemy);
+            if (i == 4) SetHp(tower, 0.6f);
+            if (i == 24) SetHp(tower, 0.35f);
+            if (i == 48) SetHp(tower, 0.15f);
+            if (i == 84) tower.Health.TakeDamage(9999f);
+            if (i == 50) SetHp(fortress, 0.38f);
+            if (i == 90) SetHp(fortress, 0.15f);
+            if (i == 122) fortress.Health.TakeDamage(9999f);
+        }
+
+        private static void SetHp(Tower t, float part)
+        {
+            t.Health.SetCurrent(t.Health.Max * part);
+        }
+
+        private static void Cast(string id, float x, float y, Team team)
+        {
+            foreach (string guid in AssetDatabase.FindAssets("t:CardData"))
+            {
+                CardData card = AssetDatabase.LoadAssetAtPath<CardData>(AssetDatabase.GUIDToAssetPath(guid));
+                if (card == null || !string.Equals(card.name, id, System.StringComparison.OrdinalIgnoreCase)) continue;
+                SpellCaster.Instance.Cast(card, new Vector2(x, y), team);
+                return;
+            }
+            Debug.LogWarning("[Motion] немає закляття " + id);
+        }
+
         private static void Spawn(string id, int count, float x, float y, Team team)
         {
             foreach (string guid in AssetDatabase.FindAssets("t:UnitData"))
@@ -115,7 +167,7 @@ namespace ArcaneTowers.EditorTools
             cam.Render();
             RenderTexture prev = RenderTexture.active;
             RenderTexture.active = rt;
-            // лише середина арени, де йде сутичка
+            // нижня половина арени: там сутичка й вежі гравця
             Texture2D tex = new Texture2D(1080, 960, TextureFormat.RGB24, false);
             tex.ReadPixels(new Rect(0, 300, 1080, 960), 0, 0);
             tex.Apply();

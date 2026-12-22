@@ -37,7 +37,7 @@ namespace ArcaneTowers
     }
 
     /// <summary>Ідентифікатори візуальних ефектів.</summary>
-    public enum VfxId { Explosion, Smoke, Spark, Slash, SpawnCircle, HealCircle, FreezeCircle, IceBlock, Meteor, HitFlash }
+    public enum VfxId { Explosion, Smoke, Spark, Slash, SpawnCircle, HealCircle, FreezeCircle, IceBlock, Meteor, HitFlash, Scorch, ScorchHot }
 
     /// <summary>Допоміжні методи розширення для перерахувань.</summary>
     public static class GameEnumsExt

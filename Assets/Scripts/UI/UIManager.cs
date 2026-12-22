@@ -382,7 +382,8 @@ namespace ArcaneTowers
         {
             if (resultShown || MatchSettings.IsTutorial) return;
             resultShown = true;
-            resultT = 0f;
+            // Впала фортеця: спершу даємо побачити обвал, потім показуємо результат.
+            resultT = FortressFell() ? -CollapseDelay / ResultFade : 0f;
 
             if (deployInput != null) deployInput.Deselect();
             if (lastMinuteBanner != null) lastMinuteBanner.SetActive(false);
@@ -410,9 +411,21 @@ namespace ArcaneTowers
                 resultGroup = resultPanel.GetComponent<CanvasGroup>();
                 if (resultGroup == null) resultGroup = resultPanel.AddComponent<CanvasGroup>();
                 resultGroup.alpha = 0f;
+                resultGroup.interactable = resultGroup.blocksRaycasts = false;   // невидимі кнопки не натискаються
                 resultPanel.transform.localScale = Vector3.one * 0.8f;
                 resultPanel.SetActive(true);
             }
+        }
+
+        private const float CollapseDelay = 1.2f;   // скільки секунд видно обвал фортеці до панелі результату
+        private const float ResultFade = 0.4f;
+
+        private static bool FortressFell()
+        {
+            ArenaLayout arena = ArenaLayout.Instance;
+            if (arena == null) return false;
+            Tower a = arena.GetFortress(Team.Player), b = arena.GetFortress(Team.Enemy);
+            return (a != null && a.IsDestroyed) || (b != null && b.IsDestroyed);
         }
 
         /// <summary>Підсвічує зароблені зірки гравця (0–3) на панелі результату.</summary>
@@ -465,7 +478,9 @@ namespace ArcaneTowers
         private void UpdateResult(float dt)
         {
             if (!resultShown || resultGroup == null || resultT >= 1f) return;
-            resultT = Mathf.Min(1f, resultT + dt / 0.4f);
+            resultT = Mathf.Min(1f, resultT + dt / ResultFade);
+            if (resultT < 0f) return;
+            resultGroup.interactable = resultGroup.blocksRaycasts = true;
             float e = 1f - (1f - resultT) * (1f - resultT);
             resultGroup.alpha = e;
             resultPanel.transform.localScale = Vector3.one * Mathf.Lerp(0.8f, 1f, e);

@@ -16,7 +16,7 @@ namespace ArcaneTowers.EditorTools
         // арена
         public static Sprite ArenaBg, MenuBg, Logo;
         // споруди
-        public static Sprite TowerBlue, TowerRed, FortressBlue, FortressRed, TowerRuins, FortressRuins;
+        public static Sprite TowerBlue, TowerRed, FortressBlue, FortressRed, TowerRuinsBlue, TowerRuinsRed, FortressRuinsBlue, FortressRuinsRed;
         // будівлі-картки (катапульта, сторожова вежа): спрайти, кадри атаки, уламки
         public static Sprite BuildingRubble;
         public static readonly Dictionary<string, Sprite> BuildingSprites = new Dictionary<string, Sprite>();
@@ -30,6 +30,7 @@ namespace ArcaneTowers.EditorTools
         public static Sprite IconPencil, StarOn, StarOff, IconLock, StatCards, StatWins, StatStars, StatStreak;
         // FX
         public static Sprite Arrow, Boulder, Fireball, OrbBlue, OrbRed, Meteor, Explosion, HealCircle, FreezeCircle, IceBlock, Slash, SpawnCircle, Smoke, Spark;
+        public static Sprite Flame, Plus, IceShard, Rock, Scorch, ScorchHot;   // необов'язкові: без файлу береться простіша частинка
         public static Sprite EnergyDrop, EnergySplash, CrystalFlash;
         // «жива» арена (необов'язкові: немає файлу — шар просто не створюється)
         public static Sprite RiverMask, WaterFlowA, WaterFlowB, CloudShadow, ButterflyBlue, ButterflyYellow;
@@ -76,8 +77,10 @@ namespace ArcaneTowers.EditorTools
             TowerRed = BuilderCore.Slot(A + "Buildings/tower_red.png", "tower_red", () => PlaceholderArt.Tower(false));
             FortressBlue = BuilderCore.Slot(A + "Buildings/fortress_blue.png", "fortress_blue", () => PlaceholderArt.Fortress(true));
             FortressRed = BuilderCore.Slot(A + "Buildings/fortress_red.png", "fortress_red", () => PlaceholderArt.Fortress(false));
-            TowerRuins = BuilderCore.Slot(A + "Buildings/tower_ruins.png", "tower_ruins", () => PlaceholderArt.Ruins(false));
-            FortressRuins = BuilderCore.Slot(A + "Buildings/fortress_ruins.png", "fortress_ruins", () => PlaceholderArt.Ruins(true));
+            TowerRuinsBlue = BuilderCore.Slot(A + "Buildings/tower_ruins_blue.png", "tower_ruins_blue", () => PlaceholderArt.Ruins(false));
+            TowerRuinsRed = BuilderCore.Slot(A + "Buildings/tower_ruins_red.png", "tower_ruins_red", () => PlaceholderArt.Ruins(false));
+            FortressRuinsBlue = BuilderCore.Slot(A + "Buildings/fortress_ruins_blue.png", "fortress_ruins_blue", () => PlaceholderArt.Ruins(true));
+            FortressRuinsRed = BuilderCore.Slot(A + "Buildings/fortress_ruins_red.png", "fortress_ruins_red", () => PlaceholderArt.Ruins(true));
             PhoenixEggBlue = BuilderCore.Slot(A + "Units/phoenix_egg_blue.png", "phoenix_egg_blue", () => PlaceholderArt.PhoenixEgg(true));
             PhoenixEggRed = BuilderCore.Slot(A + "Units/phoenix_egg_red.png", "phoenix_egg_red", () => PlaceholderArt.PhoenixEgg(false));
 
@@ -123,6 +126,8 @@ namespace ArcaneTowers.EditorTools
             FreezeCircle = Fx("fx_freeze_circle"); IceBlock = Fx("fx_ice_block"); Slash = Fx("fx_slash");
             SpawnCircle = Fx("fx_spawn_circle"); Smoke = Fx("fx_smoke"); Spark = Fx("fx_spark");
             EnergyDrop = Fx("fx_energy_drop"); EnergySplash = Fx("fx_energy_splash"); CrystalFlash = Fx("fx_crystal_flash");
+            Flame = OptionalFx("fx_flame"); Plus = OptionalFx("fx_plus"); IceShard = OptionalFx("fx_ice_shard");
+            Rock = OptionalFx("fx_rock"); Scorch = OptionalFx("fx_scorch"); ScorchHot = OptionalFx("fx_scorch_hot");
             TrailMaterial = LoadTrailMaterial(ph + "Helpers/helper_trail.mat");
 
             // юніти
@@ -136,6 +141,8 @@ namespace ArcaneTowers.EditorTools
                 {
                     UnitFrames[u + "_" + team + "_walk"] = LoadFrames("Units/Anim/", u + "_" + team + "_walk", MaxFrames);
                     UnitFrames[u + "_" + team + "_attack"] = LoadFrames("Units/Anim/", u + "_" + team + "_attack", MaxFrames);
+                    UnitFrames[u + "_" + team + "_idle"] = LoadFrames("Units/Anim/", u + "_" + team + "_idle", MaxFrames);
+                    UnitFrames[u + "_" + team + "_back_idle"] = LoadFrames("Units/Anim/", u + "_" + team + "_back_idle", MaxFrames);
                     // вигляд зі спини — необов'язковий, заглушки для нього немає
                     string backPath = A + "Units/" + u + "_" + team + "_back.png";
                     UnitSprites[u + "_" + team + "_back"] = System.IO.File.Exists(backPath) ? BuilderCore.LoadSprite(backPath) : null;
@@ -168,6 +175,12 @@ namespace ArcaneTowers.EditorTools
             mat = new Material(shader);
             UnityEditor.AssetDatabase.CreateAsset(mat, path);
             return mat;
+        }
+
+        private static Sprite OptionalFx(string name)
+        {
+            string path = A + "FX/" + name + ".png";
+            return System.IO.File.Exists(path) ? BuilderCore.LoadSprite(path) : null;
         }
 
         private static Sprite Fx(string name)

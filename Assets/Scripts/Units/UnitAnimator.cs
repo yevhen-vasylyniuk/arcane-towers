@@ -19,6 +19,7 @@ namespace ArcaneTowers
         private const float StrideFactor = 0.6f;     // довжина кроку (за один цикл ходьби) у частках висоти спрайта
         private const float DetailedStride = 0.9f;   // те саме для докладної анімації (крок у кадрах ширший)
         private const int DetailedFrames = 8;        // від стількох кадрів ходьби рух цілком намальовано
+        private const float IdleSweep = 1.6f;        // за скільки секунд кадри спокою проходять в один бік
         private const float FlapHz = 1.5f;           // помахів крил за секунду
         private const float MinCycleHz = 0.55f;       // межі швидкості циклу ходьби, циклів/с
         private const float MaxCycleHz = 2.4f;
@@ -36,6 +37,9 @@ namespace ArcaneTowers
         private Sprite idleBackSprite;
         private Sprite[] walkBackFrames;
         private Sprite[] attackBackFrames;
+        private Sprite[] idleFrames;
+        private Sprite[] idleBackFrames;
+        private float idleTime;           // скільки юніт уже стоїть (0 — перший кадр спокою, продовження атаки)
         private bool detailed;            // кадрів багато: процедурні підстрибування лише ледь допомагають
         private float proc = 1f;          // сила процедурної пози (1 — без кадрів, менше — з докладними кадрами)
         private bool alwaysFlap;          // літун із докладними кадрами махає крилами й тоді, коли висить на місці
@@ -86,6 +90,9 @@ namespace ArcaneTowers
             if (walkBackFrames == null || walkBackFrames.Length < 2) walkBackFrames = walkFrames;
             attackBackFrames = data.GetAttackBackFrames(owner.Team);
             if (attackBackFrames == null || attackBackFrames.Length < 2) attackBackFrames = attackFrames;
+            idleFrames = data.GetIdleFrames(owner.Team, false);
+            idleBackFrames = data.GetIdleFrames(owner.Team, true);
+            if (idleBackFrames == null || idleBackFrames.Length < 2) idleBackFrames = idleFrames;
             // Гравець бачить свої юніти знизу: на старті вони йдуть угору, спиною до нього.
             facingAway = owner.Team == Team.Player;
 
@@ -343,7 +350,10 @@ namespace ArcaneTowers
             if (frozen) return;
             Sprite[] attackFrames = facingAway ? attackBackFrames : this.attackFrames;
             Sprite[] walkFrames = facingAway ? walkBackFrames : this.walkFrames;
+            Sprite[] idleFrames = facingAway ? idleBackFrames : this.idleFrames;
             Sprite idleSprite = facingAway ? idleBackSprite : this.idleSprite;
+            bool resting = attackTimer < 0f && walkBlend <= 0.5f;
+            idleTime = resting ? idleTime + Time.deltaTime : 0f;
             if (attackTimer >= 0f && attackFrames != null && attackFrames.Length >= 2)
             {
                 int n = attackFrames.Length;
@@ -359,6 +369,12 @@ namespace ArcaneTowers
             {
                 int n = walkFrames.Length;
                 body.sprite = walkFrames[(int)(walkCycle * n) % n];
+            }
+            else if (idleFrames != null && idleFrames.Length >= 2)
+            {
+                // Туди й назад, з уповільненням на краях: рух не має стику.
+                float p = 0.5f - 0.5f * Mathf.Cos(idleTime / IdleSweep * Mathf.PI);
+                body.sprite = idleFrames[Mathf.Min(idleFrames.Length - 1, (int)(p * idleFrames.Length))];
             }
             else if (idleSprite != null)
             {

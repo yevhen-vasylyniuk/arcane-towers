@@ -42,6 +42,7 @@ namespace ArcaneTowers
         private HitFlash hitFlash;
         private Color glowColor;
         private bool frozenTintOn;
+        private BuildingDamageFx damageFx;
 
         /// <summary>Подія: вежу знищено.</summary>
         public event Action<Tower> Destroyed;
@@ -74,6 +75,8 @@ namespace ArcaneTowers
 
                 hitFlash = gameObject.AddComponent<HitFlash>();
                 hitFlash.Init(body);
+                damageFx = gameObject.AddComponent<BuildingDamageFx>();
+                damageFx.Setup(health, body, data.visualHeight, isFortress);
             }
 
             // Дуло стоїть на кристалі нагорі спрайта: висота береться з даних будівлі.
@@ -258,10 +261,12 @@ namespace ArcaneTowers
             if (body != null)
             {
                 body.color = Color.white;
-                if (data.spriteRuins != null)
+                VfxManager.SpawnCollapse(body, transform.position.y, true);
+                Sprite ruins = team == Team.Player || data.spriteRuinsEnemy == null ? data.spriteRuins : data.spriteRuinsEnemy;
+                if (ruins != null)
                 {
-                    body.sprite = data.spriteRuins;
-                    float ruinsHeight = data.spriteRuins.bounds.size.y * bodyScale;
+                    body.sprite = ruins;
+                    float ruinsHeight = ruins.bounds.size.y * bodyScale;
                     if (body.transform != transform)
                     {
                         body.transform.localScale = new Vector3(bodyScale, bodyScale, 1f);
@@ -271,8 +276,9 @@ namespace ArcaneTowers
             }
 
             Vector2 center = (Vector2)transform.position + Vector2.up * (data.visualHeight * 0.4f);
-            VfxManager.Spawn(VfxId.Explosion, center, data.visualHeight * 1.8f);
-            VfxManager.Spawn(VfxId.Smoke, center, data.visualHeight * 1.4f);
+            if (damageFx != null) damageFx.Smoulder();
+            VfxManager.Spawn(VfxId.Explosion, center, data.visualHeight * 0.75f);
+            MicroParticles.DustRing(transform.position, data.visualHeight * 0.6f, 14, 0.6f);
             AudioManager.Play(SfxId.TowerDestroyed);
             CameraShake.Shake(0.3f, 0.5f);
 

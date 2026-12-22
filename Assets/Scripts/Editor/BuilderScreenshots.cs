@@ -372,7 +372,8 @@ namespace ArcaneTowers.EditorTools
                     }
                     break;
                 case 3:
-                    if (e > 20.1f) { Shot("arena_result"); return true; }
+                    // панель результату з'являється після обвалу фортеці
+                    if (e > 20.1f && Now() - SessionState.GetFloat(KTutWait, Now()) > 3.2f) { Shot("arena_result"); return true; }
                     break;
             }
             return false;

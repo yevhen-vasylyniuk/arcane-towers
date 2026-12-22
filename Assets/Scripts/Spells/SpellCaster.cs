@@ -132,6 +132,7 @@ namespace ArcaneTowers
             CardData c = p.card;
             VfxManager.Spawn(VfxId.Explosion, p.position, c.radius * 2f);
             VfxManager.Spawn(VfxId.Smoke, p.position, c.radius * 1.5f);
+            VfxManager.SpawnScorch(p.position, c.radius * 1.7f);
             AudioManager.Play(SfxId.Explosion);
             CameraShake.Shake(Mathf.Clamp(c.radius * 0.08f, 0.1f, 0.3f), 0.35f);
 
@@ -150,7 +151,11 @@ namespace ArcaneTowers
         private void ApplyFreeze(PendingImpact p)
         {
             CardData c = p.card;
-            VfxManager.Spawn(VfxId.FreezeCircle, p.position, c.radius * 2f);
+            VfxManager.Spawn(VfxId.FreezeCircle, p.position, c.radius * 2.1f, null, c.duration);
+            Color frost = new Color(0.75f, 0.94f, 1f);
+            MicroParticles.Flash(p.position, c.radius * 3f, frost, 0.22f);
+            MicroParticles.DustRing(p.position, c.radius * 0.8f, 14, 0.5f, frost);
+            MicroParticles.IceShards(p.position, c.radius * 0.4f, 14, 1.2f);
             AudioManager.Play(SfxId.Freeze);
 
             Health source = SourceFor(p.caster);
@@ -164,8 +169,9 @@ namespace ArcaneTowers
                 h.TakeDamage(dmg, source);
                 if (h.IsDead) continue;
 
-                float lift = h.Kind == TargetKind.Air ? 1.2f : 0.5f;
-                float size = Mathf.Max(0.9f, h.Radius * 2.2f);
+                // Кристали стоять біля ніг (у літуна — на висоті польоту) й огортають тіло з боків.
+                float size = Mathf.Max(1.15f, h.Radius * 3.4f);
+                float lift = size * 0.36f + (h.Kind == TargetKind.Air ? 0.75f : 0f);
                 VfxManager.Spawn(VfxId.IceBlock, h.Position + Vector2.up * lift, size, null, c.duration, h.transform);
             }
         }
@@ -192,6 +198,7 @@ namespace ArcaneTowers
             {
                 Health h = buffer[i];
                 if (h == null || h.IsDead || h.Team != z.caster || h.Kind == TargetKind.Building) continue;
+                if (h.Normalized < 1f) MicroParticles.Pluses(h.Position + Vector2.up * 0.4f, Mathf.Max(0.3f, h.Radius), 2);
                 h.Heal(z.card.amount);
             }
         }

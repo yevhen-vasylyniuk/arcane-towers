@@ -172,7 +172,8 @@ namespace ArcaneTowers.EditorTools
         {
             b.spritePlayer = fortress ? BuilderArt.FortressBlue : BuilderArt.TowerBlue;
             b.spriteEnemy = fortress ? BuilderArt.FortressRed : BuilderArt.TowerRed;
-            b.spriteRuins = fortress ? BuilderArt.FortressRuins : BuilderArt.TowerRuins;
+            b.spriteRuins = fortress ? BuilderArt.FortressRuinsBlue : BuilderArt.TowerRuinsBlue;
+            b.spriteRuinsEnemy = fortress ? BuilderArt.FortressRuinsRed : BuilderArt.TowerRuinsRed;
             b.projectilePlayer = BuilderArt.OrbBlue;
             b.projectileEnemy = BuilderArt.OrbRed;
         }
@@ -193,6 +194,10 @@ namespace ArcaneTowers.EditorTools
             u.walkFramesEnemy = BuilderArt.UnitFrames[id + "_red_walk"];
             u.attackFramesPlayer = BuilderArt.UnitFrames[id + "_blue_attack"];
             u.attackFramesEnemy = BuilderArt.UnitFrames[id + "_red_attack"];
+            u.idleFramesPlayer = BuilderArt.UnitFrames[id + "_blue_idle"];
+            u.idleFramesEnemy = BuilderArt.UnitFrames[id + "_red_idle"];
+            u.idleBackFramesPlayer = BuilderArt.UnitFrames[id + "_blue_back_idle"];
+            u.idleBackFramesEnemy = BuilderArt.UnitFrames[id + "_red_back_idle"];
             u.spriteBackPlayer = BuilderArt.UnitSprites[id + "_blue_back"];
             u.spriteBackEnemy = BuilderArt.UnitSprites[id + "_red_back"];
             u.walkBackFramesPlayer = BuilderArt.UnitFrames[id + "_blue_back_walk"];

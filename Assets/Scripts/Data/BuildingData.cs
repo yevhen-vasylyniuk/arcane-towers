@@ -16,7 +16,8 @@ namespace ArcaneTowers
         public float muzzleFraction = 0.79f;   // висота кристала (дула) у частках висоти спрайта від низу
         public Sprite spritePlayer;
         public Sprite spriteEnemy;
-        public Sprite spriteRuins;
+        public Sprite spriteRuins;          // руїни гравця
+        public Sprite spriteRuinsEnemy;     // руїни ворога
         public Sprite projectilePlayer;
         public Sprite projectileEnemy;
         public float projectileSpeed = 9f;

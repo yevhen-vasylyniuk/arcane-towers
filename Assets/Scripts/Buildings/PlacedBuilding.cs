@@ -113,6 +113,7 @@ namespace ArcaneTowers
                 hitFlash = gameObject.GetComponent<HitFlash>();
                 if (hitFlash == null) hitFlash = gameObject.AddComponent<HitFlash>();
                 hitFlash.Init(body);
+                gameObject.AddComponent<BuildingDamageFx>().Setup(health, body, data.visualHeight, false);
             }
             if (visualRoot == null && body != null) visualRoot = body.transform;
 
@@ -401,6 +402,7 @@ namespace ArcaneTowers
             target = null;
             if (chargeGlow != null) chargeGlow.enabled = false;
             if (flashRenderer != null) flashRenderer.enabled = false;
+            VfxManager.SpawnCollapse(body, transform.position.y, false);
             if (visualRoot != null) visualRoot.gameObject.SetActive(false);
             if (shadow != null) shadow.enabled = false;
             if (healthBar != null) healthBar.gameObject.SetActive(false);

@@ -11,7 +11,7 @@ namespace ArcaneTowers
     /// </summary>
     public class MicroParticles : MonoBehaviour
     {
-        private const int MaxAlive = 320;      // межа, щоб великий бій не гальмував гру
+        private const int MaxAlive = 460;      // межа, щоб великий бій не гальмував гру
 
         private class P
         {
@@ -25,16 +25,18 @@ namespace ArcaneTowers
             public float alpha, fadeIn;
             public Color color;
             public int orderBias;
+            public int fixedOrder;             // 0 — порядок рахується від точки на землі
+            public float sway;                 // похитування з боку в бік (полум'я, дим)
         }
 
         private static MicroParticles instance;
 
-        private Sprite soft, dot, shard, smoke;
+        private Sprite soft, dot, shard, smoke, flame, plus, ice;
         private readonly List<P> alive = new List<P>();
         private readonly Stack<P> pool = new Stack<P>();
 
         private static readonly Color DustColor = new Color(1f, 0.97f, 0.92f);
-        private static readonly Color RockColor = new Color(0.36f, 0.33f, 0.31f);
+        private static readonly Color RockColor = new Color(0.56f, 0.53f, 0.52f);
 
         /// <summary>Викликає VfxManager: задає спрайти частинок.</summary>
         public void Setup(Sprite softGlow, Sprite dotSprite, Sprite shardSprite, Sprite smokeSprite)
@@ -46,6 +48,17 @@ namespace ArcaneTowers
             smoke = smokeSprite != null ? smokeSprite : softGlow;
         }
 
+        /// <summary>Додаткові спрайти: полум'я, плюсик лікування, уламок криги (немає — береться світна крапка).</summary>
+        public void SetupExtra(Sprite flameSprite, Sprite plusSprite, Sprite iceSprite)
+        {
+            flame = flameSprite != null ? flameSprite : soft;
+            plus = plusSprite != null ? plusSprite : soft;
+            ice = iceSprite != null ? iceSprite : soft;
+        }
+
+        /// <summary>Чи є кому малювати частинки (у симуляторі — ні).</summary>
+        public static bool Ready => instance != null;
+
         private void OnDestroy()
         {
             if (instance == this) instance = null;
@@ -54,7 +67,7 @@ namespace ArcaneTowers
         // ------------------------------------------------------------------ готові ефекти
 
         /// <summary>Хмарка пилу біля ніг; push — куди її трохи відносить.</summary>
-        public static void Dust(Vector2 ground, float size, int count, Vector2 push, float alpha = 0.32f)
+        public static void Dust(Vector2 ground, float size, int count, Vector2 push, float alpha = 0.32f, int order = 0, Color? tint = null)
         {
             if (instance == null) return;
             for (int i = 0; i < count; i++)
@@ -72,20 +85,21 @@ namespace ArcaneTowers
                 p.fadeIn = 0.15f;
                 p.rotation = Random.Range(0f, 360f);
                 p.spin = Random.Range(-40f, 40f);
-                p.color = DustColor;
+                p.color = tint ?? DustColor;
                 p.orderBias = -2;
+                p.fixedOrder = order;
             }
         }
 
         /// <summary>Кільце пилу, що розходиться від важкого удару чи падіння.</summary>
-        public static void DustRing(Vector2 ground, float radius, int count, float alpha = 0.4f)
+        public static void DustRing(Vector2 ground, float radius, int count, float alpha = 0.4f, Color? tint = null)
         {
             if (instance == null) return;
             for (int i = 0; i < count; i++)
             {
                 float a = (i + Random.value * 0.5f) * Mathf.PI * 2f / count;
                 Vector2 dir = Flat(new Vector2(Mathf.Cos(a), Mathf.Sin(a)));
-                Dust(ground + dir * (radius * 0.3f), radius * 0.6f, 1, dir * radius * 2.2f, alpha);
+                Dust(ground + dir * (radius * 0.3f), radius * 0.6f, 1, dir * radius * 2.2f, alpha, 0, tint);
             }
         }
 
@@ -114,7 +128,7 @@ namespace ArcaneTowers
         }
 
         /// <summary>Уламки каменю: підлітають, падають і раз підскакують.</summary>
-        public static void Debris(Vector2 ground, int count, float power = 1f)
+        public static void Debris(Vector2 ground, int count, float power = 1f, float fromHeight = 0f)
         {
             if (instance == null) return;
             for (int i = 0; i < count; i++)
@@ -124,12 +138,12 @@ namespace ArcaneTowers
                 float a = Random.Range(0f, Mathf.PI * 2f);
                 p.ground = ground;
                 p.vel = Flat(new Vector2(Mathf.Cos(a), Mathf.Sin(a))) * (Random.Range(0.6f, 1.9f) * power);
-                p.height = Random.Range(0.05f, 0.25f);
+                p.height = fromHeight + Random.Range(0.05f, 0.25f);
                 p.heightVel = Random.Range(1.6f, 3.4f) * Mathf.Sqrt(power);
                 p.gravity = 11f;
-                p.sizeFrom = Random.Range(0.05f, 0.11f) * Mathf.Sqrt(power);
+                p.sizeFrom = Random.Range(0.07f, 0.16f) * Mathf.Sqrt(power);
                 p.sizeTo = p.sizeFrom * 0.8f;
-                p.life = Random.Range(0.55f, 0.85f);
+                p.life = Random.Range(0.55f, 0.85f) + fromHeight * 0.2f;
                 p.alpha = 1f;
                 p.rotation = Random.Range(0f, 360f);
                 p.spin = Random.Range(-720f, 720f);
@@ -156,6 +170,94 @@ namespace ArcaneTowers
                 p.alpha = 0.95f;
                 p.fadeIn = 0.1f;
                 p.color = Color.Lerp(color, Color.white, Random.Range(0f, 0.35f));
+                p.orderBias = 6000;
+            }
+        }
+
+        /// <summary>Клуб диму над пожежею: здіймається, росте й тане. shade 0..1 — від чорного до білого.</summary>
+        public static void Plume(Vector2 pos, float size, float shade, float alpha, int order)
+        {
+            if (instance == null) return;
+            P p = instance.Take(instance.smoke);
+            if (p == null) return;
+            p.ground = pos + Random.insideUnitCircle * (size * 0.2f);
+            p.vel = new Vector2(Random.Range(0.08f, 0.3f), 0f);
+            p.heightVel = Random.Range(0.75f, 1.15f);
+            p.drag = 0.45f;
+            p.sizeFrom = size * Random.Range(0.4f, 0.6f);
+            p.sizeTo = size * Random.Range(1.5f, 2.1f);
+            p.life = Random.Range(1.2f, 1.9f);
+            p.alpha = alpha;
+            p.fadeIn = 0.18f;
+            p.rotation = Random.Range(0f, 360f);
+            p.spin = Random.Range(-35f, 35f);
+            p.color = new Color(shade, shade * 0.98f, shade * 0.97f);
+            p.fixedOrder = order;
+        }
+
+        /// <summary>Язик полум'я: витягується вгору й гасне.</summary>
+        public static void Flame(Vector2 pos, float size, int order)
+        {
+            if (instance == null) return;
+            P p = instance.Take(instance.flame);
+            if (p == null) return;
+            p.ground = pos;
+            p.heightVel = Random.Range(0.35f, 0.8f);
+            p.height = size * 0.25f;
+            p.sizeFrom = size;
+            p.sizeTo = size * 0.35f;
+            p.life = Random.Range(0.28f, 0.5f);
+            p.alpha = 0.95f;
+            p.fadeIn = 0.12f;
+            p.rotation = Random.Range(-14f, 14f);
+            p.sway = Random.Range(-16f, 16f);
+            p.color = Color.Lerp(Color.white, new Color(1f, 0.75f, 0.55f), Random.value);
+            p.fixedOrder = order;
+        }
+
+        /// <summary>Зелені плюсики над тим, кого лікують.</summary>
+        public static void Pluses(Vector2 pos, float spread, int count)
+        {
+            if (instance == null) return;
+            for (int i = 0; i < count; i++)
+            {
+                P p = instance.Take(instance.plus);
+                if (p == null) return;
+                p.ground = pos + new Vector2(Random.Range(-spread, spread), Random.Range(-0.1f, 0.3f));
+                p.heightVel = Random.Range(0.7f, 1.2f);
+                p.drag = 0.6f;
+                p.sizeFrom = Random.Range(0.2f, 0.3f);
+                p.sizeTo = p.sizeFrom * 0.8f;
+                p.life = Random.Range(0.7f, 1.05f);
+                p.alpha = 1f;
+                p.fadeIn = 0.15f;
+                p.sway = Random.Range(-10f, 10f);
+                p.color = Color.white;
+                p.orderBias = 6000;
+            }
+        }
+
+        /// <summary>Уламки криги: розлітаються, падають, підскакують; spread — звідки летять.</summary>
+        public static void IceShards(Vector2 ground, float spread, int count, float power = 1f)
+        {
+            if (instance == null) return;
+            for (int i = 0; i < count; i++)
+            {
+                P p = instance.Take(instance.ice);
+                if (p == null) return;
+                Vector2 dir = Random.insideUnitCircle;
+                p.ground = ground + Flat(dir) * spread;
+                p.vel = Flat(dir.normalized) * (Random.Range(0.7f, 2.2f) * power);
+                p.height = Random.Range(0.1f, 0.7f) * spread * 2f;
+                p.heightVel = Random.Range(1.4f, 3.4f) * power;
+                p.gravity = 10f;
+                p.sizeFrom = Random.Range(0.16f, 0.34f) * Mathf.Sqrt(power);
+                p.sizeTo = p.sizeFrom * 0.6f;
+                p.life = Random.Range(0.6f, 0.95f);
+                p.alpha = 1f;
+                p.rotation = Random.Range(0f, 360f);
+                p.spin = Random.Range(-540f, 540f);
+                p.color = Color.white;
                 p.orderBias = 6000;
             }
         }
@@ -199,7 +301,8 @@ namespace ArcaneTowers
             p.vel = Vector2.zero;
             p.height = p.heightVel = p.gravity = p.drag = 0f;
             p.stretch = p.rotation = p.spin = p.age = p.fadeIn = 0f;
-            p.orderBias = 0;
+            p.orderBias = p.fixedOrder = 0;
+            p.sway = 0f;
             p.sr.enabled = false;              // увімкнеться в LateUpdate, коли всі поля вже задано
             alive.Add(p);
             return p;
@@ -259,12 +362,12 @@ namespace ArcaneTowers
             else
             {
                 tr.localScale = new Vector3(s, s, 1f);
-                tr.rotation = Quaternion.Euler(0f, 0f, p.rotation);
+                tr.rotation = Quaternion.Euler(0f, 0f, p.rotation + p.sway * Mathf.Sin(p.age * 9f));
             }
             float a = p.alpha * (1f - t * t);
             if (p.fadeIn > 0f) a *= Mathf.Clamp01(t / p.fadeIn);
             p.sr.color = new Color(p.color.r, p.color.g, p.color.b, a);
-            p.sr.sortingOrder = Mathf.RoundToInt(-p.ground.y * 100f) + p.orderBias;
+            p.sr.sortingOrder = p.fixedOrder != 0 ? p.fixedOrder : Mathf.RoundToInt(-p.ground.y * 100f) + p.orderBias;
             p.sr.enabled = true;
         }
     }

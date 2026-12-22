@@ -484,7 +484,12 @@ namespace ArcaneTowers.EditorTools
             BuilderCore.SetRef(vfx, "crystalFlash", BuilderArt.CrystalFlash);
             BuilderCore.SetRef(vfx, "trailMaterial", BuilderArt.TrailMaterial);
             BuilderCore.SetRef(vfx, "particleDot", BuilderArt.WhiteCircle);
-            BuilderCore.SetRef(vfx, "particleShard", BuilderArt.WhiteSquare);
+            BuilderCore.SetRef(vfx, "particleShard", BuilderArt.Rock != null ? BuilderArt.Rock : BuilderArt.WhiteSquare);
+            BuilderCore.SetRef(vfx, "particleFlame", BuilderArt.Flame);
+            BuilderCore.SetRef(vfx, "particlePlus", BuilderArt.Plus);
+            BuilderCore.SetRef(vfx, "particleIce", BuilderArt.IceShard);
+            BuilderCore.SetRef(vfx, "scorch", BuilderArt.Scorch);
+            BuilderCore.SetRef(vfx, "scorchHot", BuilderArt.ScorchHot);
 
             GameObject audioGo = new GameObject("AudioManager");
             audioGo.transform.SetParent(managers.transform, false);

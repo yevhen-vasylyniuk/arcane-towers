@@ -185,6 +185,10 @@ MonoBehaviour:
   - {fileID: 21300000, guid: 5aaf5bdc7f0a14fa9abaa4cb4c6d9dde, type: 3}
   - {fileID: 21300000, guid: 378ebd63d866a4717acceb5106ce91be, type: 3}
   - {fileID: 21300000, guid: 5aa0a49f5014841f5b25c8043bad516e, type: 3}
+  idleFramesPlayer: []
+  idleFramesEnemy: []
+  idleBackFramesPlayer: []
+  idleBackFramesEnemy: []
   visualHeight: 1.43
   hasRebirth: 1
   rebirthDeathDamage: 50
