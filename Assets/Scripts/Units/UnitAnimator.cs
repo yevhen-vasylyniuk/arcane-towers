@@ -19,6 +19,7 @@ namespace ArcaneTowers
         private const float StrideFactor = 0.6f;     // довжина кроку (за один цикл ходьби) у частках висоти спрайта
         private const float DetailedStride = 0.9f;   // те саме для докладної анімації (крок у кадрах ширший)
         private const int DetailedFrames = 8;        // від стількох кадрів ходьби рух цілком намальовано
+        private const float FlapHz = 1.5f;           // помахів крил за секунду
         private const float MinCycleHz = 0.55f;       // межі швидкості циклу ходьби, циклів/с
         private const float MaxCycleHz = 2.4f;
         private const float StartScale = 0.6f;       // з якого масштабу юніт "виростає" під час появи
@@ -37,6 +38,7 @@ namespace ArcaneTowers
         private Sprite[] attackBackFrames;
         private bool detailed;            // кадрів багато: процедурні підстрибування лише ледь допомагають
         private float proc = 1f;          // сила процедурної пози (1 — без кадрів, менше — з докладними кадрами)
+        private bool alwaysFlap;          // літун із докладними кадрами махає крилами й тоді, коли висить на місці
         private bool landed;              // пил від приземлення після появи вже показано
         private bool facingAway;          // true — юніт повернутий спиною до гравця
 
@@ -122,6 +124,8 @@ namespace ArcaneTowers
             // Швидкість ходьби: один цикл кроків = StrideFactor * висота юніта, тоді ноги не "ковзають" по землі.
             float stride = Mathf.Max(0.2f, data.visualHeight * (detailed ? DetailedStride : StrideFactor));
             cycleHz = Mathf.Clamp(data.moveSpeed / stride, MinCycleHz, MaxCycleHz);
+            alwaysFlap = data.isFlying && detailed;
+            if (alwaysFlap) cycleHz = FlapHz;
 
             ApplyPose();
         }
@@ -192,7 +196,7 @@ namespace ArcaneTowers
             if (animate)
             {
                 float before = walkCycle;
-                walkCycle += dt * cycleHz * walkBlend;
+                walkCycle += dt * cycleHz * (alwaysFlap ? Mathf.Lerp(0.8f, 1f, walkBlend) : walkBlend);
                 // Двічі за цикл нога стає на землю: здіймаємо трохи пилу.
                 if (!data.isFlying && walkBlend > 0.5f && (int)(before * 2f) != (int)(walkCycle * 2f)) StepDust();
             }
@@ -259,9 +263,10 @@ namespace ArcaneTowers
             if (data.isFlying)
             {
                 float flap = Mathf.Sin(animTime * 9f + phaseOffset);
-                hover = FlyHeight + Mathf.Sin(animTime * 2.5f + phaseOffset) * 0.07f + flap * 0.04f;
-                sy += flap * 0.03f;
-                sx -= flap * 0.02f;
+                float k = alwaysFlap ? 0f : 1f;            // помах уже намальовано в кадрах
+                hover = FlyHeight + Mathf.Sin(animTime * 2.5f + phaseOffset) * 0.07f + flap * 0.04f * k;
+                sy += flap * 0.03f * k;
+                sx -= flap * 0.02f * k;
             }
 
             // Атака: ближній бій — замах назад і випад до цілі; дальній — відхід назад (віддача) у момент пострілу.
@@ -350,7 +355,7 @@ namespace ArcaneTowers
                     i = Mathf.Min(n - 1, impact + (int)((attackTimer - attackWindUp) / attackRecover * (n - impact)));
                 body.sprite = attackFrames[i];
             }
-            else if (walkBlend > 0.5f && walkFrames != null && walkFrames.Length >= 2)
+            else if ((walkBlend > 0.5f || alwaysFlap) && walkFrames != null && walkFrames.Length >= 2)
             {
                 int n = walkFrames.Length;
                 body.sprite = walkFrames[(int)(walkCycle * n) % n];

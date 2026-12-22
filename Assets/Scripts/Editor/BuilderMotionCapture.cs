@@ -88,6 +88,7 @@ namespace ArcaneTowers.EditorTools
             Spawn("golem", 1, -0.4f, -1.4f, Team.Enemy);
             Spawn("drake", 1, 1.8f, -5.2f, Team.Player);
             Spawn("archer", 1, 1.4f, -1.4f, Team.Enemy);
+            Spawn("drake", 1, 0.6f, 0.6f, Team.Enemy);
             Spawn("imp", 3, -1.8f, -5.4f, Team.Player);
         }
 
