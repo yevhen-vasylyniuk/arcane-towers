@@ -191,6 +191,7 @@ MonoBehaviour:
   idleBackFramesEnemy: []
   viewsPlayer: []
   viewsEnemy: []
+  modelStride: 0.4
   visualHeight: 1.43
   hasRebirth: 1
   rebirthDeathDamage: 50

@@ -206,6 +206,7 @@ namespace ArcaneTowers.EditorTools
             u.attackBackFramesEnemy = BuilderArt.UnitFrames[id + "_red_back_attack"];
             u.viewsPlayer = BuilderArt.UnitViews(id + "_blue");
             u.viewsEnemy = BuilderArt.UnitViews(id + "_red");
+            u.modelStride = id == "golem" ? 0.27f : 0.4f;   // голем ступає коротше
             if (id == "archer") u.projectileSprite = BuilderArt.Arrow;
             else if (id == "drake") u.projectileSprite = BuilderArt.Fireball;
             else u.projectileSprite = null;

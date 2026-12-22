@@ -18,7 +18,6 @@ namespace ArcaneTowers
         private const float FlyHeight = 0.7f;
         private const float StrideFactor = 0.6f;     // довжина кроку (за один цикл ходьби) у частках висоти спрайта
         private const float DetailedStride = 0.9f;   // те саме для докладної анімації (крок у кадрах ширший)
-        private const float ModelStride = 0.27f;     // те саме для кадрів із 3D-моделі (видима довжина кроку)
         private const float ModelHeight = 0.84f;     // яку частину висоти кадру займає 3D-модель (для смужки HP)
         private const float TurnMargin = 8f;         // запас у градусах, щоб юніт не смикався між двома сусідніми боками
         private const int DetailedFrames = 8;        // від стількох кадрів ходьби рух цілком намальовано
@@ -137,7 +136,7 @@ namespace ArcaneTowers
 
             // Швидкість ходьби: один цикл кроків = StrideFactor * висота юніта, тоді ноги не "ковзають" по землі.
             float stride = Mathf.Max(0.2f, data.visualHeight * (detailed ? DetailedStride : StrideFactor));
-            if (HasViews) stride = data.visualHeight * ModelStride;
+            if (HasViews) stride = data.visualHeight * data.modelStride;
             cycleHz = Mathf.Clamp(data.moveSpeed / stride, MinCycleHz, MaxCycleHz);
             alwaysFlap = data.isFlying && detailed;
             if (alwaysFlap) cycleHz = FlapHz;

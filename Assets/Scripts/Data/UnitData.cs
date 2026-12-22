@@ -45,6 +45,8 @@ namespace ArcaneTowers
         // Кадри з 3D-моделі: вигляди через 45° (0 — обличчям до гравця … 4 — спиною). Порожньо — лише вид спереду і ззаду.
         public UnitView[] viewsPlayer;
         public UnitView[] viewsEnemy;
+        /// <summary>Довжина кроку 3D-моделі у частках висоти юніта: від неї залежить, як часто юніт переставляє ноги.</summary>
+        public float modelStride = 0.4f;
         public float visualHeight = 1.2f;
 
         // Механіка відродження (Фенікс: вибух при смерті + яйце, з якого вилуплюється новий Фенікс)

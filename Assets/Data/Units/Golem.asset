@@ -517,6 +517,7 @@ MonoBehaviour:
     - {fileID: 21300000, guid: 7679b0eb709c54651a41f5d17f4060ff, type: 3}
     - {fileID: 21300000, guid: dc29ae455b23740d29fe0852b192efd6, type: 3}
     - {fileID: 21300000, guid: b3a2f6cccb8894d08937bfd514687f66, type: 3}
+  modelStride: 0.27
   visualHeight: 2.2
   hasRebirth: 0
   rebirthDeathDamage: 50
