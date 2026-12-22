@@ -118,18 +118,13 @@ namespace ArcaneTowers.EditorTools
             if (i == 22) Cast("heal", -0.6f, -4.0f, Team.Player);
             if (i == 40) Cast("freeze", 0.3f, -2.1f, Team.Player);
             if (i == 62) Cast("meteor", 1.6f, -3.6f, Team.Enemy);
-            if (i == 4) SetHp(tower, 0.6f);
-            if (i == 24) SetHp(tower, 0.35f);
-            if (i == 48) SetHp(tower, 0.15f);
+            if (i == 4) tower.Health.TakeDamage(600f);
+            if (i == 24) tower.Health.TakeDamage(380f);
+            if (i == 48) tower.Health.TakeDamage(300f);
             if (i == 84) tower.Health.TakeDamage(9999f);
-            if (i == 50) SetHp(fortress, 0.38f);
-            if (i == 90) SetHp(fortress, 0.15f);
+            if (i == 50) fortress.Health.TakeDamage(1850f);
+            if (i == 90) fortress.Health.TakeDamage(700f);
             if (i == 122) fortress.Health.TakeDamage(9999f);
-        }
-
-        private static void SetHp(Tower t, float part)
-        {
-            t.Health.SetCurrent(t.Health.Max * part);
         }
 
         private static void Cast(string id, float x, float y, Team team)

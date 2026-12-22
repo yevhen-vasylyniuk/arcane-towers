@@ -187,7 +187,7 @@ namespace ArcaneTowers.EditorTools
             float barY = team == Team.Enemy
                 ? (fortress ? 2.08f : 1.78f)
                 : (fortress ? -1.0f : -0.78f);
-            BuilderPrefabs.MakeWorldBar(go.transform, new Vector2(150, 36), true, false, new Vector3(0, barY, 0));
+            BuilderPrefabs.MakeWorldBar(go.transform, new Vector2(fortress ? 210 : 172, 36), true, false, new Vector3(0, barY, 0));
 
             BuilderCore.SetRef(tower, "data", data);
             BuilderCore.SetEnum(tower, "team", (int)team);
@@ -759,8 +759,8 @@ namespace ArcaneTowers.EditorTools
             nextBtn.gameObject.SetActive(false);
 
             // Кнопка «Пропустити навчання» — завжди видима у лівому верхньому куті (на місці схованого таймера)
-            Button skipBtn = BuilderUi.MakeButton(overlay, "TutorialSkipButton", "ПРОПУСТИТИ НАВЧАННЯ", 26, new Vector2(436, 78));
-            BuilderUi.At((RectTransform)skipBtn.transform, new Vector2(0f, 1f), new Vector2(14, -10), new Vector2(436, 78));
+            Button skipBtn = BuilderUi.MakeButton(overlay, "TutorialSkipButton", "ПРОПУСТИТИ НАВЧАННЯ", 26, new Vector2(400, 78));
+            BuilderUi.At((RectTransform)skipBtn.transform, new Vector2(0f, 1f), new Vector2(14, -10), new Vector2(400, 78));
             Text skipLbl = skipBtn.GetComponentInChildren<Text>();
             if (skipLbl != null)
             {

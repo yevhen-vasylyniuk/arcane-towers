@@ -25,6 +25,8 @@ namespace ArcaneTowers.EditorTools
         public static Sprite PhoenixEggBlue, PhoenixEggRed;
         // UI
         public static Sprite CardFrame, Panel, Button, EnergyIcon;
+        // смужки HP (необов'язкові: без файлів лишаються прості прямокутники)
+        public static Sprite HpTowerBack, HpTowerFrame, HpTowerFill, HpUnitBack, HpUnitFrame, HpUnitFill, HpGem;
         public static Sprite LoadingBg, ProgressFrame, ProgressFill;
         public static Sprite TabBar, TabSelected, IconCards, IconBattle, AvatarFrame, AvatarDefault, InputField;
         public static Sprite IconPencil, StarOn, StarOff, IconLock, StatCards, StatWins, StatStars, StatStreak;
@@ -98,6 +100,9 @@ namespace ArcaneTowers.EditorTools
 
             // UI
             CardFrame = BuilderCore.Slot(A + "UI/ui_card_frame.png", "ui_card_frame", PlaceholderArt.CardFrame);
+            HpTowerBack = OptionalUi("ui_hp_tower_back"); HpTowerFrame = OptionalUi("ui_hp_tower_frame"); HpTowerFill = OptionalUi("ui_hp_tower_fill");
+            HpUnitBack = OptionalUi("ui_hp_unit_back"); HpUnitFrame = OptionalUi("ui_hp_unit_frame"); HpUnitFill = OptionalUi("ui_hp_unit_fill");
+            HpGem = OptionalUi("ui_hp_gem");
             Panel = BuilderCore.Slot(A + "UI/ui_panel.png", "ui_panel", PlaceholderArt.Panel, new Vector4(48, 48, 48, 48));
             Button = BuilderCore.Slot(A + "UI/ui_button.png", "ui_button", PlaceholderArt.Button, new Vector4(38, 38, 38, 38));
             EnergyIcon = BuilderCore.Slot(A + "UI/ui_energy_icon.png", "ui_energy_icon", PlaceholderArt.EnergyIcon);
@@ -179,7 +184,16 @@ namespace ArcaneTowers.EditorTools
 
         private static Sprite OptionalFx(string name)
         {
-            string path = A + "FX/" + name + ".png";
+            return Optional(A + "FX/" + name + ".png");
+        }
+
+        private static Sprite OptionalUi(string name)
+        {
+            return Optional(A + "UI/" + name + ".png");
+        }
+
+        private static Sprite Optional(string path)
+        {
             return System.IO.File.Exists(path) ? BuilderCore.LoadSprite(path) : null;
         }
 

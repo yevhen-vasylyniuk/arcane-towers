@@ -43,3 +43,6 @@
 - **Claude (Anthropic)** — дизайн гри й баланс, архітектура, увесь C#-код (кілька агентів за спільним контрактом), редакторні інструменти, автотест балансу.
 - **Antigravity (Google)** — уся графіка в `Assets/Art` (арена, споруди, юніти з кадрами анімації, карти, інтерфейс, ефекти) за брифом `Docs/ART_BRIEF.md`.
 - **Звук і музика** — синтезовані власним скриптом `Tools/generate_audio.py` (без сторонніх семплів).
+
+## Шрифт
+[Philosopher Bold](https://fonts.google.com/specimen/Philosopher) (Jovanny Lemonad) за вільною ліцензією SIL Open Font License 1.1, текст — `Assets/Art/Fonts/Philosopher-OFL.txt`.

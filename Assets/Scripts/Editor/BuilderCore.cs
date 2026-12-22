@@ -229,6 +229,9 @@ namespace ArcaneTowers.EditorTools
 
         private static Font cachedFont;
 
+        /// <summary>Чи взято шрифт із Assets/Art/Fonts (а не вбудований).</summary>
+        public static bool HasCustomFont => AssetDatabase.Contains(GetFont()) && AssetDatabase.GetAssetPath(GetFont()).StartsWith(ArtRoot);
+
         /// <summary>Шрифт: перший .ttf/.otf з Assets/Art/Fonts, інакше вбудований (з кирилицею).</summary>
         public static Font GetFont()
         {

@@ -27,25 +27,57 @@ namespace ArcaneTowers.EditorTools
             canvas.renderMode = RenderMode.WorldSpace;
             canvas.sortingOrder = withLabel ? 10000 : 9000;
 
-            Image bg = BuilderUi.Img(go.transform, "Background", BuilderArt.WhiteSquare, new Color(0.04f, 0.03f, 0.08f, 0.9f));
-            BuilderUi.Stretch(bg.rectTransform);
-            Image fill = BuilderUi.Img(go.transform, "Fill", BuilderArt.WhiteSquare, Color.white);
-            BuilderUi.Stretch(fill.rectTransform, 2, 2, 2, 2);
-            fill.type = Image.Type.Filled;
-            fill.fillMethod = Image.FillMethod.Horizontal;
-            fill.fillOrigin = 0;
-            fill.fillAmount = 1f;
-
             HealthBar bar = go.AddComponent<HealthBar>();
-            BuilderCore.SetRef(bar, "fill", fill);
             BuilderCore.SetBool(bar, "hideWhenFull", hideWhenFull);
+            Sprite back = withLabel ? BuilderArt.HpTowerBack : BuilderArt.HpUnitBack;
+            Sprite frame = withLabel ? BuilderArt.HpTowerFrame : BuilderArt.HpUnitFrame;
+            Sprite fillSprite = withLabel ? BuilderArt.HpTowerFill : BuilderArt.HpUnitFill;
+            bool painted = back != null && frame != null && fillSprite != null;
+
+            // Мальовану смужку складено в розмірах картинки (див. Tools/art/make_hp_bars.py), ширину задає масштаб.
+            Vector2 art = withLabel ? new Vector2(200, 52) : new Vector2(88, 16);
+            Vector4 inset = !painted ? new Vector4(2, 2, 2, 2) : withLabel ? new Vector4(40, 14, 8, 14) : new Vector4(3, 4, 3, 4);
+            if (painted)
+            {
+                rt.sizeDelta = art;
+                go.transform.localScale = Vector3.one * (0.01f * sizePx.x / art.x);
+            }
+
+            Image bg = BuilderUi.Img(go.transform, "Background", painted ? back : BuilderArt.WhiteSquare, painted ? Color.white : new Color(0.04f, 0.03f, 0.08f, 0.9f));
+            BuilderUi.Stretch(bg.rectTransform);
+            Image trail = MakeBarFill(go.transform, "Trail", painted ? fillSprite : BuilderArt.WhiteSquare, inset);
+            Image fill = MakeBarFill(go.transform, "Fill", painted ? fillSprite : BuilderArt.WhiteSquare, inset);
+            BuilderCore.SetRef(bar, "trail", trail);
+            BuilderCore.SetRef(bar, "fill", fill);
+            if (painted)
+            {
+                Image fr = BuilderUi.Img(go.transform, "Frame", frame, Color.white);
+                BuilderUi.Stretch(fr.rectTransform);
+                if (withLabel && BuilderArt.HpGem != null)
+                {
+                    Image gem = BuilderUi.Img(go.transform, "Gem", BuilderArt.HpGem, Color.white);
+                    BuilderUi.Center(gem.rectTransform, new Vector2(0f, 0.5f), new Vector2(25f, 0f), new Vector2(36f, 36f));
+                    BuilderCore.SetRef(bar, "gem", gem);
+                }
+            }
             if (withLabel)
             {
-                Text label = BuilderUi.Txt(go.transform, "Label", "0", Mathf.RoundToInt(sizePx.y * 0.78f), Color.white, TextAnchor.MiddleCenter, false);
-                BuilderUi.Stretch(label.rectTransform);
+                Text label = BuilderUi.Txt(go.transform, "Label", "0", painted ? 27 : Mathf.RoundToInt(sizePx.y * 0.78f), Color.white, TextAnchor.MiddleCenter, false);
+                BuilderUi.Stretch(label.rectTransform, painted ? 44 : 0, 0, painted ? 12 : 0, 0);
                 BuilderCore.SetRef(bar, "label", label);
             }
             return go;
+        }
+
+        private static Image MakeBarFill(Transform parent, string name, Sprite sprite, Vector4 inset)
+        {
+            Image im = BuilderUi.Img(parent, name, sprite, Color.white);
+            BuilderUi.Stretch(im.rectTransform, inset.x, inset.y, inset.z, inset.w);
+            im.type = Image.Type.Filled;
+            im.fillMethod = Image.FillMethod.Horizontal;
+            im.fillOrigin = 0;
+            im.fillAmount = 1f;
+            return im;
         }
 
         /// <summary>Будує Unit.prefab: root = ноги юніта; Shadow, VisualRoot/Body, HealthBar.</summary>

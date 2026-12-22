@@ -58,7 +58,8 @@ namespace ArcaneTowers.EditorTools
             RectTransform rt = Rect(name, parent);
             Text t = rt.gameObject.AddComponent<Text>();
             t.font = BuilderCore.GetFont();
-            t.fontStyle = FontStyle.Bold;
+            // Власний шрифт уже жирний: штучне потовщення лише розмило б літери.
+            t.fontStyle = BuilderCore.HasCustomFont ? FontStyle.Normal : FontStyle.Bold;
             t.text = text;
             t.fontSize = size;
             t.color = color;

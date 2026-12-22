@@ -48,6 +48,8 @@ namespace ArcaneTowers.EditorTools
                 importer.textureCompression = TextureImporterCompression.CompressedHQ;
             }
             string fileName = System.IO.Path.GetFileNameWithoutExtension(assetPath);
+            // Смужки HP малюються втричі дрібнішими за картинку: без mip-рівнів краї мерехтіли б.
+            if (fileName.StartsWith("ui_hp_")) settings.mipmapEnabled = true;
             if (fileName == "ui_panel")
             {
                 float border = Mathf.Min(width, height) * 0.19f;
